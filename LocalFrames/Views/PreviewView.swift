@@ -83,11 +83,22 @@ struct VideoDetailsView: View {
                     Text(video.createdAt.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
                 }
                 Section("Provenance") {
-                    if video.smoothing != nil { Text("Previously interpolated copy. Its original remains a separate library item. The former online helper has been retired.") }
+                    if video.sceneAudio != nil { Text("Video with locally generated scene sound. The silent original remains a separate library item. Audio uses the scene prompt, not video-frame conditioning; precise event timing and lip sync are not implied.") }
+                    else if video.smoothing != nil { Text("Previously interpolated copy. Its original remains a separate library item. The former online helper has been retired.") }
                     else if video.isCrop { Text("Center-cropped copy. Its dimensions describe the export, not native model generation.") }
                     else { Text("Original generated video. No interpolation or upscale is recorded.") }
                     if (video.metrics.resumedFromStep ?? 0) > 0 { Text("Resumed session: this timing covers only the remaining work.").foregroundStyle(.orange) }
                     Text("Prompt-based style conditioning. No trained style adapter is recorded.").font(.caption).foregroundStyle(.secondary)
+                }
+                if let audio = video.sceneAudio {
+                    Section("Scene audio") {
+                        LabeledContent("Audio model", value: audio.metrics.modelID)
+                        LabeledContent("Revision", value: audio.metrics.revision)
+                        LabeledContent("Sampler", value: "\(audio.metrics.sampler) · \(audio.metrics.steps) steps")
+                        LabeledContent("Format", value: "\(audio.metrics.sampleRate) Hz · \(audio.metrics.channels) channels")
+                        LabeledContent("Audio generation", value: String(format: "%.1f seconds", audio.metrics.elapsedSeconds))
+                        Text(audio.request.prompt).textSelection(.enabled)
+                    }
                 }
                 Section("Effective model prompt") { Text(video.effectivePrompt).font(.callout).textSelection(.enabled) }
             }.studioBackground().navigationTitle("Generation details").navigationBarTitleDisplayMode(.inline)

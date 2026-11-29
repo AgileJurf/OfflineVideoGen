@@ -15,6 +15,12 @@ struct GenerationSettingsSheet: View {
                     LabeledContent("Preset", value: model.inferenceProfileName)
                     Text("Fast, Balanced and Cinema configurations are awaiting matched device measurements. This build preserves the working sampling schedule.").font(.caption).foregroundStyle(.secondary)
                 }
+                if model.sceneAudioAvailable {
+                    Section("Scene sound · offline") {
+                        Toggle("Generate with sound", isOn: $model.generateSceneAudio).accessibilityIdentifier("generateSceneAudioToggle")
+                        Text("One prompt, one job. The video is saved first, then a local audio model generates a soundtrack and the app saves a combined copy. The silent original stays in Library. Sound is prompt-conditioned, not synchronized dialogue or frame-timed effects.").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
                 Section("Detail conditioning · comparison") {
                     Toggle("Use upstream detail prompt", isOn: $model.useUpstreamDetailPrompt).accessibilityIdentifier("upstreamDetailToggle")
                     Text("Adds Neodragon’s reference instructions for cinematic detail, textures and natural colors to both image and motion generation. This is prompt conditioning, with quality still to be compared on your device. It may influence your selected style.").font(.caption).foregroundStyle(.secondary)

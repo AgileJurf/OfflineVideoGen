@@ -12,6 +12,7 @@ final class AppModel: ObservableObject {
     @Published var duration = 2 { didSet { savePreferences() } }
     @Published var useFixedSeed = false { didSet { savePreferences() } }
     @Published var generationSeed = "42" { didSet { savePreferences() } }
+    @Published var generateSceneAudio = false { didSet { savePreferences() } }
     @Published var videos: [VideoRecord] = []
     @Published var selectedVideo: VideoRecord?
     @Published private(set) var installed = false
@@ -71,6 +72,10 @@ final class AppModel: ObservableObject {
     private var inForeground = true
     private var installationStage = ModelInstallationStage.preparing
     private let engine = NeodragonEngine()
+    // A concrete audio provider is not registered until its conversion and
+    // physical-device trial pass. Tests inject their fixtures from the test target.
+    private let sceneAudioProvider: (any SceneAudioProviding)?
+    var sceneAudioAvailable: Bool { sceneAudioProvider != nil }
     private var restoredPrompt: String?
     private var restoredScene: String?
     private var restoredStyle: StyleConditioning?
@@ -82,6 +87,7 @@ final class AppModel: ObservableObject {
         var style: VisualStyle?
         var useAttentionTrial: Bool?
         var useUpstreamDetailPrompt: Bool?
+        var generateSceneAudio: Bool?
     }
     static let benchmarkPrompts = [
         "A small sailboat glides across a calm lake at sunrise.",
@@ -123,7 +129,8 @@ final class AppModel: ObservableObject {
         return progress.estimate?.displayText ?? "Not enough measurements to estimate the finish time yet."
     }
 
-    init(root: URL? = nil) {
+    init(root: URL? = nil, sceneAudioProvider: (any SceneAudioProviding)? = nil) {
+        self.sceneAudioProvider = sceneAudioProvider
         let support = root ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("LocalFrames", isDirectory: true)
         library = VideoLibrary(root: support.appendingPathComponent("Library", isDirectory: true))
         // Keep this exact path: a TestFlight upgrade must reuse the working weights.
@@ -141,6 +148,7 @@ final class AppModel: ObservableObject {
         duration = min((old?.useAttentionTrial ?? false) ? NeodragonAttentionVariant.deviceTrialMaximumSeconds : 9, max(2, old?.duration ?? 2))
         useAttentionTrial = old?.useAttentionTrial ?? false
         useUpstreamDetailPrompt = old?.useUpstreamDetailPrompt ?? false
+        generateSceneAudio = sceneAudioProvider != nil && (old?.generateSceneAudio ?? false)
         styles = StyleStore(url: support.appendingPathComponent("visual-styles-v2.json"), legacyStyle: old?.style ?? .default)
         let documents = root?.appendingPathComponent("Exports", isDirectory: true)
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -157,6 +165,7 @@ final class AppModel: ObservableObject {
             values["useFixedSeed"] = useFixedSeed; values["seed"] = generationSeed; values["duration"] = duration
             values["useAttentionTrial"] = useAttentionTrial
             values["useUpstreamDetailPrompt"] = useUpstreamDetailPrompt
+            values["generateSceneAudio"] = generateSceneAudio
             try JSONSerialization.data(withJSONObject: values, options: [.sortedKeys]).write(to: preferencesURL, options: .atomic)
         } catch { notice = "These settings could not be saved: " + error.localizedDescription }
     }
@@ -183,11 +192,16 @@ final class AppModel: ObservableObject {
     }
     func reuseSettings(_ video: VideoRecord) {
         guard !working, video.canReuseSettings else { return }
+        guard video.sceneAudio == nil || sceneAudioAvailable else {
+            errorMessage = "This clip includes scene audio. Its local audio model must be available before reusing the complete job settings."
+            return
+        }
         let usedTrial = video.metrics.profileID == NeodragonAttentionVariant.profileID
         guard !usedTrial || attentionTrialInstalled else {
             errorMessage = "Install the optional attention trial in Models to reuse this video’s inference settings."
             return
         }
+        generateSceneAudio = video.sceneAudio != nil
         useAttentionTrial = usedTrial
         useUpstreamDetailPrompt = video.upstreamDetailPrompt ?? false
         prompt = video.prompt; duration = min(supportedDurations.upperBound, max(2, video.duration)); useFixedSeed = true; generationSeed = String(video.seed)
@@ -203,6 +217,7 @@ final class AppModel: ObservableObject {
     func clearRestoredConditioning() { restoredPrompt = nil; restoredScene = nil; restoredStyle = nil }
     func runBaselineBenchmark() {
         guard installed, ready, !working, !exportingFiles else { return }
+        generateSceneAudio = false
         useAttentionTrial = false
         useUpstreamDetailPrompt = false
         prompt = Self.benchmarkPrompts[benchmarkPromptIndex]; duration = 2
@@ -213,6 +228,7 @@ final class AppModel: ObservableObject {
         guard installed, attentionTrialInstalled, ready, !working, !exportingFiles,
               NeodragonAttentionVariant.benchmarkDurations.contains(seconds), supportedDurations.contains(seconds) else { return }
         useAttentionTrial = true
+        generateSceneAudio = false
         useUpstreamDetailPrompt = false
         prompt = Self.benchmarkPrompts[benchmarkPromptIndex]; duration = seconds
         useFixedSeed = true; generationSeed = benchmarkSeed; styles.select(StyleCatalog.definition(.default))
@@ -231,6 +247,8 @@ final class AppModel: ObservableObject {
             try condition.validate()
             let style = VisualStyle(rawValue: condition.id) ?? .default
             let request = try NeodragonGenerationRequest(prompt: prompt, duration: duration, seed: seed, style: style, modelPrompt: effectivePrompt)
+            let audioRequest = generateSceneAudio ? try SceneAudioRequest(prompt: request.prompt, duration: request.duration, seed: seed) : nil
+            guard audioRequest == nil || sceneAudioAvailable else { throw SceneAudioError.unavailable }
             let installation = try NeodragonEngine.validateInstallation(at: modelDirectory)
             let geometry = try NeodragonModel.geometry(seconds: duration)
             let policy = NeodragonMotionComputePolicy.cpuCompatibility
@@ -247,6 +265,7 @@ final class AppModel: ObservableObject {
                 "detailConditioning": useUpstreamDetailPrompt ? "upstream-default-modifier-v1" : "original-or-restored-input",
                 "seed": String(seed), "durationSeconds": String(duration), "width": "512", "height": "320", "fps": "24",
                 "generationMode": GenerationMode.textToVideo.rawValue, "requestedFraming": "native-16:10",
+                "requestedSceneAudio": String(audioRequest != nil),
                 "profileID": inferenceProfileID, "precision": "Mixed FP16/FP32; T5 Float32", "motionComputePolicy": policy.rawValue,
                 "configuration": "Neodragon · \(inferenceProfileName) · mixed precision · native 24 FPS",
                 "expectedPartitions": installation.modelNames.joined(separator: ","),
@@ -274,16 +293,39 @@ final class AppModel: ObservableObject {
                     do {
                         let free = try temporaryDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0
                         guard free > 1024 * 1024 * 1024 else { throw GenerationError.insufficientStorage }
-                        let metrics = try await engine.generate(request, modelsAt: modelDirectory, output: output, benchmark: log, control: control, motionComputePolicy: policy, attentionVariantAt: variantDirectory) { progress in
-                            Task { @MainActor in self.progress = progress; BackgroundGeneration.shared.report(progress, paused: self.pauseReason == nil ? nil : self.progressMessage) }
+                        let report: @Sendable (GenerationProgress) -> Void = { value in
+                            Task { @MainActor in self.progress = value; BackgroundGeneration.shared.report(value, paused: self.pauseReason == nil ? nil : self.progressMessage) }
                         }
-                        try Task.checkCancellation()
-                        progress = .init(1, "Saving output")
-                        let item = try await library.addNeodragon(temporaryURL: output, request: request, metrics: metrics, conditioning: condition,
-                                                                upstreamDetailPrompt: detailConditioning)
-                        videos = try await library.list(); selectedVideo = item
-                        try log.finish(status: "succeeded", fields: ["videoID": item.id.uuidString])
-                        succeeded = true
+                        let outcome = try await SceneGenerationJob.run(audioRequest: audioRequest, provider: sceneAudioProvider,
+                            temporaryDirectory: temporaryDirectory, library: library, control: control, benchmark: log,
+                            originalSaved: { _ in if audioRequest != nil { self.notice = "Original video saved. Generating its soundtrack on this device." } },
+                            progress: report) {
+                            let metrics = try await self.engine.generate(request, modelsAt: self.modelDirectory, output: output,
+                                benchmark: log, control: control, motionComputePolicy: policy, attentionVariantAt: variantDirectory) { value in
+                                // A video ETA is not a measured ETA for the full audio/video job.
+                                report(audioRequest == nil ? value : .init(value.fraction, "Video · " + value.message + " · sound follows"))
+                            }
+                            try Task.checkCancellation()
+                            report(.init(1, "Saving original video"))
+                            return try await self.library.addNeodragon(temporaryURL: output, request: request, metrics: metrics,
+                                conditioning: condition, upstreamDetailPrompt: detailConditioning, requestedSceneAudio: audioRequest)
+                        }
+                        videos = try await library.list()
+                        switch outcome {
+                        case .videoOnly(let item):
+                            selectedVideo = item
+                            try log.finish(status: "succeeded", fields: ["videoID": item.id.uuidString])
+                            succeeded = true
+                        case .withSound(let original, let combined):
+                            selectedVideo = combined; notice = "Video with sound saved. The silent original is also in Library."
+                            try log.finish(status: "succeeded", fields: ["videoID": combined.id.uuidString, "originalVideoID": original.id.uuidString])
+                            succeeded = true
+                        case .soundIncomplete(let original, let message, let cancelled):
+                            selectedVideo = original
+                            notice = "Your silent video is saved in Library. " + (cancelled ? "Sound generation was cancelled." : "The sound stage could not finish.")
+                            if !cancelled { errorMessage = message }
+                            try log.finish(status: "partial", fields: ["originalVideoID": original.id.uuidString, "audioStatus": cancelled ? "cancelled" : "failed"])
+                        }
                     } catch is CancellationError {
                         try? log.finish(status: "cancelled"); notice = "Generation cancelled. The local journal is retained."
                     } catch {

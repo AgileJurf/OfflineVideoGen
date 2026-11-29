@@ -28,6 +28,8 @@ struct VideoRecord: Codable, Identifiable, Hashable {
     var modelID: String? = nil
     var styleConditioning: StyleConditioning? = nil
     var upstreamDetailPrompt: Bool? = nil
+    var requestedSceneAudio: SceneAudioRequest? = nil
+    var sceneAudio: SceneAudioProvenance? = nil
 
     var style: VisualStyle { visualStyle ?? .default }
     var effectivePrompt: String { effectiveModelPrompt ?? prompt }
@@ -62,13 +64,34 @@ actor VideoLibrary {
     }
 
     func addNeodragon(temporaryURL: URL, request: NeodragonGenerationRequest, metrics: GenerationMetrics, conditioning: StyleConditioning? = nil,
-                     upstreamDetailPrompt: Bool = false) async throws -> VideoRecord {
+                     upstreamDetailPrompt: Bool = false, requestedSceneAudio: SceneAudioRequest? = nil) async throws -> VideoRecord {
         guard metrics.modelRevision == NeodragonModel.weightsRevision else { throw GenerationError.invalidTensor }
         let item = VideoRecord(id: UUID(), prompt: request.prompt, duration: request.duration,
             width: NeodragonModel.width, height: NeodragonModel.height, framesPerSecond: NeodragonModel.framesPerSecond,
             seed: request.seed, createdAt: Date(), metrics: metrics, generationMode: .textToVideo,
             effectiveModelPrompt: request.effectivePrompt, visualStyle: request.style, styleConditioningVersion: conditioning?.version ?? 1,
-            mediaKind: "generated", modelID: NeodragonModel.identifier, styleConditioning: conditioning, upstreamDetailPrompt: upstreamDetailPrompt)
+            mediaKind: "generated", modelID: NeodragonModel.identifier, styleConditioning: conditioning, upstreamDetailPrompt: upstreamDetailPrompt,
+            requestedSceneAudio: requestedSceneAudio)
+        return try await persist(item, temporaryURL: temporaryURL)
+    }
+
+    func addSceneAudio(temporaryURL: URL, original: VideoRecord, audio: SceneAudioProvenance) async throws -> VideoRecord {
+        try audio.metrics.validate(for: audio.request)
+        guard original.sceneAudio == nil, original.duration == audio.request.duration,
+              original.prompt == audio.request.prompt, original.seed == audio.request.seed,
+              FileManager.default.fileExists(atPath: videoURL(original.id).path) else { throw SceneAudioError.invalidOutput }
+        // Copy metadata with a new identity; the original file and its history are
+        // never edited. The generated soundtrack's provenance travels with export.
+        let item = VideoRecord(id: UUID(), prompt: original.prompt, duration: original.duration,
+            width: original.width, height: original.height, framesPerSecond: original.framesPerSecond,
+            seed: original.seed, createdAt: Date(), metrics: original.metrics, generationMode: original.generationMode,
+            effectiveModelPrompt: original.effectiveModelPrompt, visualStyle: original.visualStyle,
+            styleConditioningVersion: original.styleConditioningVersion, outputFraming: original.outputFraming,
+            requestedFraming: original.requestedFraming, sourceImageReference: original.sourceImageReference,
+            parentVideoID: original.id, extensionHistory: original.extensionHistory, mediaKind: "offline-scene-audio-v1",
+            postprocessingSeconds: audio.metrics.elapsedSeconds + audio.compositionSeconds,
+            smoothing: original.smoothing, modelID: original.modelID, styleConditioning: original.styleConditioning,
+            upstreamDetailPrompt: original.upstreamDetailPrompt, requestedSceneAudio: audio.request, sceneAudio: audio)
         return try await persist(item, temporaryURL: temporaryURL)
     }
 
