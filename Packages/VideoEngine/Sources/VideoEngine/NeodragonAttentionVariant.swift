@@ -29,6 +29,18 @@ public struct NeodragonAttentionVariant: Codable, Sendable {
         }
     }
 
+    /// The conversion range and runtime policy are checked independently of
+    /// device success. Longer trials must never exceed the installed package.
+    public func validateGeneration(seconds: Int, baseMaximumSeconds: Int,
+                                   motionComputePolicy: NeodragonMotionComputePolicy) throws {
+        try validate()
+        guard motionComputePolicy == .cpuCompatibility,
+              baseMaximumSeconds == maximumSeconds,
+              (2...min(maximumSeconds, Self.deviceTrialMaximumSeconds)).contains(seconds) else {
+            throw GenerationError.incompatibleModel("The attention trial requires the nine-second base package, CPU motion compatibility, and a duration from two to nine seconds.")
+        }
+    }
+
     public static func validateInstallation(at directory: URL) throws -> Self {
         let file = directory.appendingPathComponent(metadataFilename)
         guard let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size < 16_384 else {
@@ -47,7 +59,8 @@ public struct NeodragonAttentionVariant: Codable, Sendable {
         return metadata
     }
 
-    /// Experimental phone comparison is limited to the requested short and
-    /// five-second runs, even though conversion screens the full original range.
-    public static let deviceTrialMaximumSeconds = 5
+    /// Build 49 completed five seconds on the phone. Six through nine seconds
+    /// remain explicit device trials within the already converted shape range.
+    public static let deviceTrialMaximumSeconds = 9
+    public static let benchmarkDurations = [2, 5, 9]
 }

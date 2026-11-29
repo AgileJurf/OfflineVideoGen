@@ -100,11 +100,10 @@ public actor NeodragonEngine {
         var overrides: [String: URL] = [:]
         if let variantDirectory {
             let variant = try NeodragonAttentionVariant.validateInstallation(at: variantDirectory)
-            guard motionComputePolicy == .cpuCompatibility,
-                  request.duration <= NeodragonAttentionVariant.deviceTrialMaximumSeconds,
-                  installed.maximumSeconds == variant.maximumSeconds,
-                  Set(variant.modelNames).isSubset(of: Set(installed.modelNames)) else {
-                throw GenerationError.incompatibleModel("This attention trial requires the nine-second base package, CPU motion compatibility, and a duration of at most five seconds.")
+            try variant.validateGeneration(seconds: request.duration, baseMaximumSeconds: installed.maximumSeconds,
+                                           motionComputePolicy: motionComputePolicy)
+            guard Set(variant.modelNames).isSubset(of: Set(installed.modelNames)) else {
+                throw GenerationError.incompatibleModel("The attention partitions do not match the installed base package.")
             }
             overrides = Dictionary(uniqueKeysWithValues: variant.modelNames.map { ($0, variantDirectory.appendingPathComponent($0 + ".mlmodelc")) })
         }

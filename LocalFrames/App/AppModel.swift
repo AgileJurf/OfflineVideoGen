@@ -190,7 +190,7 @@ final class AppModel: ObservableObject {
         }
         useAttentionTrial = usedTrial
         useUpstreamDetailPrompt = video.upstreamDetailPrompt ?? false
-        prompt = video.prompt; duration = min(maximumSeconds, video.duration); useFixedSeed = true; generationSeed = String(video.seed)
+        prompt = video.prompt; duration = min(supportedDurations.upperBound, max(2, video.duration)); useFixedSeed = true; generationSeed = String(video.seed)
         if let condition = video.styleConditioning {
             if condition.isCustom { try? styles.upsert(condition) }
             styles.select(condition)
@@ -210,7 +210,8 @@ final class AppModel: ObservableObject {
         clearRestoredConditioning(); generate()
     }
     func runAttentionBenchmark(seconds: Int) {
-        guard installed, attentionTrialInstalled, ready, !working, !exportingFiles, [2, 5].contains(seconds) else { return }
+        guard installed, attentionTrialInstalled, ready, !working, !exportingFiles,
+              NeodragonAttentionVariant.benchmarkDurations.contains(seconds), supportedDurations.contains(seconds) else { return }
         useAttentionTrial = true
         useUpstreamDetailPrompt = false
         prompt = Self.benchmarkPrompts[benchmarkPromptIndex]; duration = seconds
@@ -235,10 +236,9 @@ final class AppModel: ObservableObject {
             let policy = NeodragonMotionComputePolicy.cpuCompatibility
             let variantDirectory: URL? = useAttentionTrial ? attentionDirectory : nil
             if let variantDirectory {
-                _ = try NeodragonAttentionVariant.validateInstallation(at: variantDirectory)
-                guard duration <= NeodragonAttentionVariant.deviceTrialMaximumSeconds else {
-                    throw GenerationError.incompatibleModel("The attention device trial currently supports up to five seconds.")
-                }
+                let variant = try NeodragonAttentionVariant.validateInstallation(at: variantDirectory)
+                try variant.validateGeneration(seconds: duration, baseMaximumSeconds: installation.maximumSeconds,
+                                               motionComputePolicy: policy)
             }
             jobLog.start(); jobStartedAt = Date()
             let log = try makeLog(kind: "generation", fields: [

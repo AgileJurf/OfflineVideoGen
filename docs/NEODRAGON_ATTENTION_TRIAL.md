@@ -1,15 +1,18 @@
 # Neodragon attention and detail comparisons
 
-Status: local conversion and complete two-second native generation passed.
-Xcode Cloud Build 49 is available to the existing internal TestFlight group.
-Five-second physical acceptance remains pending. The original package and
-working profile remain the default. This document does not establish a
-five-second iPhone fix or a visual-quality improvement.
+Status updated 2026-11-29: the supplied Build 49 journal, metadata and MP4
+confirm a successful five-second attention generation on iPhone 17 Pro Max.
+The run took 436.551 seconds with 4,847,373,280 bytes peak sampled footprint,
+nominal thermal state throughout and no pauses or recorded memory warnings.
+All 168 partitions completed. This is one successful run, not a matched
+speed/quality comparison or repeatability claim. Network state was not reported.
+See [the nine-second trial record](NEODRAGON_NINE_SECOND_TRIAL.md).
 
-The subsequent app-only correction bounds motion output readback and transfer
+The Build 49 app-only correction bounds motion output readback and transfer
 lifetimes. It reuses the same installed packages; no model redownload is needed.
-Its native five-second and physical-device acceptance checks remain in progress.
-Build 49 contains that correction; Build 48 does not.
+Its native five-second Mac check and the supplied five-second phone run have
+completed. Build 49 contains that correction; Build 48 does not. Nine-second
+physical acceptance remains pending; the original package is still preserved.
 
 All 18 converted blocks passed the minimum and maximum shape checks on the
 Intel Mac. Grouped PyTorch attention matched the original outputs exactly for
@@ -51,11 +54,12 @@ only its own installation/download cache and returns selection to the original.
 Inference uses local files only; it never checks a server for eligibility or
 downloads a component during a job. Both installed profiles work offline.
 
-Frame Lab provides a two-second original baseline, a two-second attention
-comparison, and a five-second attention trial. The latter two require the
-separate component installation. The trial caps duration at five seconds, while
-conversion parity checks also exercise the original nine-second upper shape
-bound. A shape check is not a long-video generation test.
+Frame Lab provides a two-second original baseline and two-, five- and nine-second
+attention comparisons. Attention runs require the optional installation.
+Builds 48–49 capped the trial at five seconds. The next app revision expands
+the explicit device trial to the installed nine-second conversion range without
+altering any model archive. Six through nine seconds remain unverified on the
+phone. A shape check is not a long-video generation test.
 
 ## Local single-block measurements
 
@@ -110,8 +114,10 @@ work was not controlled, so the probe does not establish a speed improvement.
 Local simulator validation passed 39 unit tests with five intentional full-model
 skips. The three added tests verify source-storage release, logical strided
 values, half-to-Float32 correctness, missing/invalid shapes, and nonfinite-value
-rejection. A complete native five-second generation is running. The corrected
-physical five-second trial remains pending.
+rejection. The subsequent complete native five-second generation passed, and
+the supplied Build 49 phone run now confirms five-second completion. See the
+[nine-second trial record](NEODRAGON_NINE_SECOND_TRIAL.md) for the phone evidence
+and its limits.
 
 Xcode Cloud Build 49 validated source
 `c31d1b807ec6bfe47f806d2782321c84c64f5fc5` with Xcode 27.2 (27B52)

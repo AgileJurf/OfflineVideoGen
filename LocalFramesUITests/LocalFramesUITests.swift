@@ -143,6 +143,7 @@ final class LocalFramesUITests: XCTestCase {
         let download = app.buttons["installAttentionTrialButton"]
         reveal(download, in: app)
         XCTAssertFalse(download.isEnabled, "The optional update needs the original installed model")
-        capture(app, "Optional five-second attention update")
+        XCTAssertTrue(app.staticTexts["Longer video trial"].exists)
+        capture(app, "Optional nine-second attention trial — installation required")
     }
 }

@@ -81,6 +81,10 @@ struct CreateView: View {
                         Text("Native landscape · 16:10").font(.caption).foregroundStyle(.secondary)
                     }.accessibilityElement(children: .combine)
                 }.disabled(model.working)
+                if model.useAttentionTrial && model.duration > 5 {
+                    Text("6–9 seconds · experimental device trial. Nine-second completion and quality are not yet verified on iPhone.")
+                        .font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("longDurationTrialNotice")
+                }
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text("Visual direction").font(.headline)

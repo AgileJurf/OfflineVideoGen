@@ -22,7 +22,7 @@ struct GenerationSettingsSheet: View {
                 if model.attentionTrialInstalled {
                     Section("Memory comparison") {
                         Toggle("Use lower-memory attention trial", isOn: $model.useAttentionTrial).accessibilityIdentifier("attentionTrialToggle")
-                        Text("Uses an optional conversion of the same weights for up to five seconds. Turn off to return to the original model. Device validation is pending.").font(.caption).foregroundStyle(.secondary)
+                        Text("Uses the installed attention update for two to nine seconds. A five-second iPhone run passed; six to nine seconds remain experimental. Turn off to return to the original model.").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Section("Reproducibility") {

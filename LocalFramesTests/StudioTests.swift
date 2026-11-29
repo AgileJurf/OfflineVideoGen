@@ -175,6 +175,43 @@ final class StudioTests: XCTestCase {
         XCTAssertThrowsError(try NeodragonAttentionVariant.validateInstallation(at: root))
     }
 
+    func testAttentionDurationGateRequiresCompatibleInstalledRangeAndCPU() throws {
+        let variant = try JSONDecoder().decode(NeodragonAttentionVariant.self,
+            from: JSONSerialization.data(withJSONObject: attentionMetadata()))
+        for seconds in 2...9 {
+            XCTAssertNoThrow(try variant.validateGeneration(seconds: seconds, baseMaximumSeconds: 9,
+                                                           motionComputePolicy: .cpuCompatibility))
+        }
+        for seconds in [0, 1, 10, 18] {
+            XCTAssertThrowsError(try variant.validateGeneration(seconds: seconds, baseMaximumSeconds: 9,
+                                                               motionComputePolicy: .cpuCompatibility))
+        }
+        XCTAssertThrowsError(try variant.validateGeneration(seconds: 9, baseMaximumSeconds: 2,
+                                                           motionComputePolicy: .cpuCompatibility))
+        XCTAssertThrowsError(try variant.validateGeneration(seconds: 9, baseMaximumSeconds: 9,
+                                                           motionComputePolicy: .originalCPUAndGPU))
+        let geometry = try NeodragonModel.geometry(seconds: 9)
+        XCTAssertEqual(geometry.exportFrames, 216)
+        XCTAssertEqual(4 + (geometry.latentFrames - 1) * 3, 85)
+    }
+
+    @MainActor func testNineSecondAttentionPreferenceSurvivesSelectionAndRelaunch() throws {
+        let root = try temporaryRoot(), model = AppModel(root: root)
+        model.duration = 9
+        model.useAttentionTrial = true
+        XCTAssertEqual(model.duration, 9)
+        XCTAssertEqual(Array(model.supportedDurations), Array(2...9))
+        let reopened = AppModel(root: root)
+        XCTAssertTrue(reopened.useAttentionTrial)
+        XCTAssertEqual(reopened.duration, 9)
+        XCTAssertEqual(reopened.inferenceProfileID, NeodragonAttentionVariant.profileID)
+        reopened.useAttentionTrial = false
+        XCTAssertEqual(reopened.duration, 9)
+        XCTAssertEqual(reopened.inferenceProfileID, NeodragonMotionComputePolicy.cpuCompatibility.profileID)
+        // No installation fixture or generation mock is involved in this test.
+        // The regular load path still disables the trial if files are absent.
+    }
+
     func testAttentionManifestCannotReplaceSharedComponentsOrBaseMetadata() throws {
         var archive: [String: Any] = ["name": "neodragon-01.zip", "bytes": 1000, "expandedBytes": 2000,
             "url": "https://github.com/AgileJurf/OfflineVideoGen/releases/download/neodragon-attention-head8-v1/neodragon-01.zip",

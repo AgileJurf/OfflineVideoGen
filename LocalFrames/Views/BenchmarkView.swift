@@ -72,14 +72,16 @@ struct DeviceBenchmarkToolsView: View {
                     .disabled(!model.installed || model.working || model.exportingFiles || UInt64(model.benchmarkSeed) == nil).accessibilityIdentifier("runBaselineBenchmark")
                 Text("Prompt, seed, model load/prediction times, sampled process memory and thermal state are recorded locally. Export only when you choose.").font(.caption).foregroundStyle(.secondary)
             }
-            Section("Five-second memory trial") {
-                Text("First run the two-second baseline above, then its two-second attention comparison with the same scene and seed. Compare the outputs before trying five seconds. Detail conditioning is off for these memory tests.").font(.subheadline)
+            Section("Longer video trial · up to 9 seconds") {
+                Text("Compare two-second outputs first, then complete five seconds before trying nine. Keep the same scene and seed. Detail conditioning is off for these memory tests.").font(.subheadline)
                 if model.attentionTrialInstalled {
                     Button("Run 2-second attention comparison", systemImage: "play.circle") { focused = false; model.runAttentionBenchmark(seconds: 2) }
                         .accessibilityIdentifier("runAttentionComparison")
                     Button("Run 5-second attention trial", systemImage: "play.circle") { focused = false; model.runAttentionBenchmark(seconds: 5) }
                         .accessibilityIdentifier("runFiveSecondTrial")
-                    Text("This candidate keeps every attention token and all trained weights. Actual five-second completion and memory use still require the iPhone test.").font(.caption).foregroundStyle(.secondary)
+                    Button("Run 9-second attention trial", systemImage: "play.circle") { focused = false; model.runAttentionBenchmark(seconds: 9) }
+                        .accessibilityIdentifier("runNineSecondTrial")
+                    Text("Nine seconds generates 216 frames at 24 FPS using 85 diffusion evaluations. Device completion, quality, memory and thermal behavior remain unverified. Keep the app open and export the journal afterward.").font(.caption).foregroundStyle(.secondary)
                 } else {
                     Text("Install the optional update in Models to run these comparisons.").foregroundStyle(.secondary)
                 }

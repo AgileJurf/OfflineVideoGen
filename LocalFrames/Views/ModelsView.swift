@@ -43,8 +43,8 @@ struct ModelsView: View {
                     } else { Text("The verified download manifest is unavailable in this build.").foregroundStyle(.orange) }
                 }
                 if let manifest = model.attentionManifest {
-                    StudioSection(title: "Five-second memory trial", subtitle: "Optional attention update · original model preserved") {
-                        Text("Evaluates motion attention in smaller groups with the same trained weights and sampling schedule. The five-second iPhone test is pending.").font(.subheadline)
+                    StudioSection(title: "Longer video trial", subtitle: "Lower-memory attention · up to 9 seconds") {
+                        Text("A five-second generation completed on iPhone 17 Pro Max with Build 49. Six to nine seconds are experimental and still need device validation. The trained weights and sampling schedule are unchanged.").font(.subheadline)
                         LabeledContent("Additional download", value: size(manifest.downloadBytes))
                         Text("Reuses your existing encoders and decoder. Allow \(size(manifest.minimumFreeBytes)) free during installation. This update is a memory candidate; it does not claim to fix blur.").font(.caption).foregroundStyle(.secondary)
                         if model.installingAttentionTrial {
@@ -54,7 +54,7 @@ struct ModelsView: View {
                         } else if model.attentionTrialInstalled {
                             Toggle("Use attention trial", isOn: $model.useAttentionTrial).disabled(model.working || model.exportingFiles)
                                 .accessibilityIdentifier("modelsAttentionTrialToggle")
-                            Text("Turn off for the original model. Both versions work offline after installation.").font(.caption).foregroundStyle(.secondary)
+                            Text("Your installed attention update already contains the nine-second tensor range; no new model download is needed. Turn off for the original model. Both versions generate offline.").font(.caption).foregroundStyle(.secondary)
                             NavigationLink("Run matched tests in Frame Lab") { DeviceBenchmarkToolsView() }
                             Button("Remove optional update", role: .destructive) { removeAttention = true }.disabled(model.working || model.exportingFiles)
                         } else {
@@ -66,7 +66,7 @@ struct ModelsView: View {
                     }
                 }
                 StudioSection(title: "Capabilities & validation") {
-                    Text("The working two-second path is preserved. Longer clips and each new prompt style still need device comparisons.")
+                    Text("Two-second generation and a five-second attention run have completed on device. Six to nine seconds and each new prompt style still need device comparisons.")
                     Text("No trained style adapters are installed. There are no compatible, validated optional adapter downloads in this build.").font(.caption).foregroundStyle(.secondary)
                     NavigationLink("Supported and unavailable features") { OfflineInformationView() }
                     NavigationLink("Licenses and upstream model") { ModelLicensesView() }
