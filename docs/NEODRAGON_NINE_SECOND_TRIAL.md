@@ -90,13 +90,39 @@ skipped full-model tests, zero failures**. The result bundle is
 `build/NeodragonNineSecond/LocalTests-1.xcresult`. Simulator tests do not execute
 the downloaded production model or establish iPhone inference success.
 
-Xcode Cloud compilation, analysis, UI tests and internal TestFlight delivery
-are pending for this revision. The existing manual workflow will be used once
-the source is committed. Physical nine-second acceptance is pending.
+Xcode Cloud **Build 50** passed source
+`7c5089cabb391cf7ba28a7803788d4fb7f9cd7cc` on Xcode 27.2 (27B52), macOS
+27.2.1 (26B131), using the existing manual Liquid Glass development workflow.
+All **41 unit tests and six UI tests passed**, with five intentional full-model
+skips and zero failures. Analysis, the signed archive and internal TestFlight
+delivery succeeded. The build used **nine compute minutes** and ran for seven
+minutes. The included allowance was checked before starting: 19 h 48 m available.
+No plan upgrade or paid service was used.
+
+Version **0.1.0 (50)** is **Testing** in the existing Personal Device Testing
+internal group. The nine-second instructions are saved in What to Test.
+Physical nine-second acceptance is pending; Cloud success is not an inference
+result. The public source branch was not merged into production.
+
+### Connected-device attempt
+
+The iPhone was detected over USB, paired, with Developer Mode enabled. The
+local Mac has Xcode 16.4 on macOS 15.8.3; the phone runs iOS 27.3 (24C5049f).
+Targeted developer access to Local Frames failed with CoreDeviceError 12040:
+the installed developer disk image lacks the device variant. Apple's documented
+`xcodebuild -runFirstLaunch -checkForNewerComponents` check completed, but the
+same mount failure persisted on retry.
+
+iPhone Mirroring was also checked. After temporarily enabling the Mac's Wi-Fi
+radio, it requested **Unlock Your iPhone** before allowing use on the Mac.
+The user was away from the phone, so no phone trial could be started. The Mac's
+original Wi-Fi-off setting was restored. No phone settings or generated content
+were changed. Remote mirroring would also need its wireless connection maintained;
+an Airplane Mode / Wi-Fi-off acceptance run requires separate on-phone control.
 
 ## Physical-device checklist
 
-1. Install the new internal TestFlight build over the current app. Keep the
+1. Install LocalFrames **0.1.0 (50)** from internal TestFlight over the current app. Keep the
    working base and already installed optional attention package.
 2. In Settings → Frame Lab → Run a reproducible baseline, select Sailboat,
    seed 42. The test uses Default style and disables detail conditioning.
@@ -138,6 +164,18 @@ through longer device trials before exposing eighteen seconds. Checkpointing
 improves recoverability, not per-operation peak memory. If attention still
 exceeds memory, evaluate a numerically checked smaller attention workspace.
 Shortening context or resetting history requires separate quality validation.
+
+Implementation detail for that future work: the current denoiser draws its
+initial noise array for the full requested duration before generating motion.
+Changing duration changes channel offsets and consumes a different number of
+random values. The same seed at nine and eighteen seconds therefore does not
+guarantee an identical nine-second prefix. A recoverable job needs its original
+target duration, initial noise (or exact reproducible layout), completed latent
+history, and both the random stream state and cached Box–Muller spare value.
+Extending an already completed clip is a separate continuation operation; it
+must retain the generated latents instead of starting a new job with the same
+seed. The denoiser and streaming decoder also contain explicit 28-latent guards
+that would need validated expansion. None of those guards change in Build 50.
 
 The upstream [Neodragon reference implementation](https://github.com/Qualcomm-AI-research/neodragon/blob/main/README.md)
 describes a hybrid first-image plus distilled motion pipeline and configurable

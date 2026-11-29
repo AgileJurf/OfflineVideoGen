@@ -56,7 +56,7 @@ downloads a component during a job. Both installed profiles work offline.
 
 Frame Lab provides a two-second original baseline and two-, five- and nine-second
 attention comparisons. Attention runs require the optional installation.
-Builds 48–49 capped the trial at five seconds. The next app revision expands
+Builds 48–49 capped the trial at five seconds. Build 50 expands
 the explicit device trial to the installed nine-second conversion range without
 altering any model archive. Six through nine seconds remain unverified on the
 phone. A shape check is not a long-video generation test.
