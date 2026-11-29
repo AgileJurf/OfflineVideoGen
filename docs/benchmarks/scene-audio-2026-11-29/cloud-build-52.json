@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-29",
+  "build": 52,
+  "version": "0.1.0",
+  "commit": "9986261678ecac0b832bf0c418b7ca8c729b0b98",
+  "branch": "codex/offline-scene-audio",
+  "cloudBuildID": "7890a566-8782-4c2e-b4c4-9f70b4d89511",
+  "workflow": "LOCAL FRAMES \u2014 Liquid Glass Development",
+  "environment": {
+    "xcode": "27.2 (27B52)",
+    "macOS": "27.2.1 (26B131)",
+    "simulator": "iPhone 17 Pro Max",
+    "simulatorOS": "iOS 27.2"
+  },
+  "actions": {
+    "analyze": "succeeded",
+    "test": "succeeded",
+    "archive": "succeeded",
+    "internalTestFlight": "succeeded"
+  },
+  "tests": {
+    "total": 63,
+    "passed": 58,
+    "skipped": 5,
+    "failed": 0,
+    "suites": {
+      "LocalFramesTests": {
+        "passed": 24,
+        "skipped": 5
+      },
+      "LocalFramesUITests": {
+        "passed": 7
+      },
+      "SceneAudioTests": {
+        "passed": 10
+      },
+      "StudioTests": {
+        "passed": 17
+      }
+    },
+    "audioConsentUITestSeconds": 26.5
+  },
+  "testflight": {
+    "buildID": "c5ed06e5-d87e-4e0e-b0b6-abfc536108bd",
+    "testingNotesSaved": true,
+    "status": "Testing",
+    "groups": [
+      "Personal Device Testing"
+    ],
+    "internalTesters": 1,
+    "distribution": "Added to the existing internal group after all tests passed while the automatic post-action was queued; the Cloud post-action subsequently also succeeded."
+  },
+  "scope": "No production model download during automated tests. Genuine Mac audio checks are reported separately. Physical iPhone audio acceptance remains pending.",
+  "status": "succeeded",
+  "computeAllowance": {
+    "totalMinutes": 1500,
+    "usedMinutesBeforeBothBuilds": 321,
+    "usedMinutesAfterBothBuilds": 340,
+    "availableMinutes": 1160,
+    "build52UsageMinutesDisplayed": 10,
+    "note": "Team total increase of 19 minutes across builds 51 and 52; rounded values from App Store Connect."
+  }
+}
