@@ -1,0 +1,134 @@
+{
+  "status": "passed",
+  "checkpoint_sha256": "0ee8b9edbe3104cb079dd163b62589d67d9c321ea8942cbbd81e6f7d3f390be2",
+  "scope": "Mac CPU numerical checks; no perceptual or iPhone acceptance",
+  "cases": [
+    {
+      "component": "duration",
+      "case": 2,
+      "max_abs": 0.004070281982421875,
+      "rmse": 0.0002522753710156658,
+      "reference_rms": 0.903040027521242,
+      "relative_rmse": 0.000279362335364178,
+      "relative_rmse_limit": 0.005,
+      "passed": true
+    },
+    {
+      "component": "duration",
+      "case": 5,
+      "max_abs": 0.0037584304809570312,
+      "rmse": 0.00022895533949171635,
+      "reference_rms": 0.8275402559767308,
+      "relative_rmse": 0.0002766697303703788,
+      "relative_rmse_limit": 0.005,
+      "passed": true
+    },
+    {
+      "component": "duration",
+      "case": 9,
+      "max_abs": 0.0023255348205566406,
+      "rmse": 0.0002505791334575565,
+      "reference_rms": 0.8132952476708414,
+      "relative_rmse": 0.00030810352596449873,
+      "relative_rmse_limit": 0.005,
+      "passed": true
+    },
+    {
+      "component": "dit",
+      "case": 1,
+      "max_abs": 5.7220458984375e-06,
+      "rmse": 8.962493358497308e-07,
+      "reference_rms": 0.6755491299961598,
+      "relative_rmse": 1.3266974910541674e-06,
+      "relative_rmse_limit": 0.001,
+      "passed": true
+    },
+    {
+      "component": "dit",
+      "case": 2,
+      "max_abs": 8.58306884765625e-06,
+      "rmse": 7.48797383982005e-07,
+      "reference_rms": 0.7226501740236159,
+      "relative_rmse": 1.036182389347262e-06,
+      "relative_rmse_limit": 0.001,
+      "passed": true
+    },
+    {
+      "component": "dit",
+      "case": 3,
+      "max_abs": 4.76837158203125e-06,
+      "rmse": 7.770590006264122e-07,
+      "reference_rms": 0.7923813679700786,
+      "relative_rmse": 9.806628878933395e-07,
+      "relative_rmse_limit": 0.001,
+      "passed": true
+    },
+    {
+      "component": "dit",
+      "case": 4,
+      "max_abs": 5.0067901611328125e-06,
+      "rmse": 8.574919951361636e-07,
+      "reference_rms": 0.876594129017837,
+      "relative_rmse": 9.782086906022563e-07,
+      "relative_rmse_limit": 0.001,
+      "passed": true
+    },
+    {
+      "component": "dit",
+      "case": 5,
+      "max_abs": 4.76837158203125e-06,
+      "rmse": 9.070934938828567e-07,
+      "reference_rms": 0.9708073571692388,
+      "relative_rmse": 9.343702302873308e-07,
+      "relative_rmse_limit": 0.001,
+      "passed": true
+    },
+    {
+      "component": "dit",
+      "case": 6,
+      "max_abs": 5.7220458984375e-06,
+      "rmse": 9.558472222895087e-07,
+      "reference_rms": 1.0585087232243302,
+      "relative_rmse": 9.030130799280486e-07,
+      "relative_rmse_limit": 0.001,
+      "passed": true
+    },
+    {
+      "component": "dit",
+      "case": 7,
+      "max_abs": 7.62939453125e-06,
+      "rmse": 9.881262390675152e-07,
+      "reference_rms": 1.1257342344235142,
+      "relative_rmse": 8.777615611677052e-07,
+      "relative_rmse_limit": 0.001,
+      "passed": true
+    },
+    {
+      "component": "dit",
+      "case": 8,
+      "max_abs": 6.67572021484375e-06,
+      "rmse": 1.005742795656636e-06,
+      "reference_rms": 1.19061790092316,
+      "relative_rmse": 8.447233952024583e-07,
+      "relative_rmse_limit": 0.001,
+      "passed": true
+    },
+    {
+      "component": "decoder",
+      "case": "nine-second-latent",
+      "max_abs": 0.008712917566299438,
+      "rmse": 0.00016572166345807374,
+      "reference_rms": 0.04738084697400745,
+      "relative_rmse": 0.003497650929477614,
+      "relative_rmse_limit": 0.02,
+      "passed": true
+    }
+  ],
+  "source_sha256": {
+    "dit.py": "3bcff124ae8d7f74861fe563106b6be1d55f4c57c81ec87bcc4b9b354bcc13e3",
+    "transformer.py": "3c5e681a0de06f88252c56926f24369194e4e4f028e6549e14e7367a76a5527c",
+    "blocks.py": "8112303d0e635f500d210409743899f0baf84a68a0c63f0c5f1950f63d240748",
+    "adp.py": "3c97460db446cc39428231bf3ea4b53af63ca03d44aaa9ec746591a50f144d22",
+    "autoencoders.py": "440088c8ef8c3c9bddc475c157ff69eec26ed0a1285d077501e89cd94f679cfd"
+  }
+}

@@ -1,80 +1,107 @@
 # One-prompt offline audio and video
 
-Development branch: `codex/offline-scene-audio`, based on the Build 50 release checkpoint (`416c275`, app source `7c5089c`). Updated November 29, 2026.
+Development branch: `codex/offline-scene-audio`, based on the Build 50 checkpoint (`416c275`, app source `7c5089c`). Updated November 29, 2026. No production-branch merge.
 
-## Status
+## Current status
 
-The sequential job and media composition infrastructure is implemented. **A production audio model is not registered, downloaded, or validated. This is not a sound-enabled TestFlight release.** The sound toggle is capability-gated and remains absent in the shipping configuration. Existing video-only generation remains the default.
+The optional Stable Audio Open Small Core ML runtime now generates real sound locally. Original-checkpoint numerical checks, exact tokenizer comparisons, a native Swift Mac audio generation, and AVFoundation media composition have passed. This is an **internal iPhone device trial**, not a claim that audio generation has passed on the iPhone. Listening quality and prompt adherence remain unreviewed.
 
-The proposed first capability is text-conditioned scene sound and ambience, using the original scene prompt. It is not video-conditioned sound, synchronized dialogue, lip sync, narration, or guaranteed event timing. No prompt, video, or sound is sent to a service for inference.
+The capability is scene ambience and sound effects conditioned on the original text prompt. It does not inspect video frames, synchronize dialogue, generate lip sync, or guarantee event timing. No prompt, video, or sound is uploaded for inference. Video generation stays unchanged and is the default until the optional audio model is installed and “Generate with sound” is enabled.
 
-## Job behavior
+## User workflow and data preservation
 
-1. Snapshot the original prompt, supported video duration, and seed. Validate the installed audio model and its tokenizer before expensive video inference. A missing audio model must fail the combined request rather than silently running video-only.
-2. Run the existing video engine, with its current model weights, sampling schedule, memory protection, thermal control, and cancellation behavior.
-3. Save the silent original and metadata to Library before audio starts. The video engine's function-local runners return before audio model loading.
-4. Generate sound with an optional `SceneAudioProviding` implementation. Its runtime must be entirely local. There is no default tone, canned sound, speech, or network fallback.
-5. Encode the soundtrack to AAC and compose a new MP4 using compressed-video passthrough. Audio is trimmed to the actual video duration, without looping or stretching. The original remains unchanged.
-6. Save a second library item linked to the original, including the original audio prompt, seed, audio model revision, format, sampler, measured audio duration, and composition time. Existing generation metrics continue describing the video engine only.
+1. In Models, read the audio license and confirm the optional download: **1,618,038,935 bytes**, with **7 GB free** requested for preparation. Nothing downloads automatically. The package uses the Stability AI Community License; the UI identifies “Powered by Stability AI.”
+2. Enable **Generate with sound** under Create → Generation settings. Use one English scene prompt, duration and seed. The audio tokenizer checks its own 64-token limit, including EOS, before the long video job. Overflow is an explicit error; nothing is silently truncated.
+3. The existing video engine runs and saves the silent original to Library. Its function-local model runners return before audio loads.
+4. Text encoding, duration conditioning, audio diffusion, and waveform decoding run sequentially on the device. Only the audio DiT stays loaded across its eight predictions. There is no canned sound, tone, TTS or network fallback.
+5. AVFoundation encodes AAC and creates a separate MP4 with compressed-video passthrough. It trims sound to the video's duration without looping or stretching it. The original stays intact.
+6. The combined Library item links to its original and records audio prompt, seed, revision, precision, sampler, generation time and composition time. Existing video metrics continue to describe only video inference.
 
-Audio failure or cancellation after the original is saved produces a **partial** job result. It preserves the silent video and its requested audio settings; it does not report a successful audiovisual generation. Temporary sound/composition files are removed only within the job's own temporary paths. An interruption after the original save likewise leaves that original available. Automatic restart/retry of the audio stage is not yet implemented.
+Audio failure/cancellation after saving the original reports a **partial** result, preserves the video, and cleans only the job's own temporary files. Audio retry/resume is not implemented yet. An interruption after the original save likewise leaves that original available. Optional audio removal deletes only its dedicated model directory, not either video, video weights, preferences or history.
 
-Progress describes the active stage. The original video's ETA is suppressed for a combined job because it does not measure audio work. No total time estimate for audio/video is invented.
+The progress log shows real model stages and diffusion steps. The video-only ETA is suppressed for combined jobs because it does not estimate sound work. No total job ETA is fabricated. Existing thermal, foreground, memory-warning, cancellation and storage safeguards remain active. A single Core ML prediction is not forcibly interrupted; cancellation is observed at its next safe boundary.
 
-## Candidate and conversion audit
+## Model, precision and source audit
 
-Candidate: [Stable Audio Open Small](https://huggingface.co/stabilityai/stable-audio-open-small). The official card describes T5-base conditioning, an audio diffusion transformer, a waveform autoencoder, and up to eleven seconds of stereo 44.1 kHz output. Its documented example uses eight steps, guidance 1.0, and the ping-pong sampler. English environmental sound is a better initial target than vocals. These are upstream capabilities, not measured iPhone results.
+Upstream: [Stable Audio Open Small](https://huggingface.co/stabilityai/stable-audio-open-small), revision `ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3`. The user-approved checkpoint downloaded to Downloads was copied into ignored research storage and verified:
 
-The [CoreML-Models conversion](https://github.com/john-rocky/CoreML-Models/blob/0490c7b03934dd9cae7b54c07e6a956e88e76e29/conversion_scripts/convert_stable_audio.py) and [sample app](https://github.com/john-rocky/CoreML-Models/blob/0490c7b03934dd9cae7b54c07e6a956e88e76e29/sample_apps/StableAudioDemo/StableAudioDemo/MusicGenerator.swift) were inspected at commit `0490c7b03934dd9cae7b54c07e6a956e88e76e29`. Release: `stable-audio-v1`.
+- Size: **1,676,829,212 bytes**.
+- SHA-256: `0ee8b9edbe3104cb079dd163b62589d67d9c321ea8942cbbd81e6f7d3f390be2`.
+- The original user download is preserved. No credentials or contact details are stored in Git.
+- Official inference configuration: T5-base, 64 tokens; 16-layer, eight-head, 1024-width audio DiT; 64 × 256 latent; Oobleck waveform decoder; 44.1 kHz stereo. `rf_denoiser`, eight-step linear ping-pong, guidance 1. Duration is normalized over 0–256 seconds.
+- The original DiT weights are Float32; the original VAE weights are Float16. The port uses FP32 masked T5/DiT and FP16 duration/decoder. All four components request CPU execution in this first compatibility trial. GPU/ANE benefit is unmeasured.
+- Upstream supports up to approximately eleven seconds; this app accepts only video-request durations 2–9 seconds. That tensor range does **not** certify any duration on iPhone. Two seconds is the first acceptance test.
 
-Issues to resolve before adopting that conversion:
+The [public Core ML conversion code](https://github.com/john-rocky/CoreML-Models/blob/0490c7b03934dd9cae7b54c07e6a956e88e76e29/conversion_scripts/convert_stable_audio.py) was audited at `0490c7b03934dd9cae7b54c07e6a956e88e76e29`; three archives originate from its `stable-audio-v1` release. Their original SHA-256 hashes are pinned in `tools/scene_audio/source-lock.json`. The audited source is not at the release tag, so numerical comparison does not establish byte-for-byte build provenance.
 
-- The T5 conversion omits the attention mask that the official conditioner supplies. Zeroing padded outputs afterward does not restore masked attention inside the encoder.
-- The sample uses approximate lowercase/greedy token matching and silently shortens long prompts. Local Frames requires tokenizer parity and explicit length validation.
-- The sample uses Euler updates; the upstream distilled model's example specifies ping-pong. The exact checkpoint objective, denoiser wrapper, time schedule, and decoder scaling need reference validation, not guesses based on a tensor named `velocity`.
-- The release notes report non-finite values in some compressed/half-precision paths. The sample replaces them with zero. Local Frames must reject invalid tensors and compare a numerically sound conversion instead of hiding NaNs.
-- The sample retains all four models simultaneously. The planned runtime will load components sequentially and measure peak memory on device.
+Local Frames corrects four issues in that sample integration:
 
-The published release archives have SHA-256 digests, but no release artifact has yet been approved as a Local Frames model package. A T5-base encoder must be validated independently; Neodragon's T5 weights are not interchangeable just because both use T5-related tokenizers.
+- A separate FP32 T5 conversion supplies the original attention mask and zero-padded embeddings. Zeroing outputs alone would not fix unmasked self-attention. T5 source is `google-t5/t5-base`, revision `a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1`; Neodragon's text encoder is unchanged.
+- The dedicated audio tokenizer matches T5TokenizerFast IDs, including normalization, added tokens and EOS handling; it uses Double scores and rejects overflow. It does not alter the video tokenizer.
+- The sampler uses checkpoint-compatible ping-pong updates rather than the sample's Euler loop. It uses SplitMix64/Box–Muller seeded noise. Identical numeric seeds are not claimed equivalent to PyTorch or NumPy.
+- Non-finite tensors, wrong shapes and near-silent output cause explicit failures. NaNs are never replaced with zero. Models load sequentially rather than retaining all four together.
 
-## Access and license
+## Measured validation
 
-The account owner explicitly approved the Stability AI license, submission of the required contact information, and the United States country selection. The form was submitted on November 29, 2026; Hugging Face displayed “You have been granted access to this model.” Marketing consent was declined. Contact details are not stored in this repository.
+All figures below are **Mac CPU measurements**, not iPhone performance estimates or perceptual quality scores.
 
-The official checkpoint download could not be completed through Chrome: the large-file navigation showed `ERR_BLOCKED_BY_CLIENT`, and the documented download tool timed out on a small configuration file. No browser protection was disabled. The official configuration was read through the authorized repository UI at revision `ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3`. It specifies `rf_denoiser`, T5-base with 64 tokens, a 16-block/8-head/1024-width DiT, 64 latent channels, 256 latent positions, 524288 waveform samples, and duration conditioning normalized over 0–256 seconds.
+| Check | Measured result |
+| --- | --- |
+| Masked T5 vs Float32 PyTorch, five fixed scenes | Maximum absolute error `9.5367431640625e-7`; maximum case RMSE `8.574687060186441e-8` |
+| Swift audio tokenizer vs pinned fast tokenizer | 55 cases passed, including Unicode, whitespace, special tokens and overflow |
+| Original duration weights, 2/5/9 seconds | Maximum relative RMSE `0.0003081035`; threshold `0.005` |
+| Original DiT weights, eight steps using real conditioning | Maximum absolute error `8.58306884765625e-6`; maximum relative RMSE `1.3266974910541674e-6`; threshold `0.001` |
+| Original decoder weights, nine-second-conditioned latent | Relative RMSE `0.0034976509` (0.35%); threshold `0.02` |
+| Production Swift runtime, 2 seconds, seed 42 | Eight steps completed; 88,200 stereo frames at 44.1 kHz, PCM16 |
+| Swift generation elapsed, precompiled models | `110.836808` seconds; compilation excluded |
+| Swift process sampled peak footprint | `967,700,480` bytes; 0.25-second sampling, excludes separate Core ML services |
+| Host thermal state | Fair throughout the recorded run |
+| Combined MP4 inspection | 48 compressed video samples unchanged; 176,400 decoded finite audio values; audio RMS `0.0964576`; duration 2.0 seconds |
 
-The public Core ML release's FP32 DiT, duration embedder, and decoder archives were downloaded to the ignored research directory and verified against their published SHA-256 digests. The unmasked INT8 T5 artifact is excluded from the candidate. Public `google-t5/t5-base` source revision `a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1` is being used for a separate masked FP32 conversion. These downloads are not a production installation or an inference validation. Full parity against the original gated audio checkpoint is still required.
+Reference checks strictly load the original weights with no missing-key bypass. Selected upstream duration/decoder class definitions are used unchanged while unrelated training imports are avoided. The decoder reference computes in Float32 from the original half-precision weights. Reports and source hashes are checked into `docs/benchmarks/scene-audio-2026-11-29`.
 
-The [Stability AI Community License](https://huggingface.co/stabilityai/stable-audio-open-small/blob/main/LICENSE) is not an unrestricted Apache license. It permits personal evaluation under its terms; commercial use has registration and revenue conditions. Distribution requires the agreement, attribution, and “Powered by Stability AI” identification. The conversion repository's Apache license applies to its code, not to the converted model weights. License notices and the exact model revision must accompany any eventual downloadable package. No paid account, GPU, credits, or service has been provisioned.
+The Mac Swift scene was “A small sailboat glides across a calm lake at sunrise.” A previously device-generated two-second video was used only to test composition. Its stored prompt omits the final period; the app's actual one-job workflow passes the exact same original prompt to both generators. No new video inference was performed in this composition test and no personal media was uploaded.
 
-## Validation gates
+An earlier Python research candidate took `340.305` seconds including cold model initialization and conversion-library imports, with process high-water RSS `2,784,268,288` bytes. Those conditions differ from the precompiled Swift run. **No speedup is inferred from those two numbers.** Other local checks were active; these are feasibility measurements rather than isolated performance benchmarks.
 
-- Upstream access is approved. Obtain the official checkpoint through a supported download path, and pin all source files and the license before distribution.
-- Compare exact tokenizer IDs, masked text embeddings, duration conditioning, denoiser outputs, sampler updates, and decoded waveforms against the reference implementation.
-- Reject non-finite output; measure native Core ML memory, loading, and inference time on the Mac. Mac results are not iPhone performance results.
-- Package only passing components with hashes, resumable downloads, isolated installation/removal, and optional download confirmation. Do not bundle large weights into the app.
-- Run a short genuine sound generation on iPhone first, then one complete two-second audio/video job with matching prompt and seed. Confirm waveform playback, both library copies, export, cancellation, and Airplane Mode with Wi-Fi off.
-- Validate five seconds and then nine seconds independently. Nine-second video currently has a decoder memory-pressure failure and cannot be treated as a validated audiovisual duration.
-- Enable the production provider and distribute an internal TestFlight trial only after these gates. Do not merge the development branch without approval.
+## Automated tests and reproduction
 
-## Automated testing
+The test-only audio tone and synthetic frames live exclusively in `LocalFramesTests`. They validate media composition/orchestration, not AI inference. Coverage includes original preservation, exact compressed frames, decoded non-silent sound, independent audio-model removal, partial/cancelled outcomes, missing-provider preflight, malformed requests, finite sampler output and the video-only path. UI testing opens the download consent and local license without downloading model weights.
 
-`SceneAudioTests` uses a clearly identified test-only tone and synthetic video frames. It tests media composition and orchestration, **not AI inference**. It checks compressed video-sample preservation, decoded non-silent audio, track count and duration, original preservation, partial/cancelled outcomes, preflight rejection, and the video-only path. The fixture provider is defined exclusively in the test target.
+The complete local suite passed **50 tests, 5 model-dependent tests skipped, zero failures** before the final manifest/consent additions (`build/SceneAudio/LocalTests-Runtime-1.xcresult`). Final package and cloud results are recorded separately; simulator tests are never counted as genuine AI generation.
 
-Local Xcode 16.4 / iOS 18.6 simulator validation completed on November 29, 2026: **47 passed, 5 model-dependent tests skipped, zero failures** (52 total). All six new scene-audio tests passed. Result bundle: ignored `build/SceneAudio/LocalTests-3.xcresult`; log: `build/SceneAudio/local-tests-3.log`. The first build overlapped a validation-method edit and failed compilation; the second run exposed a zero-sample AVFoundation timing marker in the test reader. The reader now ignores only zero-sample markers and still verifies all 48 encoded pictures and the decoded soundtrack. No new Xcode Cloud build or compute allowance was consumed for this work so far.
+Research tools run locally:
 
-The research tools in `tools/scene_audio` run locally and never register a production audio provider. `convert_t5.py` checks the source weight hash, supplies the official attention mask, and compares Core ML embeddings against PyTorch. `smoke_coreml.py` requires that passing report, executes an eight-step ping-pong candidate with an explicitly identified NumPy RNG, rejects non-finite tensors, and writes a separate WAV and measurement report. Its output requires listening review and checkpoint parity; it is not an iPhone success claim.
+```sh
+python tools/scene_audio/convert_t5.py --source build/SceneAudio/t5-source --output build/SceneAudio/models/StableAudioT5MaskedFP32.mlpackage
+python tools/scene_audio/export_tokenizer.py --source build/SceneAudio/t5-source --output build/SceneAudio/tokenizer-check
+python tools/scene_audio/check_checkpoint.py --source /path/to/pinned/stable-audio-tools --checkpoint build/SceneAudio/official/model.safetensors --models build/SceneAudio/models --output build/SceneAudio/new-parity-report.json
+swift build --package-path tools/scene_audio/Smoke --scratch-path /private/tmp/localframes-scene-audio-swift-build
+```
 
-Masked T5 conversion passed five fixed English scene prompts on the Intel Mac CPU. Maximum absolute embedding error against Float32 PyTorch: `9.5367431640625e-7`; maximum RMSE across the five cases: `8.574687060186441e-8`. The resulting Float32 package is `438,851,252` bytes. These measurements validate only this text encoder and its padding behavior, not the audio transformer, sound quality, or iPhone memory/performance. Detailed reports are under ignored `build/SceneAudio/models/StableAudioT5MaskedFP32.parity.json` and `build/SceneAudio/t5-parity-summary.json`.
+Use the pinned dependencies in `tools/scene_audio/requirements-research.txt`; avoid overwriting previous reports. For a Swift run, extract all four verified release archives into one research directory, then run `SceneAudioSmoke prepare <extracted-directory> <new-compiled-directory>`. It compiles the packages and copies their runtime metadata/license/tokenizer. Run `SceneAudioSmoke generate <compiled-directory> <new-output.wav> 'A small sailboat glides across a calm lake at sunrise.' 2`. The harness writes timing metadata and a benchmark journal. `compose <original.mp4> <sound.wav> <new-copy.mp4>` and `inspect <original.mp4> <new-copy.mp4>` exercise the actual composer and verify unchanged picture data plus decodable sound.
 
-`tools/scene_audio/source-lock.json` pins the downloaded artifact hashes and source revisions. Its provenance limitation is deliberate: the release tag does not contain the audited conversion script, so the public artifacts cannot substitute for full original-checkpoint parity. `requirements-research.txt` records the local Python environment. All model files remain outside Git under ignored `build/SceneAudio`; the temporary conversion environment resides in `/private/tmp/localframes-scene-audio-20261129`.
+`package_release.py` requires passing original-checkpoint and masked-T5 reports. Four downloadable archives carry hashes, sizes, revision, tokenizer and notices. Raw packages total **1,961,803,907 bytes** before device compilation; compiled installed size is device-specific and displayed after installation. Neither source weights nor generated media enter Git or routine Cloud tests.
 
-The first genuine Mac CPU candidate completed all eight diffusion predictions and decoded a finite, non-silent waveform. The saved file contains exactly 88,200 stereo frames at 44.1 kHz: two seconds, 16-bit PCM. Runtime from first model initialization through saving: `340.305` seconds; process high-water RSS: `2,784,268,288` bytes. Model initialization includes cold Core ML compilation/loading, and this Python process also imports conversion libraries. These figures do not estimate iPhone performance or a combined video/audio job. The pre-normalization waveform peak was `0.497802734375`, RMS `0.033618657904`; peak normalization was applied after trimming. There is no NaN replacement, canned sound, or network inference.
+## License and free infrastructure
 
-Artifact: ignored `build/SceneAudio/sailboat-sound-candidate.wav`; full prompt, seed, RNG, stage times and memory readings: `build/SceneAudio/sailboat-sound-candidate.json`. Status remains **waveform produced, awaiting listening review and full reference parity**. A valid WAV alone does not demonstrate prompt adherence or acceptable audio quality. No iPhone audio trial or new TestFlight distribution has occurred.
+The account owner approved the Stability AI license and contact form on November 29, 2026. The [Stability AI Community License](https://huggingface.co/stabilityai/stable-audio-open-small/blob/main/LICENSE) governs the audio weights; it is not an unrestricted Apache license. Commercial use has registration and revenue conditions. The package includes the agreement, required Notice and attribution; the app shows the agreement before installation. T5 and SentencePiece notices include Apache-2.0. The conversion repository's Apache license does not replace the weight license.
 
-The official checkpoint's visible SHA-256 is `0ee8b9edbe3104cb079dd163b62589d67d9c321ea8942cbbd81e6f7d3f390be2`. Standard Hugging Face CLI authentication is not configured on this Mac. The remaining source-validation blocker is obtaining that approved 1.68 GB `model.safetensors` file through a supported download path; no credentials were created, extracted from Chrome, or printed.
+GitHub release assets distribute the optional model. The bundled manifest pins SHA-256, exact file sizes, compatibility and component inventory. Existing Wi-Fi/resumable downloads and transactional model activation are reused. There is no audio inference backend, paid service or new Vercel dependency.
 
-## Nine-second observation during development
+App Store Connect sign-in was restored on November 29. Before this branch's Cloud build, the existing allowance showed **25 hours total, 5 hours 21 minutes used, 19 hours 39 minutes available**. One batched existing-workflow build is planned, with internal TestFlight distribution only. No subscription or compute purchase is authorized or needed.
 
-At the user's request, the connected iPhone was observed through iPhone Mirroring. The screen initially showed decoding 2/28 at 16:04 elapsed. On returning to Local Frames, its alert and retained job log showed a memory-pressure stop at decoding 19/28, at 16:55 elapsed. This is a screen observation, not a full benchmark journal analysis. No sampled memory peak or causal attribution to another app is available from that observation. No replacement build was installed, and the trial was not restarted.
+## Physical iPhone acceptance checklist
+
+1. Update to the audio trial build in TestFlight. Confirm existing videos, settings and the Neodragon model remain.
+2. On Wi-Fi, install Models → Download optional audio model. Record installation time/errors and storage. Do not uninstall the app.
+3. After installation, enable Airplane Mode **and switch Wi-Fi off**. Choose two seconds, seed 42, Default style, and “A small sailboat glides across a calm lake at sunrise.” Enable Generate with sound.
+4. Run one complete job. Record video, audio and composition elapsed times from the journal. Confirm both the silent original and the combined copy appear, and the copy plays sound.
+5. Export/play the copy in Files or Photos. Assess relevance, audible artifacts and clipping separately from the measured runtime. Sound is not guaranteed to match visible event timing.
+6. Cancel a subsequent job during its audio stage. Confirm its already-completed silent video remains and the UI reports an incomplete audio job. Confirm video-only generation still works with the toggle off.
+7. Remove only the optional audio model. Confirm videos and the core video model remain, and sound generation becomes unavailable until reinstallation.
+8. Return benchmark files, the combined clip and the exact error/stage if any. Only then attempt longer audiovisual jobs independently.
+
+**Pending:** actual iPhone audio installation/inference, repeated generation, perceptual review, Airplane Mode audiovisual test, physical memory/thermal acceptance, and five-/nine-second audio jobs. This Mac cannot attach Instruments to the phone's newer OS, so GPU/ANE utilization is unavailable.
+
+The separately observed Build 50 nine-second video trial stopped on memory pressure at decoder frame 19/28, around 16:55 elapsed. That screen observation lacks a full memory journal/backtrace; it does not establish a cause beyond the reported pressure. This audio branch does not claim to fix that video decoder failure. Keep the first audiovisual test at two seconds.

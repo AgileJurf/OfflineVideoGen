@@ -11,6 +11,69 @@ import XCTest
 final class SceneAudioTests: XCTestCase {
     private let prompt = "Rain falls on a quiet lake."
 
+    func testBundledAudioPackageIsCompleteAndOptional() throws {
+        let manifest = try SceneAudioManifest.bundled()
+        XCTAssertEqual(manifest.archives.count, 4)
+        XCTAssertEqual(manifest.downloadBytes, 1_618_038_935)
+        XCTAssertEqual(Set(manifest.archives.flatMap(\.models)), Set(StableSceneAudioModel.modelNames))
+        XCTAssertTrue(StableSceneAudioModel.licenseNotices.contains("STABILITY AI COMMUNITY LICENSE"))
+        XCTAssertTrue(StableSceneAudioModel.licenseNotices.contains("Apache License"))
+    }
+
+    func testPingpongScheduleAndNumericalFailures() throws {
+        // At t=1, tNext=7/8, pingpong blends a denoised estimate with fresh noise.
+        // Euler would produce a different answer, so this catches sampler drift.
+        XCTAssertEqual(try SceneAudioSampling.pingpong(latent: [2], velocity: [4], noise: [8], step: 0), [6.75])
+        XCTAssertEqual(try SceneAudioSampling.pingpong(latent: [2], velocity: [4], noise: [8], step: 7), [1.5])
+        XCTAssertThrowsError(try SceneAudioSampling.pingpong(latent: [.nan], velocity: [0], noise: [0], step: 0))
+        XCTAssertThrowsError(try SceneAudioSampling.pingpong(latent: [1], velocity: [], noise: [0], step: 0))
+        XCTAssertThrowsError(try SceneAudioSampling.pingpong(latent: [1], velocity: [0], noise: [0], step: 8))
+    }
+
+    func testWaveWriterInterleavesStereoAndPreservesExistingOutput() throws {
+        let root = try directory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let output = root.appendingPathComponent("verified.wav")
+        var samples = [Float32](repeating: 0.25, count: 524_288) + [Float32](repeating: -0.5, count: 524_288)
+        try StableSceneAudio.writeWave(samples, sampleFrames: 88_200, to: output)
+        let data = try Data(contentsOf: output)
+        XCTAssertEqual(data.count, 44 + 88_200 * 4)
+        XCTAssertEqual(String(data: data.prefix(4), encoding: .ascii), "RIFF")
+        // First left/right PCM16 pair: +0.5, -1.0 after shared peak normalization.
+        XCTAssertEqual(Array(data[44..<48]), [255, 63, 1, 128])
+        let audio = try AVAudioFile(forReading: output)
+        XCTAssertEqual(audio.length, 88_200)
+        XCTAssertEqual(audio.fileFormat.sampleRate, 44_100)
+        XCTAssertEqual(audio.fileFormat.channelCount, 2)
+        XCTAssertThrowsError(try StableSceneAudio.writeWave(samples, sampleFrames: 88_200, to: output))
+        XCTAssertEqual(try Data(contentsOf: output), data)
+        samples[0] = .infinity
+        XCTAssertThrowsError(try StableSceneAudio.writeWave(samples, sampleFrames: 88_200, to: root.appendingPathComponent("invalid.wav")))
+    }
+
+    func testAudioManifestRejectsUnexpectedModelsAndRemovalPreservesVideoData() async throws {
+        let root = try directory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let audioRoot = root.appendingPathComponent("OptionalModels/SceneAudio")
+        try FileManager.default.createDirectory(at: audioRoot, withIntermediateDirectories: true)
+        let original = root.appendingPathComponent("original.mp4")
+        try Data("preserved video fixture".utf8).write(to: original)
+        try Data("audio model fixture".utf8).write(to: audioRoot.appendingPathComponent("weights"))
+        try await SceneAudioInstaller(root: audioRoot).remove()
+        XCTAssertEqual(try Data(contentsOf: original), Data("preserved video fixture".utf8))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: audioRoot.path))
+        func manifest(models: [String], url: String) -> SceneAudioManifest {
+            .init(schemaVersion: 1, modelID: StableSceneAudioModel.identifier, modelVersion: StableSceneAudioModel.packageVersion,
+                weightsRevision: StableSceneAudioModel.revision, minimumAppVersion: "0.1.0", minimumFreeBytes: 7_000_000_000,
+                archives: [.init(name: "audio.zip", url: URL(string: url)!, bytes: 100, expandedBytes: 200,
+                    sha256: String(repeating: "a", count: 64), models: models, supportFiles: Array(SceneAudioManifest.supportFiles))])
+        }
+        let allowed = "https://github.com/AgileJurf/OfflineVideoGen/releases/download/scene-audio-cpu-v1/audio.zip"
+        XCTAssertNoThrow(try manifest(models: StableSceneAudioModel.modelNames, url: allowed).validate())
+        XCTAssertThrowsError(try manifest(models: ["DifferentModel"], url: allowed).validate())
+        XCTAssertThrowsError(try manifest(models: StableSceneAudioModel.modelNames, url: allowed + "?token=unexpected").validate())
+    }
+
     func testOnePromptJobKeepsOriginalAndAddsPlayableSoundWithoutReencodingVideo() async throws {
         let root = try directory()
         defer { try? FileManager.default.removeItem(at: root) }

@@ -1,10 +1,10 @@
-# Local conversion environment validated on Intel macOS with Python 3.12.
-# Research tools only; these are not iOS application dependencies.
+alias-free-torch==0.0.6
 attrs==26.1.0
 cattrs==26.2.1
 certifi==2026.11.20
 charset-normalizer==3.5.3
 coremltools==8.3.0
+einops==0.8.1
 filelock==4.3.2
 fsspec==2026.9.0
 hf-xet==1.8.0

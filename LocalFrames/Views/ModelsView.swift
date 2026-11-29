@@ -7,6 +7,8 @@ struct ModelsView: View {
     @State private var remove = false
     @State private var downloadAttention = false
     @State private var removeAttention = false
+    @State private var downloadAudio = false
+    @State private var removeAudio = false
     private func size(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) }
     var body: some View {
         ScrollView {
@@ -30,7 +32,7 @@ struct ModelsView: View {
                         LabeledContent("Download", value: size(manifest.downloadBytes))
                         if let bytes = model.modelStorageBytes { LabeledContent("Installed + cached", value: size(bytes)) }
                         Text("Allow \(size(manifest.minimumFreeBytes)) free for installation. Downloads resume where supported and pass SHA-256 verification before use.").font(.caption).foregroundStyle(.secondary)
-                        if model.installing && !model.installingAttentionTrial {
+                        if model.installing && !model.installingAttentionTrial && !model.installingSceneAudio {
                             ProgressView(value: model.progress.fraction)
                             Text(model.progressMessage).font(.caption)
                             Button("Pause installation", action: model.cancel).studioButton()
@@ -65,6 +67,33 @@ struct ModelsView: View {
                         }
                     }
                 }
+                StudioSection(title: "Offline scene audio", subtitle: "Optional device trial · Powered by Stability AI") {
+                    Text("Stable Audio Open Small generates scene ambience and sound effects from your original prompt. One job saves the silent video, generates sound on your iPhone, then saves a combined copy.").font(.subheadline)
+                    LabeledContent("Output", value: "Stereo · 44.1 kHz")
+                    Text("Experimental on iPhone. Start with two seconds. Sound is prompt-conditioned; it does not analyze video frames or synchronize dialogue. English prompts work best. Audio has its own 64-token limit, checked before video generation.").font(.caption).foregroundStyle(.secondary)
+                    if let manifest = model.sceneAudioManifest {
+                        LabeledContent("Download", value: size(manifest.downloadBytes))
+                        if let bytes = model.sceneAudioStorageBytes { LabeledContent("Installed + cached", value: size(bytes)) }
+                        Text("Allow \(size(manifest.minimumFreeBytes)) free during installation. The audio models run sequentially after the video engine releases its models.").font(.caption).foregroundStyle(.secondary)
+                        if model.installingSceneAudio {
+                            ProgressView(value: model.progress.fraction)
+                            Text(model.progressMessage).font(.caption)
+                            Button("Pause audio installation", action: model.cancel).studioButton()
+                        } else if model.sceneAudioInstalled {
+                            Label("Installed for offline use", systemImage: "checkmark.seal")
+                            Text("Enable Generate with sound in Create → Generation settings.").font(.caption)
+                            Button("Remove audio model", role: .destructive) { removeAudio = true }.disabled(model.working || model.exportingFiles)
+                        } else {
+                            Button("Download optional audio model", systemImage: "waveform.badge.plus") { downloadAudio = true }
+                                .studioButton().disabled(!model.ready || model.working || model.exportingFiles)
+                                .accessibilityIdentifier("installSceneAudioButton")
+                        }
+                    } else {
+                        Text("The verified audio download is still being prepared. Video generation is available as before.").font(.caption).foregroundStyle(.secondary)
+                    }
+                    NavigationLink("Audio model license & limitations") { SceneAudioLicenseView() }
+                        .accessibilityIdentifier("sceneAudioLicense")
+                }
                 StudioSection(title: "Capabilities & validation") {
                     Text("Two-second generation and a five-second attention run have completed on device. Six to nine seconds and each new prompt style still need device comparisons.")
                     Text("No trained style adapters are installed. There are no compatible, validated optional adapter downloads in this build.").font(.caption).foregroundStyle(.secondary)
@@ -86,6 +115,30 @@ struct ModelsView: View {
             .confirmationDialog("Remove only the attention update?", isPresented: $removeAttention, titleVisibility: .visible) {
                 Button("Remove optional update", role: .destructive) { Task { await model.removeAttentionTrial() } }
             } message: { Text("The original model, all videos and benchmark files remain.") }
+            .confirmationDialog("Install the offline audio device trial?", isPresented: $downloadAudio, titleVisibility: .visible) {
+                Button("Accept license & download", action: model.installSceneAudio)
+            } message: {
+                if let manifest = model.sceneAudioManifest {
+                    Text("\(size(manifest.downloadBytes)) over Wi-Fi. Governed by the Stability AI Community License available above. Device performance and sound quality require testing. Nothing is uploaded, and no paid service is used.")
+                }
+            }
+            .confirmationDialog("Remove only the audio model?", isPresented: $removeAudio, titleVisibility: .visible) {
+                Button("Remove audio model", role: .destructive) { Task { await model.removeSceneAudio() } }
+            } message: { Text("Your video model, silent originals, sound videos and history remain.") }
+    }
+}
+struct SceneAudioLicenseView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Powered by Stability AI").font(.title2.bold())
+                Text("Stable Audio Open Small · optional offline scene sound")
+                Text("This is an independent Core ML conversion. Text encoding and diffusion use FP32; duration conditioning and decoding use FP16. No fine-tuning or synchronized audiovisual model is claimed.")
+                Text("Intended here for personal testing. Commercial use has registration and revenue conditions in the license. The model is better suited to sound effects and ambience than music, and cannot generate realistic vocals.").font(.callout)
+                Link("Official model card", destination: URL(string: "https://huggingface.co/stabilityai/stable-audio-open-small")!)
+                Text(StableSceneAudioModel.licenseNotices).font(.caption).textSelection(.enabled)
+            }.padding(20)
+        }.studioBackground().navigationTitle("Audio license")
     }
 }
 struct ModelLicensesView: View {

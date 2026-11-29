@@ -82,6 +82,7 @@ struct StorageView: View {
         Form {
             Section("Current storage") {
                 LabeledContent("Neodragon components", value: size(model.modelStorageBytes))
+                LabeledContent("Optional scene audio", value: size(model.sceneAudioStorageBytes))
                 LabeledContent("Private video library", value: size(model.libraryStorageBytes))
                 Text("Export copies in Files are separate from the private library. Moving or deleting an export does not delete its original.").font(.caption).foregroundStyle(.secondary)
             }

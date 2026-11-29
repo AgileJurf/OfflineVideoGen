@@ -16,9 +16,10 @@ struct GenerationSettingsSheet: View {
                     Text("Fast, Balanced and Cinema configurations are awaiting matched device measurements. This build preserves the working sampling schedule.").font(.caption).foregroundStyle(.secondary)
                 }
                 if model.sceneAudioAvailable {
-                    Section("Scene sound · offline") {
+                    Section("Scene sound · offline device trial") {
                         Toggle("Generate with sound", isOn: $model.generateSceneAudio).accessibilityIdentifier("generateSceneAudioToggle")
                         Text("One prompt, one job. The video is saved first, then a local audio model generates a soundtrack and the app saves a combined copy. The silent original stays in Library. Sound is prompt-conditioned, not synchronized dialogue or frame-timed effects.").font(.caption).foregroundStyle(.secondary)
+                        Text("Start with a two-second test. Powered by Stability AI. Audio quality, memory use and generation time still require iPhone validation.").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Section("Detail conditioning · comparison") {

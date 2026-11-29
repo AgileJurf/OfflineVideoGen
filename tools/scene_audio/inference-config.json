@@ -1,0 +1,118 @@
+{
+  "source": "https://huggingface.co/stabilityai/stable-audio-open-small/blob/ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3/model_config.json",
+  "scope": "Inference fields transcribed from the authorized visible model configuration; training fields omitted. Not a byte-identical source copy.",
+  "configuration": {
+    "model_type": "diffusion_cond",
+    "sample_size": 524288,
+    "sample_rate": 44100,
+    "audio_channels": 2,
+    "model": {
+      "pretransform": {
+        "type": "autoencoder",
+        "iterate_batch": false,
+        "model_half": true,
+        "config": {
+          "encoder": {
+            "type": "oobleck",
+            "requires_grad": false,
+            "config": {
+              "in_channels": 2,
+              "channels": 128,
+              "c_mults": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "strides": [
+                2,
+                4,
+                4,
+                8,
+                8
+              ],
+              "latent_dim": 128,
+              "use_snake": true
+            }
+          },
+          "decoder": {
+            "type": "oobleck",
+            "config": {
+              "out_channels": 2,
+              "channels": 128,
+              "c_mults": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "strides": [
+                2,
+                4,
+                4,
+                8,
+                8
+              ],
+              "latent_dim": 64,
+              "use_snake": true,
+              "final_tanh": false
+            }
+          },
+          "bottleneck": {
+            "type": "vae"
+          },
+          "latent_dim": 64,
+          "downsampling_ratio": 2048,
+          "io_channels": 2
+        }
+      },
+      "conditioning": {
+        "configs": [
+          {
+            "id": "prompt",
+            "type": "t5",
+            "config": {
+              "t5_model_name": "t5-base",
+              "max_length": 64
+            }
+          },
+          {
+            "id": "seconds_total",
+            "type": "number",
+            "config": {
+              "min_val": 0,
+              "max_val": 256
+            }
+          }
+        ],
+        "cond_dim": 768
+      },
+      "diffusion": {
+        "cross_attention_cond_ids": [
+          "prompt",
+          "seconds_total"
+        ],
+        "global_cond_ids": [
+          "seconds_total"
+        ],
+        "diffusion_objective": "rf_denoiser",
+        "type": "dit",
+        "config": {
+          "io_channels": 64,
+          "embed_dim": 1024,
+          "depth": 16,
+          "num_heads": 8,
+          "cond_token_dim": 768,
+          "global_cond_dim": 768,
+          "transformer_type": "continuous_transformer",
+          "attn_kwargs": {
+            "qk_norm": "ln"
+          }
+        }
+      },
+      "io_channels": 64
+    }
+  }
+}

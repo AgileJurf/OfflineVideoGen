@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "modelID": "stable-audio-open-small",
+  "modelVersion": "scene-audio-cpu-v1",
+  "weightsRevision": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3",
+  "minimumAppVersion": "0.1.0",
+  "minimumFreeBytes": 7000000000,
+  "archives": [
+    {
+      "name": "StableAudioT5MaskedFP32.mlpackage.zip",
+      "url": "https://github.com/AgileJurf/OfflineVideoGen/releases/download/scene-audio-cpu-v1/StableAudioT5MaskedFP32.mlpackage.zip",
+      "bytes": 206954060,
+      "expandedBytes": 441030597,
+      "sha256": "1e9a7d16e102a4a9df59ad6f3afede504a91429ae4fc26bb36fe1ccdb5ba47ed",
+      "models": [
+        "StableAudioT5MaskedFP32"
+      ],
+      "supportFiles": [
+        "scene-audio-runtime.json",
+        "sentencepiece-native.json",
+        "LICENSE.txt",
+        "Notice.txt"
+      ]
+    },
+    {
+      "name": "StableAudioDiT_FP32.mlpackage.zip",
+      "url": "https://github.com/AgileJurf/OfflineVideoGen/releases/download/scene-audio-cpu-v1/StableAudioDiT_FP32.mlpackage.zip",
+      "bytes": 1265748582,
+      "expandedBytes": 1364088211,
+      "sha256": "556361ceb8d052c74972269e359997c430db28e89e40a90d4a903d9c3245e66f",
+      "models": [
+        "StableAudioDiT_FP32"
+      ],
+      "supportFiles": []
+    },
+    {
+      "name": "StableAudioNumberEmbedder.mlpackage.zip",
+      "url": "https://github.com/AgileJurf/OfflineVideoGen/releases/download/scene-audio-cpu-v1/StableAudioNumberEmbedder.mlpackage.zip",
+      "bytes": 376018,
+      "expandedBytes": 400419,
+      "sha256": "1352b32808734c002424b4cddd07f37d0577a6550f2d7d79fed3913f619f140d",
+      "models": [
+        "StableAudioNumberEmbedder"
+      ],
+      "supportFiles": []
+    },
+    {
+      "name": "StableAudioVAEDecoder.mlpackage.zip",
+      "url": "https://github.com/AgileJurf/OfflineVideoGen/releases/download/scene-audio-cpu-v1/StableAudioVAEDecoder.mlpackage.zip",
+      "bytes": 144960275,
+      "expandedBytes": 156284680,
+      "sha256": "c5a653801745034f8d908bc81a1264d423c2a12b670c9dbf1628f77b04577930",
+      "models": [
+        "StableAudioVAEDecoder"
+      ],
+      "supportFiles": []
+    }
+  ]
+}

@@ -20,6 +20,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var working = false { didSet { UIApplication.shared.isIdleTimerDisabled = working } }
     @Published private(set) var installing = false
     @Published private(set) var installingAttentionTrial = false
+    @Published private(set) var installingSceneAudio = false
+    @Published private(set) var sceneAudioInstalled = false
+    @Published private(set) var sceneAudioStorageBytes: Int64?
     @Published private(set) var attentionTrialInstalled = false
     @Published var useAttentionTrial = false {
         didSet {
@@ -56,6 +59,9 @@ final class AppModel: ObservableObject {
     let attentionManifest = try? NeodragonManifest.bundled(attentionTrial: true)
     let attentionInstaller: NeodragonInstaller
     let attentionDirectory: URL
+    let sceneAudioDirectory: URL
+    let sceneAudioInstaller: SceneAudioInstaller
+    let sceneAudioManifest = try? SceneAudioManifest.bundled()
     let modelDirectory: URL
     let temporaryDirectory: URL
     let benchmarkDirectory: URL
@@ -72,10 +78,13 @@ final class AppModel: ObservableObject {
     private var inForeground = true
     private var installationStage = ModelInstallationStage.preparing
     private let engine = NeodragonEngine()
-    // A concrete audio provider is not registered until its conversion and
-    // physical-device trial pass. Tests inject their fixtures from the test target.
-    private let sceneAudioProvider: (any SceneAudioProviding)?
-    var sceneAudioAvailable: Bool { sceneAudioProvider != nil }
+    // The optional component is explicitly labeled a device trial. Test fixtures
+    // are injected only by the test target; no generated fallback ships in the app.
+    private let injectedSceneAudioProvider: (any SceneAudioProviding)?
+    private var sceneAudioProvider: (any SceneAudioProviding)? {
+        injectedSceneAudioProvider ?? (sceneAudioInstalled ? StableSceneAudio(directory: sceneAudioDirectory) : nil)
+    }
+    var sceneAudioAvailable: Bool { injectedSceneAudioProvider != nil || sceneAudioInstalled }
     private var restoredPrompt: String?
     private var restoredScene: String?
     private var restoredStyle: StyleConditioning?
@@ -130,7 +139,7 @@ final class AppModel: ObservableObject {
     }
 
     init(root: URL? = nil, sceneAudioProvider: (any SceneAudioProviding)? = nil) {
-        self.sceneAudioProvider = sceneAudioProvider
+        self.injectedSceneAudioProvider = sceneAudioProvider
         let support = root ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("LocalFrames", isDirectory: true)
         library = VideoLibrary(root: support.appendingPathComponent("Library", isDirectory: true))
         // Keep this exact path: a TestFlight upgrade must reuse the working weights.
@@ -140,6 +149,9 @@ final class AppModel: ObservableObject {
         let attentionRoot = modelRoot.appendingPathComponent("Variants/Head8-v1", isDirectory: true)
         attentionDirectory = attentionRoot.appendingPathComponent("Installed", isDirectory: true)
         attentionInstaller = NeodragonInstaller(root: attentionRoot)
+        let audioRoot = support.appendingPathComponent("OptionalModels/SceneAudio", isDirectory: true)
+        sceneAudioDirectory = audioRoot.appendingPathComponent("Installed", isDirectory: true)
+        sceneAudioInstaller = SceneAudioInstaller(root: audioRoot)
         temporaryDirectory = support.appendingPathComponent("Temporary", isDirectory: true)
         benchmarkDirectory = support.appendingPathComponent("Benchmarks", isDirectory: true)
         preferencesURL = support.appendingPathComponent("creation-preferences.json")
@@ -148,7 +160,7 @@ final class AppModel: ObservableObject {
         duration = min((old?.useAttentionTrial ?? false) ? NeodragonAttentionVariant.deviceTrialMaximumSeconds : 9, max(2, old?.duration ?? 2))
         useAttentionTrial = old?.useAttentionTrial ?? false
         useUpstreamDetailPrompt = old?.useUpstreamDetailPrompt ?? false
-        generateSceneAudio = sceneAudioProvider != nil && (old?.generateSceneAudio ?? false)
+        generateSceneAudio = old?.generateSceneAudio ?? false
         styles = StyleStore(url: support.appendingPathComponent("visual-styles-v2.json"), legacyStyle: old?.style ?? .default)
         let documents = root?.appendingPathComponent("Exports", isDirectory: true)
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -185,6 +197,8 @@ final class AppModel: ObservableObject {
     private func refreshInstallation() async {
         installed = await installer.isInstalled()
         attentionTrialInstalled = await attentionInstaller.isAttentionVariantInstalled()
+        sceneAudioInstalled = await sceneAudioInstaller.isInstalled()
+        if !sceneAudioAvailable { generateSceneAudio = false }
         if !installed || !attentionTrialInstalled { useAttentionTrial = false }
         if installed, let info = try? NeodragonEngine.validateInstallation(at: modelDirectory) { maximumSeconds = info.maximumSeconds }
         else { maximumSeconds = manifest?.maximumSeconds ?? 2 }
@@ -338,6 +352,39 @@ final class AppModel: ObservableObject {
     }
     func install() { startInstallation(attentionTrial: false) }
     func installAttentionTrial() { startInstallation(attentionTrial: true) }
+    func installSceneAudio() {
+        guard ready, !working, !exportingFiles, let manifest = sceneAudioManifest else { return }
+        do {
+            let log = try makeLog(kind: "installation", fields: ["audioPackageVersion": manifest.modelVersion,
+                "audioModelRevision": manifest.weightsRevision], audioInstallation: true)
+            working = true; installing = true; installingSceneAudio = true
+            notice = nil; activeBenchmarkLog = log; installationStage = .preparing
+            progress = .init(0, "Preparing optional offline audio installation")
+            operation = Task {
+                defer { finish() }
+                do {
+                    try await sceneAudioInstaller.install(manifest, benchmark: log, stage: { stage in
+                        Task { @MainActor in self.installationStage = stage }
+                    }) { progress in Task { @MainActor in self.progress = progress } }
+                    await refreshInstallation()
+                    try log.finish(status: sceneAudioInstalled ? "succeeded" : "failed")
+                    notice = "Offline audio is installed. Enable Generate with sound in Create → Generation settings for a two-second device trial."
+                } catch is CancellationError {
+                    try? log.finish(status: "cancelled"); notice = "Audio installation paused. Verified downloads are kept."
+                } catch {
+                    try? log.finish(status: "failed", fields: BenchmarkLog.diagnosticErrorFields(error))
+                    errorMessage = error.localizedDescription
+                }
+            }
+        } catch { errorMessage = error.localizedDescription }
+    }
+    func removeSceneAudio() async {
+        guard !working, !exportingFiles else { return }
+        do {
+            try await sceneAudioInstaller.remove(); generateSceneAudio = false
+            await refreshInstallation(); await refreshStorage()
+        } catch { errorMessage = error.localizedDescription }
+    }
     private func startInstallation(attentionTrial: Bool) {
         guard ready, !working, !exportingFiles, let manifest = attentionTrial ? attentionManifest : self.manifest,
               !attentionTrial || installed else { return }
@@ -400,19 +447,21 @@ final class AppModel: ObservableObject {
         cancel(); errorMessage = "Work stopped after iOS reported memory pressure. Last stage: \(stage). Completed videos and the local journal are preserved."
     }
     private func finish(success: Bool = false) {
+        installingSceneAudio = false
         jobLog.finish(success ? "Video saved to Library" : (errorMessage == nil ? "Job stopped" : "Job ended with an error"))
         BackgroundGeneration.shared.finish(success: success)
         working = false; installing = false; installingAttentionTrial = false; operation = nil; activeBenchmarkLog = nil; generationControl = nil; pauseReason = nil
         refreshBenchmarkFiles()
         Task { await publishExports(); await refreshStorage() }
     }
-    private func makeLog(kind: String, fields: [String: String] = [:]) throws -> BenchmarkLog {
+    private func makeLog(kind: String, fields: [String: String] = [:], audioInstallation: Bool = false) throws -> BenchmarkLog {
         var metadata = fields
         metadata["appVersion"] = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
         metadata["appBuild"] = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
-        metadata["modelID"] = NeodragonModel.identifier; metadata["modelRevision"] = NeodragonModel.weightsRevision
-        if let file = Bundle.main.url(forResource: "neodragon-manifest", withExtension: "json") { metadata["manifestSHA256"] = try FileIntegrity.sha256(file) }
-        if useAttentionTrial || installingAttentionTrial, let file = Bundle.main.url(forResource: "neodragon-attention-manifest", withExtension: "json") {
+        metadata["modelID"] = audioInstallation ? StableSceneAudioModel.identifier : NeodragonModel.identifier
+        metadata["modelRevision"] = audioInstallation ? StableSceneAudioModel.revision : NeodragonModel.weightsRevision
+        if let file = Bundle.main.url(forResource: audioInstallation ? "scene-audio-manifest" : "neodragon-manifest", withExtension: "json") { metadata["manifestSHA256"] = try FileIntegrity.sha256(file) }
+        if !audioInstallation && (useAttentionTrial || installingAttentionTrial), let file = Bundle.main.url(forResource: "neodragon-attention-manifest", withExtension: "json") {
             metadata["attentionManifestSHA256"] = try FileIntegrity.sha256(file)
         }
         if let file = Bundle.main.url(forResource: "build-revision", withExtension: "txt") { metadata["sourceRevision"] = try String(contentsOf: file, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -464,8 +513,9 @@ final class AppModel: ObservableObject {
     func refreshStorage() async {
         guard !working else { return }
         let modelRoot = modelDirectory.deletingLastPathComponent(), videoRoot = library.root
-        let totals = await Task.detached(priority: .utility) { (Self.bytes(in: modelRoot), Self.bytes(in: videoRoot)) }.value
-        modelStorageBytes = totals.0; libraryStorageBytes = totals.1
+        let audioRoot = sceneAudioDirectory.deletingLastPathComponent()
+        let totals = await Task.detached(priority: .utility) { (Self.bytes(in: modelRoot), Self.bytes(in: videoRoot), Self.bytes(in: audioRoot)) }.value
+        modelStorageBytes = totals.0; libraryStorageBytes = totals.1; sceneAudioStorageBytes = totals.2
     }
     nonisolated static func bytes(in directory: URL) -> Int64 {
         guard let files = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey, .isSymbolicLinkKey]) else { return 0 }

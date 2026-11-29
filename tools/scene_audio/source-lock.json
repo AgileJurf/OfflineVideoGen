@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "status": "research-only-not-approved-for-device-installation",
+  "status": "numerically-checked-optional-internal-device-trial; iPhone audio not yet validated",
   "audio_model": "stabilityai/stable-audio-open-small",
   "observed_audio_repository_revision": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3",
   "audio_weight_license": "Stability AI Community License; see official repository LICENSE",
   "upstream_runtime_revision": "3241adba4fc2a85cf5b29d9eb68d42f40a28e820",
   "conversion_code_audit_revision": "0490c7b03934dd9cae7b54c07e6a956e88e76e29",
   "conversion_release": "stable-audio-v1",
-  "conversion_provenance_limitation": "Release artifacts do not establish original-checkpoint parity. The audited script is not present at the release tag.",
+  "conversion_provenance_limitation": "The release tag does not contain the audited conversion script. Original-checkpoint numerical comparisons passed for the tested duration, DiT and decoder inputs; this is not byte-level build provenance or perceptual validation.",
   "coreml_archives": [
     {
       "name": "StableAudioDiT_FP32.mlpackage.zip",
@@ -59,7 +59,13 @@
     "name": "model.safetensors",
     "sha256": "0ee8b9edbe3104cb079dd163b62589d67d9c321ea8942cbbd81e6f7d3f390be2",
     "displayed_size": "1.68 GB",
-    "download_status": "not yet obtained; approved browser access but download blocked",
-    "metadata_source": "https://huggingface.co/stabilityai/stable-audio-open-small/blob/main/model.safetensors"
+    "download_status": "verified locally from user download on 2026-11-29; original preserved",
+    "metadata_source": "https://huggingface.co/stabilityai/stable-audio-open-small/blob/main/model.safetensors",
+    "bytes": 1676829212
+  },
+  "numerical_validation": {
+    "report": "checkpoint-parity-1.json",
+    "status": "passed",
+    "scope": "Mac CPU duration/DiT/decoder numerical comparison; not iPhone or listening validation"
   }
 }

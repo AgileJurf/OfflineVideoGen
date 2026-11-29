@@ -146,4 +146,21 @@ final class LocalFramesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Longer video trial"].exists)
         capture(app, "Optional nine-second attention trial — installation required")
     }
+
+    @MainActor func testAudioDownloadRequiresConsentAndHasOfflineLicense() throws {
+        let app = launch()
+        XCTAssertTrue(app.tabBars.buttons["Models"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Models"].tap()
+        let download = app.buttons["installSceneAudioButton"]
+        reveal(download, in: app); XCTAssertTrue(download.isEnabled)
+        download.tap()
+        XCTAssertTrue(app.buttons["Accept license & download"].waitForExistence(timeout: 5))
+        capture(app, "Optional offline scene audio — explicit download consent")
+        app.buttons["Cancel"].tap()
+        let license = app.buttons["sceneAudioLicense"]
+        reveal(license, in: app); license.tap()
+        XCTAssertTrue(app.navigationBars["Audio license"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Powered by Stability AI"].exists)
+        capture(app, "Audio model license and experimental limitations")
+    }
 }

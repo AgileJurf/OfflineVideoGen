@@ -1,0 +1,39 @@
+{
+  "scope": "Mac CPU production Swift audio runtime; no new iPhone inference or perceptual acceptance",
+  "host": "Intel MacBook Pro; macOS 15.8.3; 16 GB memory; Xcode 16.4",
+  "prompt": "A small sailboat glides across a calm lake at sunrise.",
+  "duration": 2,
+  "seed": 42,
+  "rng": "SplitMix64-BoxMuller-v1; not NumPy or PyTorch seed-equivalent",
+  "metrics": {
+    "channels": 2,
+    "elapsedSeconds": 110.8368081409717,
+    "modelID": "stable-audio-open-small",
+    "precision": "FP32 text/DiT; FP16 duration/decoder",
+    "revision": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3",
+    "sampleFrames": 88200,
+    "sampleRate": 44100,
+    "sampler": "pingpong-linear-8",
+    "steps": 8
+  },
+  "sampledPeakFootprintBytes": 967700480,
+  "processLifetimePeakBytes": 969875456,
+  "memoryScope": "0.25-second phys_footprint samples, excludes separate Core ML services; not iPhone memory",
+  "thermalStates": [
+    "fair"
+  ],
+  "loading": "Precompiled models; compilation excluded from generation elapsed time",
+  "mediaValidation": {
+    "compressedVideoSamplesPreserved": 48,
+    "decodedAudioValues": 176400,
+    "decodedAudioRMS": 0.09645761653975585,
+    "durationSeconds": 2,
+    "originalSilentVideoPreserved": true
+  },
+  "limitations": [
+    "Existing device-generated video combined with new Mac audio; not a complete new iPhone audiovisual job",
+    "Listening review and prompt adherence pending",
+    "Other local validation was active; not an isolated speed benchmark",
+    "No measured video speed or quality improvement claimed"
+  ]
+}

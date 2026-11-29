@@ -1,0 +1,9 @@
+{
+  "environment": "Intel Mac CPU, not iPhone",
+  "passed_cases": 5,
+  "maximum_absolute_error": 9.5367431640625e-07,
+  "maximum_rmse": 8.574687060186441e-08,
+  "source_revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1",
+  "model_precision": "Float32",
+  "model_size_bytes": 438851252
+}

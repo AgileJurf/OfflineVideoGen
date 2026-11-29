@@ -1,8 +1,8 @@
 import Foundation
 import VideoEngine
 
-/// One job, two sequential model stages. There is deliberately no built-in audio
-/// provider until conversion correctness and device feasibility have been checked.
+/// One job, two sequential model stages. The optional verified audio package is
+/// required before sound can be requested; test fixtures never ship as providers.
 @MainActor
 enum SceneGenerationJob {
     enum Outcome {
