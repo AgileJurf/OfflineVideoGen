@@ -69,7 +69,7 @@ def main():
     gc.collect()
     record("text_encoded", token_count=len(ids))
     number = load(args.models / "StableAudioNumberEmbedder.mlpackage")
-    seconds = finite(number.predict({"normalized_seconds": np.array([args.seconds / 256], np.float32)})["seconds_embedding"], (1, 768))
+    seconds = finite(number.predict({"normalized_seconds": np.array([args.seconds / 256], np.float16)})["seconds_embedding"], (1, 768))
     del number
     gc.collect()
     cross = np.concatenate([text, seconds[:, None, :]], axis=1)
@@ -91,7 +91,10 @@ def main():
     del dit, cross, text
     gc.collect()
     decoder = load(args.models / "StableAudioVAEDecoder.mlpackage")
-    waveform = finite(decoder.predict({"latent": latent})["audio"], (1, 2, 524288))
+    decoder_latent = latent.astype(np.float16)
+    if not np.isfinite(decoder_latent).all():
+        raise ValueError("Latent overflow when converting to the decoder's required Float16 input")
+    waveform = finite(decoder.predict({"latent": decoder_latent})["audio"], (1, 2, 524288))
     del decoder
     gc.collect()
     waveform = waveform[0, :, :args.seconds * 44100]

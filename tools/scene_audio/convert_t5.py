@@ -51,8 +51,13 @@ def main():
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output path; preserve previous conversions.")
-    if digest(args.source / "model.safetensors") != WEIGHTS_SHA256:
-        raise ValueError("Source checkpoint hash mismatch")
+    lock = json.loads(Path(__file__).with_name("source-lock.json").read_text())["t5_source"]
+    if lock["revision"] != SOURCE_REVISION:
+        raise ValueError("Text-encoder source revision mismatch")
+    for item in lock["files"]:
+        path = args.source / item["name"]
+        if path.stat().st_size != item["bytes"] or digest(path) != item["sha256"]:
+            raise ValueError(f"Text-encoder source hash mismatch: {item['name']}")
     torch.set_num_threads(2)
     encoder, loading = T5EncoderModel.from_pretrained(args.source, local_files_only=True,
         use_safetensors=True, output_loading_info=True)

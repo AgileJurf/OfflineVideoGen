@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "status": "research-only-not-approved-for-device-installation",
+  "audio_model": "stabilityai/stable-audio-open-small",
+  "observed_audio_repository_revision": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3",
+  "audio_weight_license": "Stability AI Community License; see official repository LICENSE",
+  "upstream_runtime_revision": "3241adba4fc2a85cf5b29d9eb68d42f40a28e820",
+  "conversion_code_audit_revision": "0490c7b03934dd9cae7b54c07e6a956e88e76e29",
+  "conversion_release": "stable-audio-v1",
+  "conversion_provenance_limitation": "Release artifacts do not establish original-checkpoint parity. The audited script is not present at the release tag.",
+  "coreml_archives": [
+    {
+      "name": "StableAudioDiT_FP32.mlpackage.zip",
+      "url": "https://github.com/john-rocky/CoreML-Models/releases/download/stable-audio-v1/StableAudioDiT_FP32.mlpackage.zip",
+      "bytes": 1265748582,
+      "sha256": "556361ceb8d052c74972269e359997c430db28e89e40a90d4a903d9c3245e66f"
+    },
+    {
+      "name": "StableAudioNumberEmbedder.mlpackage.zip",
+      "url": "https://github.com/john-rocky/CoreML-Models/releases/download/stable-audio-v1/StableAudioNumberEmbedder.mlpackage.zip",
+      "bytes": 376018,
+      "sha256": "1352b32808734c002424b4cddd07f37d0577a6550f2d7d79fed3913f619f140d"
+    },
+    {
+      "name": "StableAudioVAEDecoder.mlpackage.zip",
+      "url": "https://github.com/john-rocky/CoreML-Models/releases/download/stable-audio-v1/StableAudioVAEDecoder.mlpackage.zip",
+      "bytes": 144960275,
+      "sha256": "c5a653801745034f8d908bc81a1264d423c2a12b670c9dbf1628f77b04577930"
+    }
+  ],
+  "t5_source": {
+    "repository": "google-t5/t5-base",
+    "revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1",
+    "license": "Apache-2.0",
+    "files": [
+      {
+        "name": "config.json",
+        "bytes": 1208,
+        "sha256": "46dd7cb62d29c81fb551e0ef1ea274c24a46ba441eeb948897706252933df033"
+      },
+      {
+        "name": "spiece.model",
+        "bytes": 791656,
+        "sha256": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86"
+      },
+      {
+        "name": "tokenizer.json",
+        "bytes": 1389353,
+        "sha256": "d2acde0d8d71dd30a711834b07781b9c89feaac33fd332f60507699282740066"
+      },
+      {
+        "name": "model.safetensors",
+        "bytes": 891646390,
+        "sha256": "a90903540cc02cbeb7ff9f823f1a80eb778c7e22426a0e620b01c77a5ec8f5b4"
+      }
+    ]
+  },
+  "official_audio_checkpoint": {
+    "name": "model.safetensors",
+    "sha256": "0ee8b9edbe3104cb079dd163b62589d67d9c321ea8942cbbd81e6f7d3f390be2",
+    "displayed_size": "1.68 GB",
+    "download_status": "not yet obtained; approved browser access but download blocked",
+    "metadata_source": "https://huggingface.co/stabilityai/stable-audio-open-small/blob/main/model.safetensors"
+  }
+}
