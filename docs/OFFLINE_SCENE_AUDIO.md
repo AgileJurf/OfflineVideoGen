@@ -68,7 +68,7 @@ An earlier Python research candidate took `340.305` seconds including cold model
 
 The test-only audio tone and synthetic frames live exclusively in `LocalFramesTests`. They validate media composition/orchestration, not AI inference. Coverage includes original preservation, exact compressed frames, decoded non-silent sound, independent audio-model removal, partial/cancelled outcomes, missing-provider preflight, malformed requests, finite sampler output and the video-only path. UI testing opens the download consent and local license without downloading model weights.
 
-The complete local suite passed **50 tests, 5 model-dependent tests skipped, zero failures** before the final manifest/consent additions (`build/SceneAudio/LocalTests-Runtime-1.xcresult`). Final package and cloud results are recorded separately; simulator tests are never counted as genuine AI generation.
+The complete local suite passed **50 tests, 5 model-dependent tests skipped, zero failures** before the final manifest/consent additions (`build/SceneAudio/LocalTests-Runtime-1.xcresult`). All **10 audio unit tests** passed with the final bundled manifest (`LocalTests-Package-1.xcresult`). The focused download-consent/license UI test then passed with normal ad-hoc simulator signing (`LocalTests-Package-Signed-1.xcresult`). Two preceding unsigned UI runs were blocked during startup; the existing migration accesses Keychain and must run in a signed app. No production migration or safety check was bypassed. The complete Cloud result is recorded separately; simulator tests are never counted as genuine AI generation.
 
 Research tools run locally:
 

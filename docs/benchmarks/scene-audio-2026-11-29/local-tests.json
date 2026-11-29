@@ -1,0 +1,30 @@
+{
+  "appSourceCommit": "a5f1e7c87f88197e58ad3a365b0480a515300ac4",
+  "date": "2026-11-29",
+  "environment": {
+    "xcode": "16.4",
+    "sdk": "iOS 18.5",
+    "simulatorOS": "iOS 18.6",
+    "simulator": "iPhone 16 Pro Max"
+  },
+  "fullRuntimeSuite": {
+    "passed": 50,
+    "skipped": 5,
+    "failed": 0,
+    "bundle": "LocalTests-Runtime-1.xcresult"
+  },
+  "finalAudioUnitSuite": {
+    "passed": 10,
+    "skipped": 0,
+    "failed": 0,
+    "bundle": "LocalTests-Package-1.xcresult"
+  },
+  "downloadConsentUITest": {
+    "passed": 1,
+    "failed": 0,
+    "signing": "ad-hoc simulator",
+    "bundle": "LocalTests-Package-Signed-1.xcresult"
+  },
+  "priorUIFailures": "Two unsigned UI attempts were blocked by startup preparation. Normal simulator signing resolved it without changes to production migration.",
+  "scope": "Simulator media tests use clearly identified test-only tone and video fixtures. No simulated test counts as real audio or video inference."
+}
