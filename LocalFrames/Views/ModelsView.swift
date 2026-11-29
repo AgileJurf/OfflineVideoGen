@@ -115,7 +115,8 @@ struct ModelsView: View {
             .confirmationDialog("Remove only the attention update?", isPresented: $removeAttention, titleVisibility: .visible) {
                 Button("Remove optional update", role: .destructive) { Task { await model.removeAttentionTrial() } }
             } message: { Text("The original model, all videos and benchmark files remain.") }
-            .confirmationDialog("Install the offline audio device trial?", isPresented: $downloadAudio, titleVisibility: .visible) {
+            .alert("Install the offline audio device trial?", isPresented: $downloadAudio) {
+                Button("Cancel", role: .cancel) { }
                 Button("Accept license & download", action: model.installSceneAudio)
             } message: {
                 if let manifest = model.sceneAudioManifest {

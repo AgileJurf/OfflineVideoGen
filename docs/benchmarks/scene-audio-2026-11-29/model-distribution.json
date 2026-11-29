@@ -1,0 +1,77 @@
+{
+  "modelReleaseURL": "https://github.com/AgileJurf/OfflineVideoGen/releases/tag/scene-audio-cpu-v1",
+  "releaseID": 462719884,
+  "packageVersion": "scene-audio-cpu-v1",
+  "downloadBytes": 1618038935,
+  "expandedBytes": 1961803907,
+  "manifestSHA256": "bac697a0dd8caccc4b24e8027dfa6cd66495b52f7174f6d78887aae6c35ac672",
+  "uploadedAssetsVerifiedAgainstManifest": true,
+  "assets": [
+    {
+      "digest": "sha256:bac697a0dd8caccc4b24e8027dfa6cd66495b52f7174f6d78887aae6c35ac672",
+      "id": 810151731,
+      "name": "scene-audio-manifest.json",
+      "size": 2100,
+      "state": "uploaded"
+    },
+    {
+      "digest": "sha256:556361ceb8d052c74972269e359997c430db28e89e40a90d4a903d9c3245e66f",
+      "id": 810151732,
+      "name": "StableAudioDiT_FP32.mlpackage.zip",
+      "size": 1265748582,
+      "state": "uploaded"
+    },
+    {
+      "digest": "sha256:1352b32808734c002424b4cddd07f37d0577a6550f2d7d79fed3913f619f140d",
+      "id": 810151730,
+      "name": "StableAudioNumberEmbedder.mlpackage.zip",
+      "size": 376018,
+      "state": "uploaded"
+    },
+    {
+      "digest": "sha256:1e9a7d16e102a4a9df59ad6f3afede504a91429ae4fc26bb36fe1ccdb5ba47ed",
+      "id": 810151727,
+      "name": "StableAudioT5MaskedFP32.mlpackage.zip",
+      "size": 206954060,
+      "state": "uploaded"
+    },
+    {
+      "digest": "sha256:c5a653801745034f8d908bc81a1264d423c2a12b670c9dbf1628f77b04577930",
+      "id": 810151733,
+      "name": "StableAudioVAEDecoder.mlpackage.zip",
+      "size": 144960275,
+      "state": "uploaded"
+    }
+  ],
+  "publicDelivery": {
+    "scope": "Anonymous HTTPS delivery checks; uploaded full-file hashes verified separately",
+    "manifestSHA256": "bac697a0dd8caccc4b24e8027dfa6cd66495b52f7174f6d78887aae6c35ac672",
+    "rangeRequests": [
+      {
+        "name": "StableAudioT5MaskedFP32.mlpackage.zip",
+        "status": 206,
+        "contentRange": "bytes 0-1023/206954060",
+        "received": 1024
+      },
+      {
+        "name": "StableAudioDiT_FP32.mlpackage.zip",
+        "status": 206,
+        "contentRange": "bytes 0-1023/1265748582",
+        "received": 1024
+      },
+      {
+        "name": "StableAudioNumberEmbedder.mlpackage.zip",
+        "status": 206,
+        "contentRange": "bytes 0-1023/376018",
+        "received": 1024
+      },
+      {
+        "name": "StableAudioVAEDecoder.mlpackage.zip",
+        "status": 206,
+        "contentRange": "bytes 0-1023/144960275",
+        "received": 1024
+      }
+    ]
+  },
+  "doesNotCertify": "Physical iPhone installation or audio inference; still pending"
+}

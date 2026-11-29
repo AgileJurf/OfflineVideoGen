@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-29",
+  "build": 51,
+  "commit": "3cbaa6817347696454c48c74db442ea52798a4c6",
+  "cloudBuildID": "d59c5b2d-60a2-443d-9714-ffc4a6baf897",
+  "xcode": "27.2 (27B52)",
+  "macOS": "27.2.1 (26B131)",
+  "analyze": "succeeded",
+  "archive": "succeeded",
+  "test": "failed",
+  "tests": {
+    "total": 63,
+    "passed": 57,
+    "skipped": 5,
+    "failed": 1
+  },
+  "failure": {
+    "test": "LocalFramesUITests.testAudioDownloadRequiresConsentAndHasOfflineLicense()",
+    "file": "LocalFramesUITests.swift:159",
+    "message": "Failed to tap Cancel Button: No matches found. The native confirmation presentation exposed Accept license & download, but no Cancel button."
+  },
+  "fix": "Use a native alert with an explicit cancel action; assert cancellation dismisses consent without starting installation.",
+  "testflight": {
+    "processed": true,
+    "groups": 0,
+    "internalDistribution": "did not run; not manually overridden"
+  },
+  "allowance": {
+    "totalMinutes": 1500,
+    "usedMinutesBefore": 321,
+    "usedMinutesAfter": 330,
+    "availableMinutesAfter": 1170,
+    "note": "Observed team totals, not a per-action billing receipt."
+  },
+  "inferenceScope": "Cloud tests do not download production model weights or demonstrate real device inference."
+}

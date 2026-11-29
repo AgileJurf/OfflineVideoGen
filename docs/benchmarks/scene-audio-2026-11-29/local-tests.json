@@ -26,5 +26,13 @@
     "bundle": "LocalTests-Package-Signed-1.xcresult"
   },
   "priorUIFailures": "Two unsigned UI attempts were blocked by startup preparation. Normal simulator signing resolved it without changes to production migration.",
-  "scope": "Simulator media tests use clearly identified test-only tone and video fixtures. No simulated test counts as real audio or video inference."
+  "scope": "Simulator media tests use clearly identified test-only tone and video fixtures. No simulated test counts as real audio or video inference.",
+  "downloadConsentAlertFix": {
+    "passed": 1,
+    "failed": 0,
+    "elapsedSeconds": 29.447,
+    "signing": "ad-hoc simulator",
+    "bundle": "LocalTests-ConsentAlert-1.xcresult",
+    "coverage": "Explicit native alert cancellation, installation remains idle, offline license opens."
+  }
 }

@@ -156,7 +156,11 @@ final class LocalFramesUITests: XCTestCase {
         download.tap()
         XCTAssertTrue(app.buttons["Accept license & download"].waitForExistence(timeout: 5))
         capture(app, "Optional offline scene audio — explicit download consent")
-        app.buttons["Cancel"].tap()
+        let cancel = app.alerts.buttons["Cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5), "Audio installation must have an accessible cancellation action")
+        cancel.tap()
+        XCTAssertFalse(app.buttons["Accept license & download"].exists)
+        XCTAssertTrue(download.isEnabled, "Cancelling consent must not start the model installation")
         let license = app.buttons["sceneAudioLicense"]
         reveal(license, in: app); license.tap()
         XCTAssertTrue(app.navigationBars["Audio license"].waitForExistence(timeout: 5))
