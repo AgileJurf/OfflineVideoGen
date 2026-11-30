@@ -38,6 +38,14 @@ and no partial video is presented as a successful nine-second generation.
 
 ## Validation status
 
+**LocalFrames 0.1.0 (53) is available through the existing internal TestFlight
+group.** At source `cb7cd9abb2e1c8bff0996c203babbb1ff538b2a3`, Xcode Cloud
+analysis, unit/UI tests, archive and automatic internal distribution passed:
+**61 tests passed, five model-dependent tests skipped, zero failures**. This
+uses Xcode 27.2 (27B52), macOS 27.2.1 (26B131), and the iPhone 17 Pro Max /
+iOS 27.2 simulator. All three new readback tests passed on this runner.
+Physical iPhone nine-second generation remains a device trial.
+
 The signed local regression suite passed 54 tests, with five model-dependent
 tests skipped and zero failures. All three new readback tests passed, including
 strided source deallocation, shape/finite rejection and Float16 preservation.
@@ -115,9 +123,15 @@ The source-only candidate preserves installed video/audio models and media; no
 new model package is needed. The final app candidate is on the dedicated branch
 and has not been merged into the production branch.
 
-Xcode Cloud and internal TestFlight validation are pending. A completed local
-probe or simulator test must not be presented as a released build or physical
-inference validation. Build 52 is the baseline checkpoint for this work.
+Build 53 completed the existing manual Cloud workflow and its automatic
+internal TestFlight post-action. Testing notes were saved and status **Testing**
+was verified in the existing internal group. No external distribution or App
+Store submission was performed. `cloud-build-53.json` records the technical
+results. Build 52 remains the rollback source checkpoint; no production-branch
+merge was performed. No additional model download is required.
+
+The physical-device checklist remains outstanding; simulator completion is not
+physical inference validation.
 
 ## Physical acceptance checklist
 
@@ -125,7 +139,7 @@ Use a neutral fixed scene: “A small sailboat glides across a calm lake at sunr
 Keep Default style and seed 42, with the same installed attention component.
 No model reinstall is required for this source-only change.
 
-1. Install the candidate internal build when released. Confirm the library and
+1. Update to **LocalFrames 0.1.0 (53)** in TestFlight. Confirm the library and
    installed video/audio models remain intact.
 2. Enable Airplane Mode and switch Wi-Fi off. First run nine seconds with
    **Generate with sound off** to isolate the decoder change.

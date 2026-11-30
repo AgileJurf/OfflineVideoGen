@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-30",
+  "build": 53,
+  "version": "0.1.0",
+  "commit": "cb7cd9abb2e1c8bff0996c203babbb1ff538b2a3",
+  "branch": "codex/neodragon-decoder-lifetime",
+  "workflow": "LOCAL FRAMES \u2014 Liquid Glass Development",
+  "environment": {
+    "xcode": "27.2 (27B52)",
+    "macOS": "27.2.1 (26B131)",
+    "simulator": "iPhone 17 Pro Max",
+    "simulatorOS": "iOS 27.2"
+  },
+  "actions": {
+    "analyze": "succeeded",
+    "test": "succeeded",
+    "archive": "succeeded",
+    "internalTestFlight": "succeeded"
+  },
+  "tests": {
+    "total": 66,
+    "passed": 61,
+    "skipped": 5,
+    "failed": 0,
+    "suites": {
+      "LocalFramesTests": {
+        "passed": 27,
+        "skipped": 5
+      },
+      "LocalFramesUITests": {
+        "passed": 7
+      },
+      "SceneAudioTests": {
+        "passed": 10
+      },
+      "StudioTests": {
+        "passed": 17
+      }
+    },
+    "newReadbackTests": {
+      "shapeAndFiniteChecksSeconds": 0.006,
+      "independentStorageReleaseSeconds": 0.001,
+      "halfPrecisionPreservationSeconds": 0.006
+    }
+  },
+  "testFlight": {
+    "status": "Testing",
+    "notesSaved": true,
+    "distribution": "Automatic existing-workflow post-action; existing internal group only"
+  },
+  "physicalDeviceAcceptance": "Pending; synthetic decoder exports and simulator tests do not certify complete iPhone generation",
+  "privacy": "No private device journal or derived phone measurements included in this report"
+}

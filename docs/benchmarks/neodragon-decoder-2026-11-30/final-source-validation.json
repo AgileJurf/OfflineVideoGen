@@ -14,5 +14,6 @@
     "failed": 0,
     "note": "Before the progress-only ETA carry-forward; decoder readback and media operations unchanged"
   },
-  "cloudStatus": "Pending; not run"
+  "cloudStatus": "Build 53 succeeded: 61 passed, 5 skipped, zero failures; final source including ETA carry-forward validated",
+  "sourceRevision": "cb7cd9abb2e1c8bff0996c203babbb1ff538b2a3"
 }
