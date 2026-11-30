@@ -380,6 +380,56 @@ final class LocalFramesTests: XCTestCase {
         XCTAssertThrowsError(try encoder.t5Tokens(Array(repeating: "sailboat", count: 200).joined(separator: " ")))
     }
 
+    func testDecoderReadbackCopiesHistoryAndReleasesStridedStorage() throws {
+        let released = LockedValue(0)
+        let copied: NeodragonDecoderReadback = try autoreleasepool {
+            var outputs: [String: MLFeatureValue] = [:]
+            for name in ["value_out", "past0_out", "past1_out", "past2_out"] {
+                let pointer = UnsafeMutablePointer<Float32>.allocate(capacity: 8)
+                pointer.initialize(repeating: .nan, count: 8)
+                for index in [0, 1, 2, 4, 5, 6] { pointer[index] = Float32(index) }
+                let source = try MLMultiArray(dataPointer: pointer, shape: [2, 3], dataType: .float32, strides: [4, 1]) { raw in
+                    raw.assumingMemoryBound(to: Float32.self).deinitialize(count: 8)
+                    raw.deallocate(); released.modify { $0 += 1 }
+                }
+                outputs[name] = MLFeatureValue(multiArray: source)
+            }
+            let result = try NeodragonDecoderReadback(outputs, outputShape: [2, 3], historyShape: [2, 3])
+            for value in outputs.values { value.multiArrayValue?[[0, 0]] = 99 }
+            return result
+        }
+        XCTAssertEqual(released.read(), 4, "Keeping decoder history must not retain prediction storage")
+        XCTAssertEqual(copied.output, [0, 1, 2, 4, 5, 6])
+        XCTAssertEqual(copied.history, Array(repeating: [Float32](arrayLiteral: 0, 1, 2, 4, 5, 6), count: 3))
+    }
+
+    func testDecoderReadbackChecksFiniteHistoryAndOutputShape() throws {
+        let value = try MLMultiArray(shape: [1, 2], dataType: .float32)
+        value[0] = 1; value[1] = 2
+        let history = try MLMultiArray(shape: [1, 2], dataType: .float32)
+        history[0] = 3; history[1] = 4
+        var features = ["value_out": MLFeatureValue(multiArray: value)]
+        for i in 0..<3 { features["past\(i)_out"] = MLFeatureValue(multiArray: history) }
+        XCTAssertThrowsError(try NeodragonDecoderReadback(features, outputShape: [2, 1], historyShape: [1, 2]))
+        XCTAssertThrowsError(try NeodragonDecoderReadback(features, outputShape: [1, 2], historyShape: [2, 1]))
+        history[1] = NSNumber(value: Float32.nan)
+        XCTAssertThrowsError(try NeodragonDecoderReadback(features, outputShape: [1, 2], historyShape: [1, 2]))
+        history[1] = 4; value[0] = NSNumber(value: Float32.infinity)
+        XCTAssertThrowsError(try NeodragonDecoderReadback(features, outputShape: [1, 2], historyShape: nil))
+        value[0] = 1; features.removeValue(forKey: "past2_out")
+        XCTAssertThrowsError(try NeodragonDecoderReadback(features, outputShape: [1, 2], historyShape: [1, 2]))
+        XCTAssertThrowsError(try NeodragonDecoderReadback([:], outputShape: [1, 2], historyShape: nil))
+    }
+
+    func testDecoderReadbackPreservesHalfPrecisionValues() throws {
+        let source = try MLMultiArray(shape: [1, 4], dataType: .float16)
+        let expected: [Float32] = [-1, 0.125, 1.5, 65504]
+        for (i, value) in expected.enumerated() { source[i] = NSNumber(value: value) }
+        let result = try NeodragonDecoderReadback(["value_out": MLFeatureValue(multiArray: source)], outputShape: [1, 4], historyShape: nil)
+        XCTAssertEqual(result.output, expected)
+        XCTAssertTrue(result.history.isEmpty)
+    }
+
     func testNeodragonNativeDecoderAgainstLocalRealModelFixture() async throws {
         guard let path = ProcessInfo.processInfo.environment["LOCALFRAMES_NEODRAGON_DECODER_FIXTURE"] else {
             throw XCTSkip("Opt-in local model parity test; no model download occurs in CI")

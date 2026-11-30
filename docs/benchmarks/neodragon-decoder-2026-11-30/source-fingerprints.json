@@ -1,0 +1,10 @@
+{
+  "candidatePolicy": "neodragon-streaming-owned-readback-v2",
+  "files": {
+    "Packages/VideoEngine/Sources/VideoEngine/NeodragonDecoder.swift": "6a21617eb350453acb71153ff854801c12dd0596b4db154b496062be56f4bcd5",
+    "Packages/VideoEngine/Sources/VideoEngine/NeodragonEngine.swift": "f24ffc6c57f646df502607134dc721ac36eeb98b0b4333cc3fbaf3a66f50fefc",
+    "Packages/VideoEngine/Sources/VideoEngine/VideoEncoder.swift": "196c3e1fea5f152dde0e5ac3eb7f1e763ea8b9798f5a7795c57e01dd4131dfd7",
+    "tools/neodragon/DecoderCheck/Sources/NeodragonDecoderCheck/main.swift": "eec65faea1019651af1e0bc1f0679e8ee1abd8e474397361bb43fadb56c8b7fb"
+  },
+  "scope": "Source fingerprints of the measured candidate and encode harness. A later UI-only change retains the last measured ETA between decoder-unit labels; tensor, model, writer and history operations are unchanged."
+}

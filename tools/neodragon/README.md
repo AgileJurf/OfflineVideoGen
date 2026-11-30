@@ -154,3 +154,37 @@ inference peak. This repeated-block probe is not a complete video, an iPhone
 benchmark, or a quality score. Native full generation and physical-device
 acceptance remain separate checks. The general rationale for scoped cleanup is
 documented in Apple's [autorelease-pool guidance](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/MemoryMgmt/Articles/mmAutoreleasePools.html).
+
+
+## Streaming decoder readback regression
+
+`DecoderCheck` exercises the production decoder with fixed synthetic latents,
+not a text prompt. It checks every frame against the independent reference,
+records finite values and frame hashes, and samples process memory every 0.25 s.
+Add `--encode` to exercise the production MP4 writer, then decode the exported
+file and verify its frame count, duration, dimensions and frame rate.
+It uses precompiled models so compilation is excluded. Actual GPU operation
+placement is not measured by selecting `--cpu-and-gpu`.
+
+Use `make_decoder_fixture.py` to prepare the 28-latent, 217-frame reference as
+documented in that script. Compile the four unchanged `decoder_stage_N.mlpackage`
+files into a directory containing `decoder_stage_N.mlmodelc`. Keep the same
+compiled directory and fixture for both source revisions. Build the executable:
+
+```sh
+swift build --package-path tools/neodragon/DecoderCheck --scratch-path /private/tmp/localframes-decoder-check -c release -Xswiftc -enable-testing
+/private/tmp/localframes-decoder-check/release/NeodragonDecoderCheck build/Neodragon/native-decoder-9s-fixture /path/to/compiled-decoder 12 build/decoder-check-new-12 --cpu-and-gpu
+/private/tmp/localframes-decoder-check/release/NeodragonDecoderCheck build/Neodragon/native-decoder-9s-fixture /path/to/compiled-decoder 28 build/decoder-check-new-28 --cpu-and-gpu --encode
+```
+
+Omit `--cpu-and-gpu` for CPU-only. The harness requires a new output directory,
+validates the latent fingerprint, rejects non-finite frames and relative L2
+error above 0.01, and stops if sampled process footprint exceeds 3 GB. Compare
+equal-length runs in separate processes; the full-duration test verifies all
+217 native decoded frames (the app exports the first 216 for exactly nine
+seconds at 24 FPS). Source revision must be recorded alongside each report.
+
+The baseline executable can be built from Build 52 source with this same
+harness. No production model or generated media is checked into Git. See
+`docs/NEODRAGON_DECODER_MEMORY.md` for physical-device evidence and the limits
+of comparing Intel Mac probes with iPhone behavior.

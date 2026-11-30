@@ -119,6 +119,7 @@ public actor NeodragonEngine {
         benchmark?.record("neodragon_execution_policy", fields: ["motionComputePolicy": motionComputePolicy.rawValue,
             "forceAllComponentsCPUOnly": String(computeOnCPUOnly), "profileID": profileID,
             "motionTensorTransfer": "independent-float32-v1",
+            "decoderExecutionPolicy": NeodragonDecoder.executionPolicy,
             "attentionVariant": variantDirectory == nil ? "original-24-heads" : NeodragonAttentionVariant.identifier])
         try await runner.checkpoint()
         // Validate every tokenizer before expensive work, with no truncation.
@@ -149,7 +150,7 @@ public actor NeodragonEngine {
             peakSampledMemoryBytes: max(runner.peakMemory, benchmark?.peakSampledMemoryBytes ?? 0),
             thermalStates: runner.thermalStates.sorted(), environment: environment,
             modelRevision: NeodragonModel.weightsRevision, pausedSeconds: control.totalPausedSeconds,
-            decoderExecutionPolicy: "neodragon-streaming-causal-v1", modelLoadSeconds: runner.modelLoadSeconds,
+            decoderExecutionPolicy: NeodragonDecoder.executionPolicy, modelLoadSeconds: runner.modelLoadSeconds,
             modelPredictionSeconds: runner.modelPredictionSeconds,
             diffusionEvaluations: 4 + (geometry.latentFrames - 1) * 3,
             profileID: profileID, precision: "Mixed FP16/FP32; T5 Float32")

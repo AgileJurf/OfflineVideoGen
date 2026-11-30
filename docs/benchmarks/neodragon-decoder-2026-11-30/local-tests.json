@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-30",
+  "scope": "Signed local iOS simulator unit and regression tests; no production weights downloaded",
+  "xcode": "16.4",
+  "sdk": "iOS Simulator 18.5",
+  "simulator": "iPhone 16 Pro Max / iOS 18.6",
+  "total": 59,
+  "passed": 54,
+  "skipped": 5,
+  "failed": 0,
+  "suites": {
+    "LocalFramesTests": {
+      "passed": 27,
+      "skipped": 5
+    },
+    "SceneAudioTests": {
+      "passed": 10,
+      "skipped": 0
+    },
+    "StudioTests": {
+      "passed": 17,
+      "skipped": 0
+    }
+  },
+  "newChecks": [
+    "Independent causal history readback releases all four source allocations, including strided data",
+    "Wrong output/history shapes, missing outputs and non-finite values are rejected",
+    "Float16 source values are preserved in Float32 CPU history"
+  ],
+  "xcresult": "build/NeodragonDecoderLifetime/LocalTests-1.xcresult",
+  "uiTests": "Pending Xcode Cloud; no UI production behavior changed"
+}

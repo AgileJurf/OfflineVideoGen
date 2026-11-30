@@ -5,16 +5,18 @@ import Foundation
 /// Exposed history preserves the upstream causal decoder across latent frames.
 /// No app selection or download is enabled by the presence of this component.
 final class NeodragonDecoder {
+    static let executionPolicy = "neodragon-streaming-owned-readback-v2"
     private let runner: ModelRunner
-    private var memories: [[MLFeatureValue]]
+    private var memories: [[[Float32]]]
     private var producedFrames = 0
     private static let memoryShapes = [[1, 256, 40, 64], [1, 128, 80, 128], [1, 64, 160, 256]]
     private static let outputShapes = [[1, 256, 40, 64], [2, 128, 80, 128], [2, 64, 160, 256], [2, 3, 320, 512]]
+    private static let inputShapes = [[1, 16, 40, 64], [1, 256, 40, 64], [1, 128, 80, 128], [1, 64, 160, 256]]
 
     init(runner: ModelRunner) {
         self.runner = runner
         memories = Self.memoryShapes.map { shape in
-            (0..<3).map { _ in feature(MLShapedArray<Float32>(repeating: 0, shape: shape)) }
+            (0..<3).map { _ in [Float32](repeating: 0, count: shape.reduce(1, *)) }
         }
     }
 
@@ -47,13 +49,18 @@ final class NeodragonDecoder {
         guard latents.shape.count == 5, (1...28).contains(latents.shape[2]),
               latents.shape == [1, 16, latents.shape[2], 40, 64], producedFrames == 0 else { throw GenerationError.invalidTensor }
         let latentCount = latents.shape[2]
-        let values = latents.scalars
+        let values = autoreleasepool { latents.scalars }
         guard values.allSatisfy(\.isFinite) else { throw GenerationError.invalidTensor }
         let plane = 40 * 64
         let started = ProcessInfo.processInfo.systemUptime
         let pausedAtStart = runner.control.totalPausedSeconds
+        var latestEstimate: GenerationEstimate?
+        runner.benchmark?.record("neodragon_decoder_started", fields: ["executionPolicy": Self.executionPolicy,
+            "latentUnits": String(latentCount), "historyBytes": String(3 * Self.memoryShapes.reduce(0) { $0 + $1.reduce(1, *) } * 4)])
         for time in 0..<latentCount {
             try await runner.checkpoint()
+            progress(.init(0.85 + Double(time) / Double(latentCount) * 0.14,
+                           "Decoding Neodragon video · \(time + 1) of \(latentCount)", estimate: latestEstimate))
             let scale: Float32 = time == 0 ? 0.5430 : 0.3031
             let shift: Float32 = time == 0 ? 0.1490 : -0.2343
             var input = [Float32](repeating: 0, count: 16 * plane)
@@ -62,49 +69,87 @@ final class NeodragonDecoder {
                     input[channel * plane + pixel] = values[(channel * latentCount + time) * plane + pixel] / scale + shift
                 }
             }
-            try await advance(stage: 0, array: .init(scalars: input, shape: [1, 16, 40, 64]), receive: receive)
+            try await advance(stage: 0, values: input, receive: receive)
+            runner.benchmark?.record("neodragon_decoder_unit_completed", fields: ["completedUnits": String(time + 1),
+                "totalUnits": String(latentCount), "decodedFrames": String(max(0, producedFrames - 7)),
+                "executionPolicy": Self.executionPolicy])
             let elapsed = max(0, ProcessInfo.processInfo.systemUptime - started - (runner.control.totalPausedSeconds - pausedAtStart))
             let estimate = GenerationEstimate(seconds: elapsed / Double(time + 1) * Double(latentCount - time - 1),
                                               scope: "Estimated time remaining", isFullJob: true)
+            latestEstimate = estimate
             progress(.init(0.85 + Double(time + 1) / Double(latentCount) * 0.14,
                            "Decoding Neodragon video · \(time + 1) of \(latentCount)", estimate: estimate))
         }
         guard producedFrames == latentCount * 8 else { throw GenerationError.invalidTensor }
     }
 
-    private func advance(stage: Int, array: MLShapedArray<Float32>,
-                         receive: (MLShapedArray<Float32>) async throws -> Void) async throws {
-        var inputs = ["value": feature(array)]
-        if stage < 3 {
-            for index in 0..<3 { inputs["past\(index)"] = memories[stage][index] }
+    /// Return owned CPU values before recursing or awaiting the encoder. The
+    /// prediction pool alone cannot release wrappers created by later readback.
+    private func readback(stage: Int, values: [Float32]) async throws -> NeodragonDecoderReadback {
+        let inputs: [String: MLFeatureValue] = autoreleasepool {
+            var inputs = ["value": feature(.init(scalars: values, shape: Self.inputShapes[stage]))]
+            if stage < 3 {
+                for index in 0..<3 {
+                    inputs["past\(index)"] = feature(.init(scalars: memories[stage][index], shape: Self.memoryShapes[stage]))
+                }
+            }
+            return inputs
         }
         let result = try await runner.predict(NeodragonModel.decoderNames[stage], inputs)
-        let output = try tensor(result, "value_out")
-        guard output.shape == Self.outputShapes[stage] else { throw GenerationError.invalidTensor }
-        let scalars = output.scalars
-        guard scalars.allSatisfy(\.isFinite) else { throw GenerationError.invalidTensor }
-        if stage < 3 {
-            for index in 0..<3 {
-                let memory = try tensor(result, "past\(index)_out")
-                guard memory.shape == Self.memoryShapes[stage], memory.scalars.allSatisfy(\.isFinite) else {
-                    throw GenerationError.invalidTensor
-                }
-                memories[stage][index] = feature(memory)
-            }
-        }
-        let rows = output.shape[0]
-        let count = scalars.count / rows
+        return try NeodragonDecoderReadback(result, outputShape: Self.outputShapes[stage],
+                                          historyShape: stage < 3 ? Self.memoryShapes[stage] : nil)
+    }
+
+    private func advance(stage: Int, values: [Float32],
+                         receive: (MLShapedArray<Float32>) async throws -> Void) async throws {
+        let result = try await readback(stage: stage, values: values)
+        if stage < 3 { memories[stage] = result.history }
+        let rows = Self.outputShapes[stage][0]
+        let count = result.output.count / rows
         for row in 0..<rows {
-            let frame = Array(scalars[row * count..<(row + 1) * count])
+            let frame = Array(result.output[row * count..<(row + 1) * count])
             if stage < 3 {
-                var shape = output.shape; shape[0] = 1
-                try await advance(stage: stage + 1, array: .init(scalars: frame, shape: shape), receive: receive)
+                try await advance(stage: stage + 1, values: frame, receive: receive)
             } else {
                 if producedFrames >= 7 {
-                    try await receive(.init(scalars: frame, shape: [1, 3, 1, 320, 512]))
+                    let tensor = autoreleasepool { MLShapedArray<Float32>(scalars: frame, shape: [1, 3, 1, 320, 512]) }
+                    try await receive(tensor)
                 }
                 producedFrames += 1
             }
         }
+    }
+}
+
+/// No prediction-owned tensors or Core ML views cross this boundary. History
+/// values are retained exactly; clearing history to save memory would alter video.
+struct NeodragonDecoderReadback {
+    let output: [Float32]
+    let history: [[Float32]]
+
+    init(_ features: [String: MLFeatureValue], outputShape: [Int], historyShape: [Int]?) throws {
+        func copy(_ key: String, shape: [Int]) throws -> [Float32] {
+            try autoreleasepool {
+                let array = try tensor(features, key)
+                guard array.shape == shape else { throw GenerationError.invalidTensor }
+                let values = array.scalars
+                guard values.allSatisfy(\.isFinite) else { throw GenerationError.invalidTensor }
+                // Explicit allocation, rather than an Array COW alias, prevents
+                // the next causal input from retaining prediction-owned storage.
+                var owned = [Float32](repeating: 0, count: values.count)
+                values.withUnsafeBufferPointer { source in
+                    owned.withUnsafeMutableBufferPointer { destination in
+                        if let from = source.baseAddress, let to = destination.baseAddress {
+                            to.update(from: from, count: source.count)
+                        }
+                    }
+                }
+                return owned
+            }
+        }
+        output = try copy("value_out", shape: outputShape)
+        if let historyShape {
+            history = try (0..<3).map { try copy("past\($0)_out", shape: historyShape) }
+        } else { history = [] }
     }
 }

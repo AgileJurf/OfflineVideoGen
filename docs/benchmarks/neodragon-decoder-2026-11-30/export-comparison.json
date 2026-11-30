@@ -1,0 +1,15 @@
+{
+  "comparedFrames": 89,
+  "matchingPrefixByteExact": true,
+  "allCandidateFramesPassCPUReferenceTolerance": true,
+  "candidateNativeFrames": 217,
+  "candidateExport": {
+    "decodedMP4Frames": 216,
+    "durationSeconds": 9,
+    "fps": 24,
+    "height": 320,
+    "kind": "Synthetic latent fixture, not text-to-video",
+    "width": 512
+  },
+  "scope": "Numerical and export validity, not perceived image quality or iPhone acceptance"
+}

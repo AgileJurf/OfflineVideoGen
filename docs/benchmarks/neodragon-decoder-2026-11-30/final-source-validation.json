@@ -1,0 +1,18 @@
+{
+  "scope": "Final compiled candidate; last-ETA carry-forward is the only post-probe code change",
+  "candidatePolicy": "neodragon-streaming-owned-readback-v2",
+  "files": {
+    "Packages/VideoEngine/Sources/VideoEngine/NeodragonDecoder.swift": "a047136bc1ed10a4c6527a66f4846adc8ea000448dd48ae8dc0219428585a487",
+    "Packages/VideoEngine/Sources/VideoEngine/NeodragonEngine.swift": "f24ffc6c57f646df502607134dc721ac36eeb98b0b4333cc3fbaf3a66f50fefc",
+    "Packages/VideoEngine/Sources/VideoEngine/VideoEncoder.swift": "196c3e1fea5f152dde0e5ac3eb7f1e763ea8b9798f5a7795c57e01dd4131dfd7",
+    "tools/neodragon/DecoderCheck/Sources/NeodragonDecoderCheck/main.swift": "eec65faea1019651af1e0bc1f0679e8ee1abd8e474397361bb43fadb56c8b7fb"
+  },
+  "releaseCompile": "Passed with Swift 6.1 / Xcode 16.4, release configuration",
+  "localRegressionTests": {
+    "passed": 54,
+    "skipped": 5,
+    "failed": 0,
+    "note": "Before the progress-only ETA carry-forward; decoder readback and media operations unchanged"
+  },
+  "cloudStatus": "Pending; not run"
+}

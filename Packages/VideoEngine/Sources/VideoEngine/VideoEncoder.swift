@@ -42,7 +42,7 @@ final class VideoEncoder {
         }
         let frames = shape[2]
         let plane = width * height
-        let values = array.scalars
+        let values = autoreleasepool { array.scalars }
         for frame in 0..<frames where frameCount < limit {
             try Task.checkCancellation()
             guard writer.status == .writing else {
