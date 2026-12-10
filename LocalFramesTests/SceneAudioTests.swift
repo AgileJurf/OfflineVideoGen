@@ -232,10 +232,13 @@ final class SceneAudioTests: XCTestCase {
     }
     private func saveFixtureVideo(root: URL, library: VideoLibrary, request: SceneAudioRequest) async throws -> VideoRecord {
         let movie = root.appendingPathComponent(UUID().uuidString + ".mp4")
-        let encoder = try VideoEncoder(output: movie, width: 32, height: 32, fps: 24)
-        let count = 3 * 48 * 32 * 32
-        let values = (0..<count).map { Float32($0 % 256) / 127.5 - 1 }
-        try await encoder.append(MLShapedArray(scalars: values, shape: [1, 3, 48, 32, 32]), limit: 48)
+        // Match the metadata written by the real library, without retaining a
+        // full video's worth of uncompressed fixture tensors.
+        let encoder = try VideoEncoder(output: movie, width: 512, height: 320, fps: 24)
+        for frame in 0..<48 {
+            let values = [Float32](repeating: Float32(frame % 8) / 4 - 1, count: 3 * 512 * 320)
+            try await encoder.append(MLShapedArray(scalars: values, shape: [1, 3, 1, 320, 512]), limit: 48)
+        }
         try await encoder.finish(expectedFrames: 48)
         let metrics = try JSONDecoder().decode(GenerationMetrics.self, from: Data("""
         {"elapsedSeconds":0,"peakSampledMemoryBytes":0,"thermalStates":[],"environment":"synthetic-media-fixture-NOT-AI","modelRevision":"\(NeodragonModel.weightsRevision)"}

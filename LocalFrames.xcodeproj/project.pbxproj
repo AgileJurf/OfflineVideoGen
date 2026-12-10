@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A54000000000000000000201 /* MediaRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54000000000000000000101 /* MediaRegressionTests.swift */; };
 		A19000000000000000000004 /* neodragon-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A19000000000000000000003 /* neodragon-manifest.json */; };
 		A48000000000000000000002 /* neodragon-attention-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A48000000000000000000001 /* neodragon-attention-manifest.json */; };
 		A51000000000000000000204 /* scene-audio-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A51000000000000000000104 /* scene-audio-manifest.json */; };
@@ -63,6 +64,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A54000000000000000000101 /* MediaRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFramesTests/MediaRegressionTests.swift; sourceTree = "<group>"; };
 		A19000000000000000000003 /* neodragon-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "LocalFrames/Resources/neodragon-manifest.json"; sourceTree = "<group>"; };
 		A48000000000000000000001 /* neodragon-attention-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "LocalFrames/Resources/neodragon-attention-manifest.json"; sourceTree = "<group>"; };
 		A51000000000000000000104 /* scene-audio-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "LocalFrames/Resources/scene-audio-manifest.json"; sourceTree = "<group>"; };
@@ -146,6 +148,7 @@
 				64955CBB9888BE58AD2B1590 /* LocalFrames/Views/RootView.swift */,
 				B6D59F38FEA8F37A39C2261B /* StudioTests.swift */,
 				A51000000000000000000102 /* SceneAudioTests.swift */,
+				A54000000000000000000101 /* MediaRegressionTests.swift */,
 				A51000000000000000000101 /* SceneGenerationJob.swift */,
 				A51000000000000000000103 /* SceneAudioInstaller.swift */,
 				83175051EC8511C2B003C5CA /* JobActivityLog.swift */,
@@ -331,6 +334,7 @@
 			files = (
 				FA5E62BA0F0D443743F5204B /* StudioTests.swift in Sources */,
 				A51000000000000000000202 /* SceneAudioTests.swift in Sources */,
+				A54000000000000000000201 /* MediaRegressionTests.swift in Sources */,
 				09DAF5CEF579DFFB8EE764A1 /* LocalFramesTests/LocalFramesTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -411,7 +415,7 @@
 				CODE_SIGN_ENTITLEMENTS = LocalFrames/LocalFrames.entitlements;
 				INFOPLIST_FILE = LocalFrames/BackgroundTasks.plist;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 54;
 				DEVELOPMENT_TEAM = 35TTQQ785M;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -474,7 +478,7 @@
 				CODE_SIGN_ENTITLEMENTS = LocalFrames/LocalFrames.entitlements;
 				INFOPLIST_FILE = LocalFrames/BackgroundTasks.plist;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 54;
 				DEVELOPMENT_TEAM = 35TTQQ785M;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;

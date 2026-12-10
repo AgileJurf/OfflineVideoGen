@@ -26,7 +26,16 @@ public struct NeodragonGenerationRequest: Codable, Sendable, Equatable {
         }
         _ = try NeodragonModel.geometry(seconds: duration)
         guard (modelPrompt?.count ?? 0) <= 2500 else { throw GenerationError.promptTooLong }
+        if let modelPrompt, modelPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            throw GenerationError.invalidPrompt
+        }
         self.prompt = clean; self.duration = duration; self.seed = seed; self.style = style; self.modelPrompt = modelPrompt
+    }
+
+    /// Codable can bypass the validating initializer. Revalidate at execution,
+    /// including requests restored from persisted data, before opening any model.
+    public func validate() throws {
+        _ = try Self(prompt: prompt, duration: duration, seed: seed, style: style, modelPrompt: modelPrompt)
     }
 }
 
@@ -96,6 +105,7 @@ public actor NeodragonEngine {
                          motionComputePolicy: NeodragonMotionComputePolicy = .originalCPUAndGPU,
                          attentionVariantAt variantDirectory: URL? = nil,
                          progress: @escaping @Sendable (GenerationProgress) -> Void) async throws -> GenerationMetrics {
+        try request.validate()
         let installed = try Self.validateInstallation(at: directory)
         var overrides: [String: URL] = [:]
         if let variantDirectory {
@@ -145,7 +155,7 @@ public actor NeodragonEngine {
             "pausedSeconds": String(control.totalPausedSeconds), "latentFrames": String(geometry.latentFrames),
             "nativeFrames": String(geometry.nativeFrames), "exportFrames": String(geometry.exportFrames),
             "randomGenerator": "SplitMix64-BoxMuller-v1; reproducible locally, not PyTorch seed-equivalent"])
-        progress(.init(1, "Video saved"))
+        progress(.init(1, "Video encoded"))
         return GenerationMetrics(elapsedSeconds: elapsed,
             peakSampledMemoryBytes: max(runner.peakMemory, benchmark?.peakSampledMemoryBytes ?? 0),
             thermalStates: runner.thermalStates.sorted(), environment: environment,

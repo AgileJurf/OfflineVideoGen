@@ -58,6 +58,8 @@ actor VideoLibrary {
         let urls = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
         return urls.filter { $0.pathExtension == "json" }.compactMap { url in
             guard let data = try? Data(contentsOf: url), let item = try? JSONDecoder().decode(VideoRecord.self, from: data),
+                  url.lastPathComponent == item.id.uuidString + ".json",
+                  item.width > 0, item.height > 0, item.duration > 0, item.framesPerSecond > 0,
                   FileManager.default.fileExists(atPath: videoURL(item.id).path) else { return nil }
             return item
         }.sorted { $0.createdAt > $1.createdAt }
@@ -97,15 +99,24 @@ actor VideoLibrary {
 
     private func persist(_ item: VideoRecord, temporaryURL: URL) async throws -> VideoRecord {
         let fm = FileManager.default
+        // Validate before publishing metadata. A successful encoder return alone
+        // must not turn a truncated or mismatched file into a successful record.
+        let metadata = try JSONEncoder().encode(item)
+        try await VideoMediaValidation.validate(temporaryURL, width: item.width, height: item.height,
+            fps: item.framesPerSecond, seconds: item.duration, hasAudio: item.sceneAudio != nil)
+        try Task.checkCancellation()
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
         let destination = videoURL(item.id)
-        try fm.moveItem(at: temporaryURL, to: destination)
+        // Keep the completed source until both media and metadata commit. On a
+        // write failure the caller can recover that original, without regenerating.
         do {
-            try JSONEncoder().encode(item).write(to: root.appendingPathComponent(item.id.uuidString + ".json"), options: .atomic)
+            try fm.copyItem(at: temporaryURL, to: destination)
+            try metadata.write(to: metadataURL(item.id), options: .atomic)
         } catch {
             try? fm.removeItem(at: destination)
             throw error
         }
+        try? fm.removeItem(at: temporaryURL)
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: destination))
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 384, height: 384)

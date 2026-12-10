@@ -15,9 +15,26 @@ actor LocalExports {
 
     init(root: URL, historyURL: URL) { self.root = root; self.historyURL = historyURL }
 
-    /// Automatic publishing respects copies moved/deleted in Files. An explicit
-    /// export can restore them. Existing user-edited files are never overwritten.
-    func publish(_ sources: [Source], explicit: Bool = false) throws -> [URL] {
+    /// A completed but uncommitted job is explicitly marked by AppModel. Move it
+    /// into Files without needing a second movie's worth of free disk space.
+    /// This never marks the job successful or invents missing generation metadata.
+    func recoverUncommittedVideo(_ source: URL) throws -> URL {
+        let suffix = ".recoverable.mp4", name = source.lastPathComponent
+        guard name.hasSuffix(suffix), UUID(uuidString: String(name.dropLast(suffix.count))) != nil else {
+            throw CocoaError(.fileWriteInvalidFileName)
+        }
+        let attributes = try source.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+        guard attributes.isRegularFile == true, attributes.isSymbolicLink != true else {
+            throw CocoaError(.fileWriteInvalidFileName)
+        }
+        try prepareFolders()
+        let destination = root.appendingPathComponent(Folder.videos.rawValue)
+            .appendingPathComponent("Recovered-" + UUID().uuidString + ".mp4")
+        try FileManager.default.moveItem(at: source, to: destination)
+        return destination
+    }
+
+    private func prepareFolders() throws {
         let fm = FileManager.default
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
         guard try root.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else {
@@ -30,6 +47,13 @@ actor LocalExports {
                 throw CocoaError(.fileWriteInvalidFileName)
             }
         }
+    }
+
+    /// Automatic publishing respects copies moved/deleted in Files. An explicit
+    /// export can restore them. Existing user-edited files are never overwritten.
+    func publish(_ sources: [Source], explicit: Bool = false) throws -> [URL] {
+        let fm = FileManager.default
+        try prepareFolders()
         if history == nil {
             history = (try? Data(contentsOf: historyURL)).flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
         }

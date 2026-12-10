@@ -190,6 +190,7 @@ final class AppModel: ObservableObject {
             await refreshInstallation()
             refreshBenchmarkFiles()
             await refreshStorage()
+            await recoverUncommittedVideos()
             await publishExports()
             ready = true
         } catch { errorMessage = "Preparation could not finish: " + error.localizedDescription; loaded = false }
@@ -303,7 +304,11 @@ final class AppModel: ObservableObject {
                 operation = Task {
                     let output = temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
                     var succeeded = false
-                    defer { try? FileManager.default.removeItem(at: output); finish(success: succeeded) }
+                    var retainOutput = false
+                    defer {
+                        if !retainOutput { try? FileManager.default.removeItem(at: output) }
+                        finish(success: succeeded)
+                    }
                     do {
                         let free = try temporaryDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0
                         guard free > 1024 * 1024 * 1024 else { throw GenerationError.insufficientStorage }
@@ -319,10 +324,26 @@ final class AppModel: ObservableObject {
                                 // A video ETA is not a measured ETA for the full audio/video job.
                                 report(audioRequest == nil ? value : .init(value.fraction, "Video · " + value.message + " · sound follows"))
                             }
-                            try Task.checkCancellation()
-                            report(.init(1, "Saving original video"))
-                            return try await self.library.addNeodragon(temporaryURL: output, request: request, metrics: metrics,
-                                conditioning: condition, upstreamDetailPrompt: detailConditioning, requestedSceneAudio: audioRequest)
+                            do {
+                                try Task.checkCancellation()
+                                report(.init(1, "Verifying and saving original video"))
+                                return try await self.library.addNeodragon(temporaryURL: output, request: request, metrics: metrics,
+                                    conditioning: condition, upstreamDetailPrompt: detailConditioning, requestedSceneAudio: audioRequest)
+                            } catch {
+                                // Inference finished. Preserve this output even if
+                                // metadata, storage or acceptance prevents a save.
+                                retainOutput = true
+                                let recovery = output.deletingPathExtension().appendingPathExtension("recoverable.mp4")
+                                do {
+                                    try FileManager.default.moveItem(at: output, to: recovery)
+                                    retainOutput = false
+                                    await self.recoverUncommittedVideos(benchmark: log)
+                                } catch {
+                                    self.notice = "The unsaved output is retained locally. Free storage before trying again."
+                                    log.record("video_recovery_pending", fields: ["file": output.lastPathComponent])
+                                }
+                                throw error
+                            }
                         }
                         videos = try await library.list()
                         switch outcome {
@@ -341,7 +362,8 @@ final class AppModel: ObservableObject {
                             try log.finish(status: "partial", fields: ["originalVideoID": original.id.uuidString, "audioStatus": cancelled ? "cancelled" : "failed"])
                         }
                     } catch is CancellationError {
-                        try? log.finish(status: "cancelled"); notice = "Generation cancelled. The local journal is retained."
+                        try? log.finish(status: "cancelled")
+                        notice = "Generation cancelled. " + (notice ?? "The local journal is retained.")
                     } catch {
                         var fields = BenchmarkLog.diagnosticErrorFields(error); fields["error"] = String(describing: error)
                         try? log.finish(status: "failed", fields: fields); errorMessage = error.localizedDescription
@@ -479,6 +501,21 @@ final class AppModel: ObservableObject {
     private func videoSources(_ video: VideoRecord) -> [LocalExports.Source] {
         [.init(url: library.videoURL(video.id), folder: .videos, filename: "LocalFrames-\(video.id).mp4"),
          .init(url: library.metadataURL(video.id), folder: .videos, filename: "LocalFrames-\(video.id).json")]
+    }
+    private func recoverUncommittedVideos(benchmark: BenchmarkLog? = nil) async {
+        let suffix = ".recoverable.mp4"
+        let files = (try? FileManager.default.contentsOfDirectory(at: temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.lastPathComponent.hasSuffix(suffix)
+            && UUID(uuidString: String(file.lastPathComponent.dropLast(suffix.count))) != nil {
+            do {
+                let saved = try await exports.recoverUncommittedVideo(file)
+                notice = "An unsaved output was recovered to Files → Local Frames → Videos → \(saved.lastPathComponent). It was not added to Library."
+                benchmark?.record("video_output_recovered", fields: ["file": saved.lastPathComponent])
+            } catch {
+                notice = "An unsaved output is retained locally. Free storage and reopen the app to retry its recovery to Files."
+                benchmark?.record("video_recovery_pending", fields: ["file": file.lastPathComponent])
+            }
+        }
     }
     func publishExports() async {
         guard !working, !exportingFiles else { return }; exportingFiles = true

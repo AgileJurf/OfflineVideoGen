@@ -64,6 +64,9 @@ final class LocalFramesUITests: XCTestCase {
         XCTAssertTrue(input.waitForExistence(timeout: 15)); reveal(input, in: app)
         input.tap(); input.typeText("A small sailboat glides across a calm lake.")
         let done = app.buttons["dismissKeyboard"]; XCTAssertTrue(done.waitForExistence(timeout: 5)); done.tap()
+        // UIKit removes the keyboard after its dismissal animation. The failure
+        // recording showed it disappear after the immediate count assertion.
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "Done must dismiss the keyboard")
         XCTAssertEqual(app.keyboards.count, 0)
         let expand = app.buttons["expandPrompt"]; reveal(expand, in: app, upward: false); expand.tap()
         XCTAssertTrue(app.textViews.firstMatch.waitForExistence(timeout: 5))
@@ -166,5 +169,29 @@ final class LocalFramesUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Audio license"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Powered by Stability AI"].exists)
         capture(app, "Audio model license and experimental limitations")
+    }
+
+    @MainActor func testPromptBoundaryAndForegroundRecovery() throws {
+        let app = launch()
+        let expand = app.buttons["expandPrompt"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 15)); reveal(expand, in: app); expand.tap()
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        let longPrompt = String(repeating: "waves ", count: 84)
+        editor.tap(); editor.typeText(longPrompt)
+        app.navigationBars.buttons["Done"].tap()
+        let error = app.staticTexts["promptError"]
+        XCTAssertTrue(error.waitForExistence(timeout: 5))
+        XCTAssertTrue(error.label.contains("not been shortened"))
+        XCTAssertFalse(app.buttons["generateButton"].isEnabled)
+        capture(app, "Overlong prompt rejected without truncation")
+        XCUIDevice.shared.press(.home); app.activate()
+        XCTAssertTrue(app.tabBars.buttons["Create"].waitForExistence(timeout: 10))
+        let input = app.textFields["promptInput"]
+        XCTAssertEqual(input.value as? String, longPrompt)
+        let clear = app.buttons["clearPrompt"]; reveal(clear, in: app, upward: false); clear.tap()
+        XCTAssertFalse(app.buttons["generateButton"].isEnabled)
+        app.tabBars.buttons["Library"].tap()
+        XCTAssertTrue(app.otherElements["emptyLibrary"].exists || app.staticTexts["Your first frame awaits"].exists)
     }
 }

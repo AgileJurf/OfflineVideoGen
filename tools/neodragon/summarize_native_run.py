@@ -105,7 +105,10 @@ def main():
         "journalSHA256": sha256(journal), "metricsSHA256": sha256(args.run / "metrics.json"),
         "videoSHA256": sha256(video), "videoBytes": video.stat().st_size,
         "seed": int(metadata["seed"]),
-        "prompt": "A small sailboat glides across a calm lake at sunrise.",
+        # Older journals omitted the prompt. Leave it unknown instead of labeling
+        # every scene as the original sailboat fixture.
+        "prompt": metadata.get("prompt"),
+        "promptSource": "journal" if "prompt" in metadata else "not recorded",
         "randomGenerator": "SplitMix64-BoxMuller-v1; not PyTorch seed-equivalent",
         "metrics": metrics,
         "processCPUSeconds": cpu,

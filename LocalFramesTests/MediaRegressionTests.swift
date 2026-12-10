@@ -1,0 +1,186 @@
+import AVFoundation
+import CoreML
+import XCTest
+@testable import LocalFrames
+@testable import VideoEngine
+
+/// Disposable media fixtures exercise the real writer/library, never AI inference.
+@MainActor
+final class MediaRegressionTests: XCTestCase {
+    private func directory() throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("LocalFrames-Media-QA-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+    private func metrics() -> GenerationMetrics {
+        .init(elapsedSeconds: 1, peakSampledMemoryBytes: 0, thermalStates: [],
+              environment: "synthetic-media-fixture-NOT-AI", modelRevision: NeodragonModel.weightsRevision)
+    }
+    private func movie(at url: URL, width: Int = 512, height: Int = 320, fps: Int = 24, seconds: Int = 2) async throws {
+        let encoder = try VideoEncoder(output: url, width: width, height: height, fps: fps)
+        do {
+            for frame in 0..<(fps * seconds) {
+                let values = [Float32](repeating: Float32(frame % 8) / 4 - 1, count: 3 * width * height)
+                try await encoder.append(.init(scalars: values, shape: [1, 3, 1, height, width]), limit: fps * seconds)
+            }
+            try await encoder.finish(expectedFrames: fps * seconds)
+        } catch { encoder.cancel(); throw error }
+    }
+    private func save(_ url: URL, library: VideoLibrary, metrics: GenerationMetrics? = nil) async throws -> VideoRecord {
+        try await library.addNeodragon(temporaryURL: url,
+            request: .init(prompt: "A golden retriever runs through a grassy field.", duration: 2, seed: 42),
+            metrics: metrics ?? self.metrics())
+    }
+
+    func testCorruptMovieCannotBecomeSuccessfulLibraryItem() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("corrupt.mp4"), bytes = Data("not a playable movie".utf8)
+        try bytes.write(to: url)
+        let library = VideoLibrary(root: root.appendingPathComponent("Library"))
+        do { _ = try await save(url, library: library); XCTFail("Corrupt output was marked as a saved generation") }
+        catch { XCTAssertTrue(error is GenerationError) }
+        XCTAssertEqual(try? Data(contentsOf: url), bytes, "Failed acceptance must not discard the source")
+        let records = try await library.list(); XCTAssertTrue(records.isEmpty)
+    }
+
+    func testWrongDimensionsDurationAndFrameRateAreRejected() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let library = VideoLibrary(root: root.appendingPathComponent("Library"))
+        for (width, height, fps, seconds) in [(32, 32, 24, 2), (512, 320, 24, 1), (512, 320, 12, 2)] {
+            let url = root.appendingPathComponent(UUID().uuidString + ".mp4")
+            try await movie(at: url, width: width, height: height, fps: fps, seconds: seconds)
+            do { _ = try await save(url, library: library); XCTFail("Saved media disagrees with its generation metadata") }
+            catch { XCTAssertTrue(error is GenerationError) }
+            XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+        }
+        let records = try await library.list(); XCTAssertTrue(records.isEmpty)
+    }
+
+    func testMetadataFailurePreservesCompletedTemporaryVideo() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("complete.mp4")
+        try await movie(at: url)
+        let before = try Data(contentsOf: url)
+        var invalid = metrics(); invalid.elapsedSeconds = .nan
+        let library = VideoLibrary(root: root.appendingPathComponent("Library"))
+        do { _ = try await save(url, library: library, metrics: invalid); XCTFail("Nonfinite metrics must fail serialization") }
+        catch { }
+        XCTAssertEqual(try? Data(contentsOf: url), before, "A metadata failure deleted the only completed movie")
+        let records = try await library.list(); XCTAssertTrue(records.isEmpty)
+    }
+
+    func testSavedVideoSurvivesRelaunchExportAndDisposableDeletion() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("complete.mp4")
+        try await movie(at: url)
+        let before = try Data(contentsOf: url), libraryRoot = root.appendingPathComponent("Library")
+        let library = VideoLibrary(root: libraryRoot), record = try await save(url, library: library)
+        let reopened = VideoLibrary(root: libraryRoot)
+        let records = try await reopened.list(); XCTAssertEqual(records.map(\.id), [record.id])
+        XCTAssertEqual(try Data(contentsOf: reopened.videoURL(record.id)), before)
+        let exports = LocalExports(root: root.appendingPathComponent("Exports"), historyURL: root.appendingPathComponent("exports.json"))
+        let copies = try await exports.publish([.init(url: reopened.videoURL(record.id), folder: .videos, filename: "test.mp4")])
+        XCTAssertEqual(copies.count, 1); XCTAssertEqual(try Data(contentsOf: copies[0]), before)
+        try await reopened.delete(record)
+        let remaining = try await reopened.list(); XCTAssertTrue(remaining.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: copies[0]), before, "Private-library deletion must preserve export copies")
+    }
+
+    func testDuplicateSidecarDoesNotDuplicateLibraryRecord() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("complete.mp4")
+        try await movie(at: url)
+        let library = VideoLibrary(root: root.appendingPathComponent("Library"))
+        let record = try await save(url, library: library)
+        let duplicate = root.appendingPathComponent("Library/extra-copy.json")
+        try FileManager.default.copyItem(at: library.metadataURL(record.id), to: duplicate)
+        let records = try await library.list(); XCTAssertEqual(records.map(\.id), [record.id])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: duplicate.path))
+    }
+
+    func testLaunchRecoversMarkedOutputWithoutInventingLibrarySuccess() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let model = AppModel(root: root)
+        try FileManager.default.createDirectory(at: model.temporaryDirectory, withIntermediateDirectories: true)
+        let marked = model.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".recoverable.mp4")
+        try await movie(at: marked)
+        let before = try Data(contentsOf: marked)
+        let unrelated = model.temporaryDirectory.appendingPathComponent("unfinished.mp4")
+        try Data("unrelated work".utf8).write(to: unrelated)
+        let videosFolder = model.exports.root.appendingPathComponent("Videos")
+        try FileManager.default.createDirectory(at: videosFolder, withIntermediateDirectories: true)
+        let existing = videosFolder.appendingPathComponent("previous-export.mp4")
+        try Data("user export".utf8).write(to: existing)
+        await model.load()
+        XCTAssertTrue(model.ready); XCTAssertTrue(model.videos.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: marked.path))
+        let recovered = try FileManager.default.contentsOfDirectory(at: videosFolder, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("Recovered-") }
+        XCTAssertEqual(recovered.count, 1)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(recovered.first)), before)
+        XCTAssertEqual(try Data(contentsOf: unrelated), Data("unrelated work".utf8))
+        XCTAssertEqual(try Data(contentsOf: existing), Data("user export".utf8))
+        XCTAssertTrue(model.notice?.contains("not added to Library") == true)
+        let reopened = AppModel(root: root); await reopened.load()
+        XCTAssertTrue(reopened.videos.isEmpty)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: videosFolder.path).count, 2)
+    }
+
+    func testFailedRecoveryKeepsMarkedOutputForRetry() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let marked = root.appendingPathComponent(UUID().uuidString + ".recoverable.mp4")
+        let bytes = Data("disposable encoded-output preservation fixture".utf8)
+        try bytes.write(to: marked)
+        let blocked = root.appendingPathComponent("Exports")
+        try Data("blocked directory fixture".utf8).write(to: blocked)
+        let exports = LocalExports(root: blocked, historyURL: root.appendingPathComponent("history.json"))
+        do { _ = try await exports.recoverUncommittedVideo(marked); XCTFail("The blocked destination must fail") }
+        catch { }
+        XCTAssertEqual(try Data(contentsOf: marked), bytes)
+        try FileManager.default.removeItem(at: blocked)
+        let recovered = try await exports.recoverUncommittedVideo(marked)
+        XCTAssertEqual(try Data(contentsOf: recovered), bytes)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: marked.path))
+    }
+
+    func testRecoveryRejectsUnmarkedAndSymbolicLinkInputs() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let original = root.appendingPathComponent("user-video.mp4")
+        let bytes = Data("user file must stay untouched".utf8); try bytes.write(to: original)
+        let link = root.appendingPathComponent(UUID().uuidString + ".recoverable.mp4")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: original)
+        let exports = LocalExports(root: root.appendingPathComponent("Exports"), historyURL: root.appendingPathComponent("history.json"))
+        for source in [original, link] {
+            do { _ = try await exports.recoverUncommittedVideo(source); XCTFail("Only an explicitly marked regular job output can be recovered") }
+            catch { }
+        }
+        XCTAssertEqual(try Data(contentsOf: original), bytes)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: link.path))
+    }
+
+    func testEmptyExplicitModelPromptIsRejected() throws {
+        for modelPrompt in ["", "  \n\t"] {
+            XCTAssertThrowsError(try NeodragonGenerationRequest(prompt: "A sailboat crosses a lake.", duration: 2,
+                                                               seed: 42, modelPrompt: modelPrompt))
+        }
+    }
+
+    func testDecodedInvalidRequestFailsBeforeModelLoading() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        for (prompt, duration) in [("  ", 2), (String(repeating: "a", count: 501), 2), ("A sailboat", 99)] {
+            let data = try JSONSerialization.data(withJSONObject: ["prompt": prompt, "duration": duration, "seed": 42, "style": "default"])
+            let request = try JSONDecoder().decode(NeodragonGenerationRequest.self, from: data)
+            do {
+                _ = try await NeodragonEngine().generate(request, modelsAt: root, output: root.appendingPathComponent("invalid.mp4")) { _ in
+                    XCTFail("Invalid input reached generation progress")
+                }
+                XCTFail("Invalid decoded request was accepted")
+            } catch let error as GenerationError {
+                switch error {
+                case .invalidPrompt, .invalidDuration, .promptTooLong, .incompatibleModel: break
+                default: XCTFail("Request must be rejected before missing-model errors: \(error)")
+                }
+            } catch { XCTFail("Request reached model-file loading: \(error)") }
+        }
+    }
+}
