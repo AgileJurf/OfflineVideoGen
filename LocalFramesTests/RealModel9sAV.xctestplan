@@ -2,15 +2,15 @@
   "configurations": [
     {
       "id": "A5F73766-EFBC-4AE7-844E-A40EF2265601",
-      "name": "Real models, one 9-second audio/video job",
+      "name": "Staged installation, then one uninterrupted 9-second audio/video job",
       "options": {}
     }
   ],
   "defaultOptions": {
     "codeCoverage": false,
     "testTimeoutsEnabled": true,
-    "defaultTestExecutionTimeAllowance": 5400,
-    "maximumTestExecutionTimeAllowance": 5400,
+    "defaultTestExecutionTimeAllowance": 1800,
+    "maximumTestExecutionTimeAllowance": 1800,
     "testRepetitionMode": "none",
     "environmentVariableEntries": [
       {
@@ -18,13 +18,15 @@
         "value": "download-and-run-once",
         "isEnabled": true
       }
-    ]
+    ],
+    "testExecutionOrdering": "lexical"
   },
   "testTargets": [
     {
       "parallelizable": false,
       "selectedTests": [
-        "FullModelCloudTests/testNineSecondVideoWithRealAudio()"
+        "FullModelCloudTests/test01InstallRealModels()",
+        "FullModelCloudTests/test02NineSecondVideoWithRealAudio()"
       ],
       "target": {
         "containerPath": "container:LocalFrames.xcodeproj",

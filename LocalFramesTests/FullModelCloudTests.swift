@@ -6,82 +6,164 @@ import XCTest
 @testable import LocalFrames
 @testable import VideoEngine
 
-/// Opt-in integration test, NOT a fixture or a production generation fallback.
-/// Select the RealModel9sAV plan explicitly. Ordinary tests never download weights.
+/// Opt-in staged installation, then ONE uninterrupted production video/audio job.
+/// Run both cases in lexical order, without parallelization or retries. An install
+/// pass is not AV acceptance; test02 is the Cloud generation acceptance case.
+/// Ordinary tests skip both Cloud cases before creating files or downloading models.
+/// test03 is separately gated for installed physical-device models and never downloads.
 @MainActor
 final class FullModelCloudTests: XCTestCase {
-    func testNineSecondVideoWithRealAudio() async throws {
-        guard ProcessInfo.processInfo.environment["LOCALFRAMES_REAL_NINE_SECOND_AV"] == "download-and-run-once" else {
-            throw XCTSkip("Real model download/inference requires the dedicated RealModel9sAV test plan")
-        }
-        executionTimeAllowance = 5_400
-        let fm = FileManager.default
-        let root = fm.temporaryDirectory.appendingPathComponent("LocalFrames-RealModel-" + UUID().uuidString)
+    private static let trialID = UUID().uuidString
+    private static var trialRoot: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("LocalFrames-RealModel-" + trialID)
+    }
+    private static let prompt = "A small sailboat glides across a calm lake at sunrise."
+
+    func test01InstallRealModels() async throws {
+        try requireOptIn()
+        executionTimeAllowance = 1_800
+        let root = Self.trialRoot, fm = FileManager.default
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? fm.removeItem(at: root) }
-        let prompt = "A small sailboat glides across a calm lake at sunrise."
-        let request = try NeodragonGenerationRequest(prompt: prompt, duration: 9, seed: 42)
-        let audioRequest = try SceneAudioRequest(prompt: prompt, duration: 9, seed: 42)
         let base = try NeodragonManifest.bundled()
         let attention = try NeodragonManifest.bundled(attentionTrial: true)
         let audio = try SceneAudioManifest.bundled()
-        let environment: [String: String] = [
-            "scope": "Xcode Cloud simulator real-model integration; NOT physical iPhone validation",
-            "os": ProcessInfo.processInfo.operatingSystemVersionString,
-            "hostPhysicalMemoryBytes": String(ProcessInfo.processInfo.physicalMemory),
-            "logicalProcessors": String(ProcessInfo.processInfo.processorCount),
-            "freeStorageBytes": String(try root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0),
-            "downloadBytes": String(base.downloadBytes + attention.downloadBytes + audio.downloadBytes),
-            "videoModel": base.modelVersion, "attentionModel": attention.modelVersion, "audioModel": audio.modelVersion,
-            "commit": ProcessInfo.processInfo.environment["CI_COMMIT"] ?? "local",
-            "cloudBuild": ProcessInfo.processInfo.environment["CI_BUILD_NUMBER"] ?? "local",
-            "inferenceNetwork": "Installed Core ML components only; no inference service",
-            "prompt": prompt, "seed": "42", "durationSeconds": "9", "timeoutSeconds": "5400"]
-        attach(try JSONEncoder().encode(environment), name: "environment.json")
-        print("REAL_MODEL_PREFLIGHT \(environment)")
+        let environment = try environment(root: root, base: base, attention: attention, audio: audio, stage: "installation-only")
+        attach(try JSONEncoder().encode(environment), name: "installation-environment.json")
         let installationURL = root.appendingPathComponent("installation.jsonl")
-        let installationLog = try BenchmarkLog(url: installationURL, kind: "installation", metadata: environment)
-        let generationURL = root.appendingPathComponent("generation.jsonl")
-        var generationLog: BenchmarkLog?
+        let log = try BenchmarkLog(url: installationURL, kind: "installation", metadata: environment)
+        var completed = false
         defer {
             attach(installationURL)
-            attach(generationURL)
+            if !completed { try? fm.removeItem(at: root) }
         }
         let reporter = Reporter()
         let report: @Sendable (GenerationProgress) -> Void = { reporter.report($0) }
-        let worker = Task {
+        try await monitored(log: log, reporter: reporter, stage: "INSTALLATION") {
             let installer = NeodragonInstaller(root: root.appendingPathComponent("Video"))
-            try await installer.install(base, benchmark: installationLog, stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: report)
+            try await installer.install(base, benchmark: log, stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: report)
             let baseDirectory = await installer.installed
             let variant = NeodragonInstaller(root: root.appendingPathComponent("Attention"))
-            try await variant.install(attention, baseAt: baseDirectory, benchmark: installationLog,
+            try await variant.install(attention, baseAt: baseDirectory, benchmark: log,
                                       stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: report)
-            let variantDirectory = await variant.installed
             let audioInstaller = SceneAudioInstaller(root: root.appendingPathComponent("Audio"))
-            try await audioInstaller.install(audio, benchmark: installationLog,
+            try await audioInstaller.install(audio, benchmark: log,
                                              stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: report)
-            let audioDirectory = await audioInstaller.installed
-            try installationLog.finish(status: "succeeded")
-            attach(installationURL)
-            let installed = try NeodragonEngine.validateInstallation(at: baseDirectory)
-            var metadata = environment
-            metadata["modelRevision"] = NeodragonModel.weightsRevision
-            metadata["profileID"] = NeodragonAttentionVariant.profileID
-            metadata["requestedSceneAudio"] = "true"
-            metadata["expectedPartitions"] = installed.modelNames.joined(separator: ",")
-            metadata["expectedEvaluations"] = String(4 + (try NeodragonModel.geometry(seconds: 9).latentFrames - 1) * 3)
-            metadata["width"] = "512"; metadata["height"] = "320"; metadata["fps"] = "24"
-            let log = try BenchmarkLog(url: generationURL, kind: "generation", metadata: metadata)
-            generationLog = log
-            let control = GenerationControl()
+            _ = try Self.validateInstalled(root: root, base: base, attention: attention, audio: audio)
+            try Task.checkCancellation()
+            try log.finish(status: "succeeded", fields: ["scope": "installation only; no generation result"])
+            let receipt = InstallationReceipt(schemaVersion: 1, status: "installation-complete",
+                identity: try Self.identity(base: base, attention: attention, audio: audio), completedAt: Date(),
+                installationJournalSHA256: try FileIntegrity.sha256(installationURL))
+            let receiptURL = root.appendingPathComponent("installation-receipt.json")
+            try JSONEncoder().encode(receipt).write(to: receiptURL, options: .atomic)
+            self.attach(receiptURL)
+            print("REAL_MODEL_INSTALLATION_COMPLETED; generation acceptance remains pending test02")
+        }
+        completed = true
+    }
+
+    func test02NineSecondVideoWithRealAudio() async throws {
+        try requireOptIn()
+        executionTimeAllowance = 1_800
+        let root = Self.trialRoot
+        defer { try? FileManager.default.removeItem(at: root) }
+        let base = try NeodragonManifest.bundled()
+        let attention = try NeodragonManifest.bundled(attentionTrial: true)
+        let audio = try SceneAudioManifest.bundled()
+        let receiptURL = root.appendingPathComponent("installation-receipt.json")
+        guard FileManager.default.fileExists(atPath: receiptURL.path) else {
+            throw Self.handoffError("Completed installation receipt is missing. Run test01 then test02 together, in order and in the same test process. Generation was not started.")
+        }
+        let receiptData = try Data(contentsOf: receiptURL)
+        guard receiptData.count < 65_536 else { throw Self.handoffError("Installation receipt is oversized") }
+        let receipt = try JSONDecoder().decode(InstallationReceipt.self, from: receiptData)
+        try receipt.validate(expected: Self.identity(base: base, attention: attention, audio: audio),
+                             journalSHA256: FileIntegrity.sha256(root.appendingPathComponent("installation.jsonl")))
+        attach(receiptURL)
+        let installed = try Self.validateInstalled(root: root, base: base, attention: attention, audio: audio)
+        let baseDirectory = root.appendingPathComponent("Video/Installed")
+        let variantDirectory = root.appendingPathComponent("Attention/Installed")
+        let audioDirectory = root.appendingPathComponent("Audio/Installed")
+        let environment = try environment(root: root, base: base, attention: attention, audio: audio, stage: "one-uninterrupted-production-av-job")
+        try await runAVJob(duration: 9, root: root, baseDirectory: baseDirectory, variantDirectory: variantDirectory,
+                           audioDirectory: audioDirectory, installed: installed, environment: environment, physical: false)
+    }
+
+    func test03InstalledPhysicalDeviceVideoWithRealAudio() async throws {
+        #if targetEnvironment(simulator)
+        throw XCTSkip("Installed-model AV acceptance requires a physical iPhone")
+        #else
+        guard let selection = ProcessInfo.processInfo.environment["LOCALFRAMES_INSTALLED_DEVICE_AV"] else {
+            throw XCTSkip("Installed physical-device inference requires explicit LOCALFRAMES_INSTALLED_DEVICE_AV=2 or 9")
+        }
+        guard let duration = Int(selection), [2, 9].contains(duration) else {
+            throw Self.handoffError("LOCALFRAMES_INSTALLED_DEVICE_AV must be 2 or 9; no inference was started")
+        }
+        executionTimeAllowance = 1_800
+        let base = try NeodragonManifest.bundled()
+        let attention = try NeodragonManifest.bundled(attentionTrial: true)
+        let audio = try SceneAudioManifest.bundled()
+        // Installed model roots are read-only inputs. All job/library/export
+        // writes use this test's separate disposable directory, never user data.
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("LocalFrames/OptionalModels")
+        let baseDirectory = support.appendingPathComponent("Neodragon/Installed")
+        let variantDirectory = support.appendingPathComponent("Neodragon/Variants/Head8-v1/Installed")
+        let audioDirectory = support.appendingPathComponent("SceneAudio/Installed")
+        let installed = try Self.validateInstalled(baseDirectory: baseDirectory, variantDirectory: variantDirectory,
+            audioDirectory: audioDirectory, base: base, attention: attention, audio: audio, duration: duration)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("LocalFrames-InstalledDevice-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let previousIdleTimer = UIApplication.shared.isIdleTimerDisabled
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer { UIApplication.shared.isIdleTimerDisabled = previousIdleTimer }
+        let environment = try environment(root: root, base: base, attention: attention, audio: audio,
+            stage: "installed-models-one-uninterrupted-production-av-job", duration: duration, physical: true)
+        try await runAVJob(duration: duration, root: root, baseDirectory: baseDirectory, variantDirectory: variantDirectory,
+                           audioDirectory: audioDirectory, installed: installed, environment: environment, physical: true)
+        #endif
+    }
+
+    private func runAVJob(duration: Int, root: URL, baseDirectory: URL, variantDirectory: URL, audioDirectory: URL,
+                          installed: NeodragonEngine.Installation, environment: [String: String], physical: Bool) async throws {
+        let request = try NeodragonGenerationRequest(prompt: Self.prompt, duration: duration, seed: 42)
+        let audioRequest = try SceneAudioRequest(prompt: Self.prompt, duration: duration, seed: 42)
+        var metadata = environment
+        metadata["modelRevision"] = NeodragonModel.weightsRevision
+        metadata["profileID"] = NeodragonAttentionVariant.profileID
+        metadata["requestedSceneAudio"] = "true"
+        metadata["expectedPartitions"] = installed.modelNames.joined(separator: ",")
+        metadata["expectedEvaluations"] = String(4 + (try NeodragonModel.geometry(seconds: duration).latentFrames - 1) * 3)
+        metadata["sourceRevision"] = NeodragonModel.sourceRevision
+        metadata["precision"] = "Production mixed FP16/FP32; no test override"
+        metadata["motionComputePolicy"] = NeodragonMotionComputePolicy.cpuCompatibility.rawValue
+        metadata["attentionVariant"] = NeodragonAttentionVariant.identifier
+        metadata["audioModelRevision"] = StableSceneAudioModel.revision
+        metadata["audioPrecision"] = "Production FP32 text/diffusion; FP16 duration/decoder"
+        metadata["computePlacement"] = "Production compute requests; actual GPU/ANE placement not measured"
+        metadata["width"] = "512"; metadata["height"] = "320"; metadata["fps"] = "24"
+        let artifactPrefix = duration == 9 ? "nine-second" : "two-second"
+        let expectedFrames = duration * 24
+        let generationURL = root.appendingPathComponent("generation.jsonl")
+        defer { attach(generationURL, name: artifactPrefix + "-generation.jsonl") }
+        attach(try JSONEncoder().encode(metadata), name: artifactPrefix + "-environment.json")
+        print("REAL_MODEL_PREFLIGHT \(metadata)")
+        let log = try BenchmarkLog(url: generationURL, kind: "generation", metadata: metadata)
+        // Six bounded snapshots, triggered by real progress no more often than
+        // every five minutes. No timer/task survives this test or copies each block.
+        let reporter = Reporter(checkpoint: { name in self.attachJournalSnapshot(generationURL, name: artifactPrefix + "-" + name) })
+        let report: @Sendable (GenerationProgress) -> Void = { reporter.report($0) }
+        let control = GenerationControl()
+        try await monitored(log: log, reporter: reporter, stage: "AV_\(duration)S", control: physical ? control : nil) { [self] in
             let libraryRoot = root.appendingPathComponent("Library")
             let library = VideoLibrary(root: libraryRoot)
             let output = root.appendingPathComponent("generated.mp4")
             let outcome = try await SceneGenerationJob.run(audioRequest: audioRequest,
                 provider: StableSceneAudio(directory: audioDirectory), temporaryDirectory: root,
                 library: library, control: control, benchmark: log, originalSaved: { original in
-                    self.attach(library.videoURL(original.id), name: "nine-second-original.mp4")
-                    self.attach(library.metadataURL(original.id), name: "nine-second-original.json")
+                    self.attach(library.videoURL(original.id), name: artifactPrefix + "-original.mp4")
+                    self.attach(library.metadataURL(original.id), name: artifactPrefix + "-original.json")
                 }, progress: report) {
                     let metrics = try await NeodragonEngine().generate(request, modelsAt: baseDirectory,
                         output: output, benchmark: log, control: control,
@@ -100,16 +182,16 @@ final class FullModelCloudTests: XCTestCase {
                 throw GenerationError.encodingFailed("Expected real video and audio")
             }
             let originalURL = library.videoURL(original.id), combinedURL = library.videoURL(combined.id)
-            self.attach(combinedURL, name: "nine-second-with-real-audio.mp4")
-            self.attach(library.metadataURL(combined.id), name: "nine-second-with-real-audio.json")
-            try await VideoMediaValidation.validate(combinedURL, width: 512, height: 320, fps: 24, seconds: 9, hasAudio: true)
+            self.attach(combinedURL, name: artifactPrefix + "-with-real-audio.mp4")
+            self.attach(library.metadataURL(combined.id), name: artifactPrefix + "-with-real-audio.json")
+            try await VideoMediaValidation.validate(combinedURL, width: 512, height: 320, fps: 24, seconds: duration, hasAudio: true)
             let before = try await Self.pictureHashes(originalURL, decoded: false)
             let after = try await Self.pictureHashes(combinedURL, decoded: false)
-            guard before.count == 216, before == after else {
+            guard before.count == expectedFrames, before == after else {
                 throw GenerationError.encodingFailed("Audio composition changed or lost generated pictures")
             }
             let decoded = try await Self.pictureHashes(combinedURL, decoded: true)
-            guard decoded.count == 216, Set(decoded).count > 1 else {
+            guard decoded.count == expectedFrames, Set(decoded).count > 1 else {
                 throw GenerationError.encodingFailed("The output is incomplete or entirely static")
             }
             let rms = try await Self.soundRMS(combinedURL)
@@ -119,7 +201,7 @@ final class FullModelCloudTests: XCTestCase {
                 throw GenerationError.encodingFailed("Completed library records could not be reopened")
             }
             let exports = LocalExports(root: root.appendingPathComponent("Exports"), historyURL: root.appendingPathComponent("exports.json"))
-            let exported = try await exports.publish([.init(url: combinedURL, folder: .videos, filename: "nine-second-with-real-audio.mp4")])
+            let exported = try await exports.publish([.init(url: combinedURL, folder: .videos, filename: artifactPrefix + "-with-real-audio.mp4")])
             let copy = try XCTUnwrap(exported.first)
             guard try FileIntegrity.sha256(copy) == FileIntegrity.sha256(combinedURL) else {
                 throw GenerationError.encodingFailed("Export did not preserve the combined movie")
@@ -130,52 +212,182 @@ final class FullModelCloudTests: XCTestCase {
                 "videoInferenceSeconds": String(original.metrics.elapsedSeconds),
                 "peakSampledMemoryBytes": String(original.metrics.peakSampledMemoryBytes),
                 "audioInferenceSeconds": String(combined.sceneAudio?.metrics.elapsedSeconds ?? 0),
-                "qualityReview": "Human motion/prompt-adherence review still required", "physicalDevice": "Not tested"]
-            attach(try JSONEncoder().encode(evidence), name: "media-evidence.json")
+                "qualityReview": "Human motion/prompt-adherence review still required", "physicalDevice": physical ? "Executed on physical iPhone" : "Not tested",
+                "durationSeconds": String(duration)]
+            attach(try JSONEncoder().encode(evidence), name: artifactPrefix + "-media-evidence.json")
             try log.finish(status: "succeeded", fields: evidence)
-            print("REAL_MODEL_NINE_SECOND_AV_COMPLETED \(evidence)")
-        }
-        let observer = NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification,
-            object: nil, queue: .main) { _ in
-                Task { @MainActor in
-                    (generationLog ?? installationLog).record("memory_warning", fields: ["visibleStage": reporter.lastMessage])
-                    worker.cancel()
-                }
-            }
-        defer { NotificationCenter.default.removeObserver(observer) }
-        do { try await worker.value }
-        catch {
-            var fields = BenchmarkLog.diagnosticErrorFields(error)
-            fields["error"] = String(describing: error); fields["visibleStage"] = reporter.lastMessage
-            try? (generationLog ?? installationLog).finish(status: "failed", fields: fields)
-            print("REAL_MODEL_NINE_SECOND_AV_FAILED \(fields)")
-            throw error
+            print("REAL_MODEL_AV_\(duration)S_COMPLETED \(evidence)")
         }
     }
 
-    private func attach(_ data: Data, name: String) {
-        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+    private func requireOptIn() throws {
+        guard ProcessInfo.processInfo.environment["LOCALFRAMES_REAL_NINE_SECOND_AV"] == "download-and-run-once" else {
+            throw XCTSkip("Real model download/inference requires the dedicated RealModel9sAV test plan")
+        }
+    }
+
+    private struct InstallationIdentity: Codable, Equatable {
+        let trialID: String
+        let commit: String
+        let cloudBuild: String
+        let manifestSHA256: [String: String]
+        let modelVersions: [String: String]
+        let weightsRevisions: [String: String]
+        let videoSourceRevision: String
+    }
+    private struct InstallationReceipt: Codable {
+        let schemaVersion: Int
+        let status: String
+        let identity: InstallationIdentity
+        let completedAt: Date
+        let installationJournalSHA256: String
+        func validate(expected: InstallationIdentity, journalSHA256: String) throws {
+            guard schemaVersion == 1, status == "installation-complete", identity == expected,
+                  installationJournalSHA256 == journalSHA256 else {
+                throw FullModelCloudTests.handoffError("Installation receipt does not match this completed trial, bundled manifests/revisions, or installation journal. Generation was not started.")
+            }
+        }
+    }
+    private nonisolated static func handoffError(_ message: String) -> NSError {
+        NSError(domain: "LocalFrames.RealModelTrial", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
+    }
+    private static func identity(base: NeodragonManifest, attention: NeodragonManifest, audio: SceneAudioManifest) throws -> InstallationIdentity {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        func fingerprint<T: Encodable>(_ value: T) throws -> String {
+            SHA256.hash(data: try encoder.encode(value)).map { String(format: "%02x", $0) }.joined()
+        }
+        return InstallationIdentity(trialID: trialID,
+            commit: ProcessInfo.processInfo.environment["CI_COMMIT"] ?? "local",
+            cloudBuild: ProcessInfo.processInfo.environment["CI_BUILD_NUMBER"] ?? "local",
+            manifestSHA256: ["video": try fingerprint(base), "attention": try fingerprint(attention), "audio": try fingerprint(audio)],
+            modelVersions: ["video": base.modelVersion, "attention": attention.modelVersion, "audio": audio.modelVersion],
+            weightsRevisions: ["video": base.weightsRevision, "attention": attention.weightsRevision, "audio": audio.weightsRevision],
+            videoSourceRevision: base.sourceRevision)
+    }
+    private static func validateInstalled(root: URL, base: NeodragonManifest, attention: NeodragonManifest,
+                                          audio: SceneAudioManifest) throws -> NeodragonEngine.Installation {
+        try validateInstalled(baseDirectory: root.appendingPathComponent("Video/Installed"),
+            variantDirectory: root.appendingPathComponent("Attention/Installed"), audioDirectory: root.appendingPathComponent("Audio/Installed"),
+            base: base, attention: attention, audio: audio, duration: 9)
+    }
+    private static func validateInstalled(baseDirectory: URL, variantDirectory: URL, audioDirectory: URL,
+                                          base: NeodragonManifest, attention: NeodragonManifest,
+                                          audio: SceneAudioManifest, duration: Int) throws -> NeodragonEngine.Installation {
+        let installed = try NeodragonEngine.validateInstallation(at: baseDirectory)
+        let variant = try NeodragonAttentionVariant.validateInstallation(at: variantDirectory)
+        let sound = try StableSceneAudioModel.validateInstallation(at: audioDirectory)
+        guard installed.maximumSeconds == base.maximumSeconds,
+              Set(installed.modelNames) == Set(base.archives.flatMap(\.models)),
+              variant.variantID == attention.modelVersion, variant.weightsRevision == attention.weightsRevision,
+              Set(variant.modelNames) == Set(attention.archives.flatMap(\.models)),
+              sound.modelVersion == audio.modelVersion, sound.weightsRevision == audio.weightsRevision,
+              Set(sound.modelNames) == Set(audio.archives.flatMap(\.models)) else {
+            throw handoffError("Installed components do not match the completed manifest receipt")
+        }
+        try variant.validateGeneration(seconds: duration, baseMaximumSeconds: installed.maximumSeconds, motionComputePolicy: .cpuCompatibility)
+        return installed
+    }
+    private func environment(root: URL, base: NeodragonManifest, attention: NeodragonManifest,
+                             audio: SceneAudioManifest, stage: String, duration: Int = 9, physical: Bool = false) throws -> [String: String] {
+        ["scope": physical ? "Physical iPhone installed-model integration" : "Xcode Cloud simulator real-model integration; NOT physical iPhone validation",
+         "workflow": physical ? "Existing installed models; one uninterrupted production video+audio job" : "Staged installation; then one uninterrupted production video+audio job", "stage": stage,
+         "trialID": Self.trialID, "os": ProcessInfo.processInfo.operatingSystemVersionString,
+         "hostPhysicalMemoryBytes": String(ProcessInfo.processInfo.physicalMemory),
+         "logicalProcessors": String(ProcessInfo.processInfo.processorCount),
+         "freeStorageBytes": String(try root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0),
+         "manifestDownloadBytes": String(base.downloadBytes + attention.downloadBytes + audio.downloadBytes),
+         "downloadPolicy": physical ? "No downloads; read existing installed models" : "Only test01 installs; test02 never downloads",
+         "videoModel": base.modelVersion, "attentionModel": attention.modelVersion, "audioModel": audio.modelVersion,
+         "commit": ProcessInfo.processInfo.environment["CI_COMMIT"] ?? "local",
+         "cloudBuild": ProcessInfo.processInfo.environment["CI_BUILD_NUMBER"] ?? "local",
+         "inferenceNetwork": "Installed Core ML components only; no inference service",
+         "prompt": Self.prompt, "seed": "42", "durationSeconds": String(duration), "timeoutSecondsPerCase": "1800"]
+    }
+    private func monitored(log: BenchmarkLog, reporter: Reporter, stage: String, control: GenerationControl? = nil,
+                           operation: @escaping @MainActor () async throws -> Void) async throws {
+        if let control {
+            control.setForeground(UIApplication.shared.applicationState == .active)
+            control.allowBackgroundExecution(false)
+        }
+        let worker = Task { try await operation() }
+        var observers: [NSObjectProtocol] = []
+        let observer = NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil, queue: .main) { _ in
+                log.record("memory_warning", fields: ["visibleStage": reporter.lastMessage])
+                worker.cancel()
+            }
+        observers.append(observer)
+        if let control {
+            observers.append(NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
+                object: nil, queue: .main) { _ in
+                    control.setForeground(false)
+                    log.record("test_app_backgrounded", fields: ["policy": "foreground required; checkpoints pause"])
+                })
+            observers.append(NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
+                object: nil, queue: .main) { _ in
+                    control.setForeground(true)
+                    log.record("test_app_foregrounded")
+                })
+        }
+        defer { observers.forEach(NotificationCenter.default.removeObserver); worker.cancel() }
+        do {
+            // Cancellation is forwarded, and worker.value is awaited on every
+            // exit path. No install/inference worker is left running after return.
+            try await withTaskCancellationHandler(operation: { try await worker.value }, onCancel: { worker.cancel() })
+        } catch {
+            var fields = BenchmarkLog.diagnosticErrorFields(error)
+            fields["error"] = String(describing: error); fields["visibleStage"] = reporter.lastMessage
+            try? log.finish(status: "failed", fields: fields)
+            print("REAL_MODEL_\(stage)_FAILED \(fields)")
+            throw error
+        }
+    }
+    private nonisolated func attach(_ data: Data, name: String, type: String = "public.json") {
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: type)
         attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
     }
-    private func attach(_ url: URL, name: String? = nil) {
+    private nonisolated func attach(_ url: URL, name: String? = nil) {
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         let attachment = XCTAttachment(contentsOfFile: url)
         attachment.name = name ?? url.lastPathComponent; attachment.lifetime = .keepAlways; add(attachment)
     }
-
+    private nonisolated func attachJournalSnapshot(_ url: URL, name: String) {
+        do {
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            let total = try handle.seekToEnd(), limit = 2 * 1_024 * 1_024
+            let offset = total > UInt64(limit) ? total - UInt64(limit) : 0
+            try handle.seek(toOffset: offset)
+            var data = try handle.read(upToCount: limit) ?? Data()
+            if offset > 0, let newline = data.firstIndex(of: 0x0A) { data = Data(data[data.index(after: newline)...]) }
+            if let newline = data.lastIndex(of: 0x0A) { data = Data(data[...newline]) } else { data = Data() }
+            attach(data, name: name + ".jsonl", type: "public.plain-text")
+            attach(try JSONEncoder().encode(["status": "in-progress; not a completed generation result",
+                "sourceBytes": String(total), "snapshotBytes": String(data.count), "tailOffsetBytes": String(offset),
+                "maximumSnapshotBytes": String(limit)]), name: name + ".json")
+        } catch { print("REAL_MODEL_JOURNAL_SNAPSHOT_FAILED \(error)") }
+    }
     private final class Reporter: @unchecked Sendable {
         private let lock = NSLock()
         private var message = "preparing"
         private var lastPrint = 0.0
+        private var nextCheckpoint = 0.0
+        private var checkpointCount = 0
+        private let checkpoint: (@Sendable (String) -> Void)?
+        init(checkpoint: (@Sendable (String) -> Void)? = nil) { self.checkpoint = checkpoint }
         var lastMessage: String { lock.withLock { message } }
         func report(_ progress: GenerationProgress) {
-            lock.withLock {
+            let name: String? = lock.withLock {
                 let now = ProcessInfo.processInfo.systemUptime
                 if message != progress.message || now - lastPrint >= 30 {
                     print("REAL_MODEL_PROGRESS \(progress.fraction) \(progress.message)"); lastPrint = now
                 }
                 message = progress.message
+                guard checkpoint != nil, checkpointCount < 6, now >= nextCheckpoint else { return nil }
+                checkpointCount += 1; nextCheckpoint = now + 300
+                return String(format: "generation-checkpoint-%02d", checkpointCount)
             }
+            if let name { checkpoint?(name) }
         }
     }
 
