@@ -42,7 +42,9 @@ They cover compilation and application/supporting-code behavior on Apple's hoste
 ## Explicit real-model integration test
 
 The shared **LocalFramesRealModel** scheme selects **RealModel9sAV**. It uses
-an optimized `CloudInference` build configuration with testability enabled;
+an optimized `CloudInference` build configuration. The dedicated workflow also
+enables SwiftPM package testability (project-level testability alone is not
+inherited by optimized packages);
 production Release configuration and inference math remain unchanged. This plan
 selects one real-model XCTest and sets its explicit download/run opt-in. Ordinary
 LocalFrames tests skip that test and never fetch weights.

@@ -1,7 +1,8 @@
 # Build 55 reliability regression and real-model Cloud trial
 
-Status: source changes and targeted Mac regression complete; Cloud compilation,
-real-model execution and release pending. Branch: `codex/reliability-build55`.
+Status: source changes and targeted Mac regression complete. Cloud Build 55 failed
+during compilation; a targeted configuration fix is prepared. Real-model execution
+and release remain pending. Branch: `codex/reliability-build55`.
 Previous release: 0.1.0 (54), commit `a489c384f222d8881824bb9c65c109a980ef707f`.
 
 ## Confirmed defects and fixes
@@ -69,3 +70,28 @@ No physical-iPhone speed, quality, GPU/ANE or thermal claim follows from Cloud.
 Build number set to 55. Source syntax and project plist validate locally. Signed
 archive, current-SDK unit/UI results, dedicated inference result, final Cloud usage,
 commit and internal TestFlight status will be recorded here after execution.
+
+## Cloud run initiated
+
+Build **55**, workflow **LOCAL FRAMES — Real Model 9s AV**, was observed queued
+for `codex/reliability-build55` after pushing `ac3f00a`. It has one iPhone 17 Pro
+Max / iOS 27.2 simulator destination and no archive or distribution post-action.
+The new real-model test passes a local compiler-only check; the final check has
+no warnings. No local simulator is launched. Test execution/results are pending.
+
+[Cloud trial](https://appstoreconnect.apple.com/teams/74071065-09b9-4ec3-892d-f3f4fd3eb8ab/xcode-cloud/products/0520A902-29E3-4557-8FD7-6AA8988BCCD7/builds/33bfe4b8-ea03-4fe6-985c-5b00542d002e/summary)
+
+## Build 55 Cloud compilation failure
+
+The test action failed before model downloads or execution. The downloaded
+compiler log reports that `VideoEngine` was built without `-enable-testing`.
+Xcode's optimized custom configuration uses SwiftPM release, which did not inherit
+the project's `ENABLE_TESTABILITY=YES`. This is a test configuration defect, not
+an observed AI inference failure. Both simulator architectures reported it.
+
+The package now enables testability only when `CI_WORKFLOW` exactly matches the
+dedicated test-only workflow. Optimization remains enabled; ordinary app builds
+and signed Release archives retain their previous flags. Local package-manifest checks confirm the test flag is present only in the
+dedicated workflow and absent from ordinary builds. Cloud retest is pending.
+Build 55 displayed one minute of compute usage. The account usage page now
+shows 12 minutes used and 24h 48m remaining in the included allowance. No nine-second result exists yet.
