@@ -1,0 +1,45 @@
+{
+  "scope": "Native macOS targeted migration regression; no simulator, device, Cloud, models or credential removal",
+  "fixtureStorage": "Owned disposable fixtures under /private/tmp; atomic journal replacement on the external workspace volume was denied by the execution sandbox",
+  "before": {
+    "exitCode": 1,
+    "failedChecks": 8,
+    "fixtures": 2
+  },
+  "after": {
+    "exitCode": 0,
+    "failedChecks": 0,
+    "fixtures": 2,
+    "covered": [
+      "pending preservation",
+      "later eligible archive preservation",
+      "outside file preservation",
+      "durable journal state",
+      "blocked retry",
+      "resolved retry accounting",
+      "completed retry idempotence"
+    ]
+  },
+  "compileDependencies": [
+    "LocalFrames/Services/LegacyMigration.swift",
+    "build/QA-Build55/MigrationNativeCheck/Main.swift",
+    "macOS 15.5 SDK",
+    "Foundation.framework",
+    "Security.framework",
+    "Darwin system module"
+  ],
+  "compileCommand": "xcrun --sdk macosx swiftc -parse-as-library -target x86_64-apple-macosx12.0 -module-cache-path build/QA-Build55/MigrationNativeCheck/ModuleCache LocalFrames/Services/LegacyMigration.swift build/QA-Build55/MigrationNativeCheck/Main.swift -framework Foundation -framework Security -o build/QA-Build55/MigrationNativeCheck/migration-after",
+  "sourceSHA256": "bfd50ba2da52e61a6ea116c60e81280b6cbf8cfe2f4c185e978974b8fb87cd6f",
+  "harnessSHA256": "0228d006645c4310ea33eac96338354c3fa31c9c1abf220e7d6ea1dc905a5150",
+  "deviceReproduction": {
+    "case": "testMigrationRecoversDeletionJournalWithoutDoubleCounting",
+    "outcome": "Failed before fix when deleted marker and all parent folders were absent",
+    "cause": "Foundation normalized existing /private/var sandbox root differently from missing candidate",
+    "currentDeviceRetest": "Deferred; phone reserved for another job at user request"
+  },
+  "fixes": [
+    "Lexical path-component containment with traversal and symlink checks retained",
+    "Stop and durably retain unresolved pending deletion before any later file or credential removal"
+  ],
+  "inventoryChanged": false
+}

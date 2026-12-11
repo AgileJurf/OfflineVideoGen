@@ -1,0 +1,26 @@
+{
+  "sourceRevision": "00fad56da32bc677aa676c5f4e08ad0f1e7bf0dd",
+  "sourceBuild": 55,
+  "environment": "Physical iPhone 17 Pro Max, iOS 27.3 beta, local Debug XCTest over USB",
+  "requestedDurationSeconds": 2,
+  "requestedAudio": true,
+  "models": "Existing installed Neodragon base, head8 attention and Stable Audio Open Small; no downloads",
+  "outcome": "Interrupted by test operator after foreground-required pause; phone reserved for another job at user request",
+  "realGenerationPassed": false,
+  "completedOperationCounts": {
+    "load": 20,
+    "predict": 20
+  },
+  "backgroundedAtSeconds": 9.687075791647658,
+  "pausedAtSeconds": 9.694094375008717,
+  "lastCapturedElapsedSeconds": 580.525830666651,
+  "lastCapturedFootprintBytes": 68011896,
+  "sampledPeakFootprintBytes": 243959624,
+  "thermalStates": [
+    "nominal"
+  ],
+  "journalSHA256": "14c0c7375ebee0736cee7f792f3e37ca737fce70f18c036a636f9dda09b0180f",
+  "airplaneModeVerified": false,
+  "iPhoneMirroringUsed": false,
+  "notes": "Peak and timings cover only the partial pre-pause work, not a completed video benchmark. No audio or completed video was reached. No current inference failure is established."
+}

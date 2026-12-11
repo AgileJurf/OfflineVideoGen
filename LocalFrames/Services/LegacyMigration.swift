@@ -108,6 +108,13 @@ actor LegacyMigration {
             let url = root.appendingPathComponent(path)
             guard isSafe(url) else {
                 if !report.skipped.contains(path) { report.skipped.append(path) }
+                // An unresolved journal entry must not be overwritten by the
+                // next eligible deletion. Preserve it and stop this run first.
+                if report.pending?.path == path {
+                    report.freeAfter = availableBytes()
+                    try save(report)
+                    return report
+                }
                 continue
             }
             let exists = fm.fileExists(atPath: url.path)
@@ -136,12 +143,15 @@ actor LegacyMigration {
     }
     private func isSafe(_ url: URL) -> Bool {
         let fm = FileManager.default
-        let base = root.standardizedFileURL.path + "/"
-        guard url.standardizedFileURL.path.hasPrefix(base), !url.pathComponents.contains("..") else { return false }
+        // Candidates are constructed from root. Compare their lexical components:
+        // iOS may standardize an existing root's /private/var alias differently
+        // from an already-deleted candidate whose parent directories are absent.
+        let base = root.pathComponents, path = url.pathComponents
+        guard path.count > base.count, path.starts(with: base), !path.contains("..") else { return false }
         var cursor = url
-        while cursor.path.hasPrefix(root.path) {
+        while cursor.pathComponents.starts(with: base) {
             if (try? cursor.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true { return false }
-            if cursor == root { break }; cursor.deleteLastPathComponent()
+            if cursor.pathComponents == base { break }; cursor.deleteLastPathComponent()
         }
         if let children = fm.enumerator(at: url, includingPropertiesForKeys: [.isSymbolicLinkKey]) {
             for case let child as URL in children {

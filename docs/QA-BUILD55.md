@@ -1,176 +1,163 @@
-# Build 55 reliability regression and real-model Cloud trial
+# Local Frames reliability regression — source Build 55
 
-Status: source changes and targeted Mac regression complete. Cloud Build 55 failed
-during compilation; its configuration fix passed compilation in Build 56. The real-model test
-then reached the Cloud command's 30-minute time limit during motion inference;
-complete video/audio acceptance and release remain pending. Branch: `codex/reliability-build55`.
-Previous release: 0.1.0 (54), commit `a489c384f222d8881824bb9c65c109a980ef707f`.
+Updated December 11, 2026. Branch: `codex/reliability-build55`.
+Last released build: **0.1.0 (54)**, revision `a489c384f222d8881824bb9c65c109a980ef707f`.
+
+**Current assessment:** confirmed diagnostic, media acceptance, development packaging,
+UI fixture and cleanup-recovery defects have fixes. Targeted Mac checks pass.
+The broader phone suite exposed the cleanup defect; final iOS retesting and the
+updated Cloud unit/UI/archive run are pending. Cloud 57 is running the real-model
+trial. Complete nine-second audiovisual generation has not passed current acceptance.
+
+## Scope and environment
+
+- Intel Mac, Xcode 16.4 / iOS 18.5 SDK: native component tests and signed arm64
+  iPhoneOS compilation. No local simulator was launched.
+- iPhone 17 Pro Max, iOS 27.3 beta: USB fixture tests, read-only journal recovery
+  and a short real-model attempt. No iPhone Mirroring was used. The user then
+  reserved the phone for another job; further physical tests are deferred.
+- Cloud: Xcode 27.2 (27B52), iPhone 17 Pro Max / iOS 27.2 simulator. This validates
+  native Liquid Glass compilation; its performance is not phone performance.
+- Retained engine: Qualcomm AI Research **Neodragon**, called Snapdragon by the
+  user; base checkpoint and optional head8 attention. Native 512 × 320, 24 FPS.
+  Longer durations remain trials. Optional Stable Audio Open Small produces
+  prompt-conditioned stereo scene audio, not synchronized dialogue.
+- No weights, sampler, precision, memory-warning thresholds or thermal protections
+  changed. MOVD and retired online helpers were not restored. Unsupported image
+  conditioning, continuation, native shapes and trained adapters stay unavailable.
 
 ## Confirmed defects and fixes
 
-Five targeted checks failed against Build 54 source before changes:
+| Finding | Correction | Validation |
+| --- | --- | --- |
+| Memory cancellation lost stage/category | Preserve specific failure and last stage | Mac checks and seven physical diagnostic tests pass |
+| Partial audio error omitted from Frame Lab | Retain audio failure | Same diagnostic tests pass |
+| Generic error replaced failing partition | Preserve specific model error | Same diagnostic tests pass |
+| Malformed oversized journal hid healthy files | Isolate unreadable journals | Same diagnostic tests pass |
+| Truncated soundtrack passed header-only validation | Decode stereo PCM and check full coverage, finite samples and timing | Negative fixtures and real-output positive controls pass; physical media tests pass |
+| Debug USB launch could not locate embedded package framework | Add inherited and @executable_path/Frameworks runtime paths | Original dyld failure retained; corrected phone launch and seven tests pass |
+| Debug UI fixtures reset shared preferences | UUID-specific defaults suite and isolated fixture tab state | Compiled; Cloud UI runtime tests pending |
+| Offline help incorrectly denied AI audio support | Describe optional offline scene-audio trial and limits | Source corrected; navigation test pending |
+| UI helper could not identify Generate as visible | Exclude button from its own bottom-bound calculation | Compiled; Cloud UI pending |
+| Interrupted cleanup rejected missing marker/parent paths | Lexical path components with traversal/symlink rejection retained | Reproduced on phone; final iOS retest pending |
+| Unsafe pending cleanup was overwritten by later deletion | Persist incomplete state and stop before later file/credential removal | Eight checks failed before; both native scenarios pass after |
 
-1. Memory-warning cancellation lost the visible generation stage and category.
-2. A partial audio-job failure could omit its actual error in Frame Lab.
-3. A generic final error could overwrite the specific failing model partition.
-4. One oversized malformed journal could prevent listing other valid journals.
-5. A present but truncated soundtrack could pass media acceptance.
+The deletion inventory is unchanged. Tests use owned disposable fixtures and cover
+missing parents, traversal, existing/dangling symlinks, durable pending state,
+blocked/resolved retries and exactly-once accounting. See
+[migration evidence](benchmarks/regression-build55/migration-regression.json).
 
-The reader now preserves stage, partition and audio errors, isolates unreadable
-journals, and exposes requested duration and advisory memory headroom. Relaunch
-restores the most recent job log as history without starting or resuming inference.
-Save and audio-composition boundaries are journaled. Rare failure/memory events
-are flushed to disk; frequent prediction events are not synchronously flushed.
+Audio validation initially rejected a valid AAC file with a 1.952109-second track
+header but all 88,200 decoded stereo frames. This was corrected before release:
+acceptance uses decoded coverage rather than container duration alone.
 
-Audio acceptance now decodes and checks stereo PCM coverage, finite samples and
-timing, not just an audio-track header. A valid AAC passthrough export has a
-1.952109-second track header but 88,200 decoded frames (two seconds); the initial
-header-duration check falsely rejected it and was corrected before release.
+## Executed regression
 
-Seven targeted native Mac component checks now pass: the five reproduced
-failures plus positive controls using the existing real silent and real-audio
-2-second outputs. No local iOS simulator was launched for Build 55. A sandboxed
-AVFoundation attempt was blocked by media-service access; the same test outside
-the sandbox passed. One harness invocation omitted required input arguments;
-that harness error is not counted as an application defect.
+| Run | Result | Limits |
+| --- | --- | --- |
+| Build 54-source diagnostic/media reproduction | Five checks failed | Establishes original defects |
+| Fixed native Mac diagnostic/media checks | Seven passed | Includes real silent/audio output positive controls, not new phone generation |
+| Corrected USB diagnostic suite | Seven passed, zero failed | Physical fixture/journal tests |
+| Broader USB suite before final migration fixes | 73 passed, six opt-in model tests skipped, one failed; 80 cases | Four failed assertions in migration case; all 12 media and 11 audio orchestration tests passed |
+| Focused USB migration reproduction | Failed missing-parent recovery | Existing /private/var root normalized differently from missing candidate |
+| Native pending-cleanup before/after | Eight failed checks before; zero after, two scenarios | Includes outside/later file preservation and recovery |
+| USB UI runner | Blocked before execution | Sharing authentication error 12 / response timeout |
+| Final signed iPhoneOS compilation | Passed | Local SDK validates fallback UI, not iOS 26+ APIs |
+| Updated Cloud unit/UI/analyze/archive | Pending | Routine tests do not download production weights |
 
-Raw evidence: ignored `build/QA-Build55/BeforeEvidence/results.json` and
-`AfterUnsandboxedEvidence/results.json`. New iOS tests cover nine-second fixture
-media, full versus short audio, journal/relaunch recovery and repeated cold launch.
-Fixture media validates encoding/orchestration only, not real AI generation.
+A first USB UI invocation contained a mistyped selector; its corrected retry hit
+the same runner authentication failure. Neither counts as a UI pass. A sandboxed
+AVFoundation attempt was blocked by media-service access; its authorized rerun
+passed. A native harness invocation without required arguments was corrected;
+this was not an application defect.
 
-## Dedicated nine-second audiovisual Cloud test
+## Real nine-second audiovisual Cloud trial
 
-The user explicitly requested real inference in Xcode Cloud. The opt-in
-`LocalFramesRealModel` scheme / `RealModel9sAV` plan uses the production installers,
-existing verified weights, attention variant, Neodragon video engine, Stable Audio
-Open Small, composition, library and Files export. It uses a fixed sailboat prompt,
-Default style, seed 42, nine seconds, 512 × 320 and 24 FPS. It attaches original and
-combined videos when available, journals and structural media evidence.
+The opt-in LocalFramesRealModel scheme uses production installers, verified
+weights, video/audio engines, composition, library and Files export. Request:
+Sailboat, seed 42, Default, nine seconds, 512 × 320, 24 FPS, head8 and scene audio.
+It does not substitute fixture inference. Ordinary tests do not download models.
 
-The plan requests a 90-minute timeout and no retries. Build 56 instead receives
-a 30-minute maximum from Cloud's test command (see the observed-run notes below). Routine tests do not download
-models. Current allowance before starting: 24h 49m available of the included 25h.
-Cloud host memory, storage, model operation failures and timing will be recorded.
-No physical-iPhone speed, quality, GPU/ANE or thermal claim follows from Cloud.
+| Cloud build | Revision | Outcome |
+| --- | --- | --- |
+| 55 | ac3f00a | Compilation failed: optimized SwiftPM VideoEngine lacked -enable-testing; no inference |
+| 56 | 693e819 | Compile passed (30.4 s); installation passed (557.316 s); 30-minute test timeout during motion unit 24/27; no decoded video/audio |
+| 57 | 00fad56 | Compile passed (29.5 s); staged installation and generation tests running |
+
+Package testability is enabled only for the named real-model workflow; ordinary
+builds and Release archives keep their flags. Cloud 56's command imposed a
+1,800-second maximum, overriding the earlier plan's 5,400-second request.
+Apple's [test-plan documentation](https://developer.apple.com/documentation/xcode/organizing-tests-to-improve-feedback)
+explains that the maximum still applies when a test requests more time. This is
+an observed command limit, not an assumed universal Cloud policy.
+
+Cloud 56 completed 190 compile operations (168 base, 18 attention replacements,
+four audio components) and 23 motion units. No memory-warning cancellation or
+unsupported Core ML operation was observed before timeout. Decoding and audio
+never started; no complete-generation, speed or quality gain is claimed.
+
+Cloud 57 separates verified installation from one uninterrupted production AV
+job, each capped at 1,800 seconds. A matching installation receipt is mandatory.
+Inference, acceptance checks and no-retry policy are unchanged. Bounded periodic
+journal attachments preserve evidence on timeout. Excluding installation may
+permit completion, but remains unproven. Evidence:
+[55](benchmarks/regression-build55/cloud-real-model-55.json),
+[56](benchmarks/regression-build55/cloud-real-model-56.json),
+[57](benchmarks/regression-build55/cloud-real-model-57.json).
+
+## Physical-device evidence
+
+USB recovered three historical **Build 52** nine-second memory cancellations,
+not the lost Build 53 journal. Two show the old video-decoder growth already
+targeted by Build 53; another failed in the separate first-image VAE. See
+[recovered evidence](QA-RECOVERED-PHONE.md). These do not establish a current
+regression or validate the decoder fix on the phone.
+
+A current two-second AV attempt entered real first-image inference, then was
+backgrounded at 9.687 s and paused safely at 9.694 s. At the final captured
+580.526 s snapshot it remained paused, nominal and at 68,011,896-byte footprint.
+Only this test was interrupted after the user reserved the phone for another
+job. No completed video or audio was reached. This is incomplete acceptance,
+not a demonstrated inference failure. Airplane Mode was not verified. See
+[partial-device evidence](benchmarks/regression-build55/device-partial-av.json).
+
+A private safety copy preserves seven videos, thumbnails and metadata, creation
+preferences, styles and export history: 24 files before the index, 1,819,353 bytes.
+An absent defaults plist was not invented or overwritten. Installed weights were
+read without re-downloading. Raw journals/backups stay in ignored build/QA-Build55
+and are not published in Git.
 
 ## Remaining acceptance gates
 
-- Actual nine-second video + audio completion in Cloud: Build 56 timed out during
-  motion unit 24 of 27. Installation passed; decoding and audio were not reached.
-- Build 53 nine-second physical-iPhone failure: cause still unconfirmed; lost journal.
-- Nine-second audiovisual generation and repeated/offline/cancellation tests on
-  iPhone 17 Pro Max: pending user participation.
-- Subjective motion, prompt adherence, audio relevance and audible defects:
-  pending review of an actual completed candidate output.
-- No model-weight, sampler, precision or architecture changes; no speed or visual
-  improvement is claimed. The active checkpoint is Qualcomm AI Research Neodragon
-  (called Snapdragon by the user), not MOVD or a restored retired online helper.
-- Image-to-video, continuation and unsupported native shapes remain unavailable.
+- Finish the Cloud real-model trial and review any actual video/audio output.
+- Run final migration, unit/UI, analysis and archive checks; distribute internally
+  after the relevant checks pass. Record exact revision and results.
+- Complete physical nine-second AV, repeated jobs, cancellation, playback/export
+  and offline tests when the phone is available again.
+- Device checklist: install components; enable Airplane Mode and explicitly turn
+  Wi-Fi and Bluetooth off; run fixed-prompt two-second silent, two-second sound,
+  then nine-second sound jobs. Keep originals and export benchmark files. Report
+  the precise last stage/error for a failure.
+- Full style/prompt quality matrix, custom-style persistence, Photos permission
+  and export, VoiceOver/Dynamic Type, interrupted/repeated use remain incomplete.
+- GPU/ANE placement, battery impact and complete current-device performance are
+  unmeasured. CPU/footprint/thermal journals do not measure GPU utilization.
+  No model-quality or speed improvement is claimed.
 
-## Build and release
+## Release and compute usage
 
-Build number set to 55. Source syntax and project plist validate locally. Signed
-archive, current-SDK unit/UI results, dedicated inference result, final Cloud usage,
-commit and internal TestFlight status will be recorded here after execution.
+Source build is 55; Cloud assigns increasing build numbers. Builds 55–57 are
+test-only, not TestFlight releases. The ordinary manual Liquid Glass Development
+workflow retains clean analysis, unit/UI tests, internal-only archive and Personal
+Device Testing distribution. No production merge, external distribution or public
+App Store submission occurred.
 
-## Cloud run initiated
+Latest observed allowance: **46m used / 24h 14m available** of the included 25h,
+resetting January 3. Running builds may not yet be counted. No paid allowance
+or service was purchased. Final release status and usage will be recorded after
+Cloud checks finish.
 
-Build **55**, workflow **LOCAL FRAMES — Real Model 9s AV**, was observed queued
-for `codex/reliability-build55` after pushing `ac3f00a`. It has one iPhone 17 Pro
-Max / iOS 27.2 simulator destination and no archive or distribution post-action.
-The new real-model test passes a local compiler-only check; the final check has
-no warnings. No local simulator is launched. Test execution/results are pending.
-
-[Cloud trial](https://appstoreconnect.apple.com/teams/74071065-09b9-4ec3-892d-f3f4fd3eb8ab/xcode-cloud/products/0520A902-29E3-4557-8FD7-6AA8988BCCD7/builds/33bfe4b8-ea03-4fe6-985c-5b00542d002e/summary)
-
-## Build 55 Cloud compilation failure
-
-The test action failed before model downloads or execution. The downloaded
-compiler log reports that `VideoEngine` was built without `-enable-testing`.
-Xcode's optimized custom configuration uses SwiftPM release, which did not inherit
-the project's `ENABLE_TESTABILITY=YES`. This is a test configuration defect, not
-an observed AI inference failure. Both simulator architectures reported it.
-
-The package now enables testability only when `CI_WORKFLOW` exactly matches the
-dedicated test-only workflow. Optimization remains enabled; ordinary app builds
-and signed Release archives retain their previous flags. Local package-manifest checks confirm the test flag is present only in the
-dedicated workflow and absent from ordinary builds. Build 56 compilation passed;
-its runtime test subsequently timed out during active inference.
-Build 55 displayed one minute of compute usage. The account usage page now
-shows 12 minutes used and 24h 48m remaining in the included allowance. No completed nine-second output exists from that run.
-
-## Corrected Cloud retry
-
-Build **56** was observed running its post-clone stage for commit `693e8191de4d46615acfe22098bece0ca6d07826` on
-the same dedicated workflow after correcting package testability. It is a test-only
-run, not a new TestFlight release. Build 54 remains the last released build.
-
-[Cloud retry](https://appstoreconnect.apple.com/teams/74071065-09b9-4ec3-892d-f3f4fd3eb8ab/xcode-cloud/products/0520A902-29E3-4557-8FD7-6AA8988BCCD7/builds/49fc5a6f-c8a9-4306-9a9f-fe09081048f1/summary)
-
-Build 56 passed `build-for-testing` (30.4 s) and entered the real-model test action.
-The observed Cloud `test-without-building` command passes
-`-maximum-test-execution-time-allowance 1800`, overriding the plan's requested
-5,400-second maximum. Thus the requested 90-minute allowance is not established
-for this run; actual model progress and the outcome are still pending.
-
-Apple's [test-plan documentation](https://developer.apple.com/documentation/xcode/organizing-tests-to-improve-feedback) confirms that the maximum test allowance
-still applies when a test requests more time through `executionTimeAllowance`.
-The 1,800-second value above is from this Cloud run's command, not an assumed
-general limit for all Xcode Cloud workflows.
-
-## Build 56 real-model outcome and next test boundary
-
-The downloaded runtime log confirms the exact failure: **Test exceeded execution
-time allowance of 30 minutes**. This was not a demonstrated unsupported Core ML
-operation or memory-pressure cancellation. All model installations passed:
-557.316 seconds for the base, attention variant and audio components, with 190
-compile-phase operations (168 base, 18 replacements and four audio components).
-The unchanged inference progressed through 23 complete motion units and into
-unit 24 of 27 before termination. No decoded video or audio result was produced.
-
-The next harness separates verified installation from the uninterrupted
-production video-and-audio job. It retains the same inference and acceptance
-checks, with no retries or weakened assertions. Excluding the measured installation
-time may permit completion within Cloud's per-test limit, but decoder and audio
-timings are unknown; this is not a promise of a pass. Periodic journal attachments
-will preserve measurements if another hard timeout occurs.
-
-The account showed **46 minutes used / 24h 14m available** after Build 56, within
-the existing 25-hour allowance. No paid service or allowance upgrade was used.
-
-## Additional UI and USB checks
-
-Source review found that DEBUG UI fixtures reset shared UserDefaults. Fixtures
-now use a UUID-specific defaults suite and an in-memory selected-tab binding;
-ordinary launches retain their existing defaults and SceneStorage behavior.
-The offline help also incorrectly said AI audio was unavailable. It now explains
-the optional offline scene-audio trial and its limits. Expanded UI coverage checks
-preference persistence/isolation, generation controls, help navigation and prompt
-error recovery. A test-helper geometry defect made the Generate button impossible
-to classify as visible; its bounds now exclude only other controls.
-
-All app and test targets compiled and signed for arm64 iPhoneOS with local Xcode
-16.4. This validates fallback code, not the newer Liquid Glass SDK. The USB
-UI runner failed before test execution with sharing authentication error 12 /
-response timeout. The first invocation also contained a mistyped selector; it
-is not counted as a test pass. The correct test remains pending Cloud execution.
-No local simulator or iPhone Mirroring was opened.
-
-USB read-only file access recovered three historical Build 52 journals (see
-[recovered evidence](QA-RECOVERED-PHONE.md)). A local safety copy preserves the
-phone's existing library, creation preferences, custom styles and export history.
-The standard defaults plist was absent and was not invented or overwritten.
-Raw files remain ignored and are not published. No current phone inference
-failure or success is established by the recovered historical journals.
-
-A separate USB unit-test attempt exposed a confirmed development packaging
-defect: dyld could not find the embedded VideoEngine package framework because
-the app omitted `@executable_path/Frameworks` from its runtime search paths.
-The app target now explicitly includes that standard path and inherited values.
-The original failing log is retained. Recompilation passed, the corrected binary
-contains the required runtime path, and all seven diagnostic tests passed on the
-physical iPhone over USB (zero failures). Broader device unit/media tests are
-now running. These fixture tests are not real AI generation.
-This is distinct from the UI runner authentication failure and does not establish
-an inference defect.
+Raw evidence includes BeforeEvidence, AfterUnsandboxedEvidence,
+DeviceDiagnosticsRunpathFix.xcresult, device-unit-regression.log,
+MigrationDiagnosis.xcresult, MigrationNativeCheck/{before,after,validation}.json
+and downloaded Cloud bundles under ignored build/QA-Build55.

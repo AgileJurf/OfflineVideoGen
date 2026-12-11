@@ -31,16 +31,85 @@ final class StudioTests: XCTestCase {
     }
 
     func testMigrationRecoversDeletionJournalWithoutDoubleCounting() async throws {
-        for sourceStillExists in [true, false] {
+        for (sourceStillExists, parentStillExists) in [(true, true), (false, true), (false, false)] {
             let root = try temporaryRoot()
             let path = "Models/Installed/installation.json"
             if sourceStillExists { try write(root, path, JSONEncoder().encode(LegacyMigration.retiredRevision)) }
+            else if parentStillExists {
+                try FileManager.default.createDirectory(at: root.appendingPathComponent("Models/Installed"), withIntermediateDirectories: true)
+            }
+            var report = LegacyMigration.Report()
+            report.pending = .init(path: path, logicalBytes: 42, allocatedBytes: 4096)
+            try write(root, "Migrations/retirement-v1.json", JSONEncoder().encode(report))
+            let migration = LegacyMigration(root: root)
+            let result = try await migration.run(removeCredential: false)
+            let context = "sourceStillExists=\(sourceStillExists); parentStillExists=\(parentStillExists); completed=\(result.completed); pending=\(result.pending?.path ?? "nil"); entries=\(result.entries.count); skippedCount=\(result.skipped.count); pendingPathSkipped=\(result.skipped.contains(path))"
+            XCTAssertTrue(result.completed, context)
+            XCTAssertEqual(result.removedBytes, 42, context)
+            XCTAssertEqual(result.removedAllocatedBytes, 4096, context)
+            XCTAssertNil(result.pending, context)
+            XCTAssertEqual(result.entries.count, 1, context)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(path).path), context)
+            let repeated = try await LegacyMigration(root: root).run(removeCredential: false)
+            XCTAssertTrue(repeated.completed, context)
+            XCTAssertNil(repeated.pending, context)
+            XCTAssertEqual(repeated.entries, result.entries, context)
+            XCTAssertEqual(repeated.removedBytes, 42, context)
+            XCTAssertEqual(repeated.removedAllocatedBytes, 4096, context)
+        }
+    }
+
+    func testMigrationRejectsPendingTraversalAndPreservesLibrary() async throws {
+        let root = try temporaryRoot()
+        let keep = try write(root, "Library/stdit3_ST_0.mlmodelc/weights.bin")
+        var report = LegacyMigration.Report()
+        report.pending = .init(path: "Models/Extracting/../../Library/stdit3_ST_0.mlmodelc", logicalBytes: 64, allocatedBytes: 4096)
+        try write(root, "Migrations/retirement-v1.json", JSONEncoder().encode(report))
+        do {
+            _ = try await LegacyMigration(root: root).run(removeCredential: false)
+            XCTFail("A retired package name must not authorize a journal path containing traversal")
+        } catch { }
+        XCTAssertEqual(try Data(contentsOf: keep), Data(repeating: 42, count: 64))
+    }
+
+    func testMigrationDoesNotRecoverMissingMarkerThroughSymlinkedAncestor() async throws {
+        for destinationExists in [true, false] {
+            let root = try temporaryRoot(), outside = try temporaryRoot()
+            let keep = try write(outside, "keep.bin")
+            let nextEligible = try write(root, "Models/T5.zip")
+            let destination = destinationExists ? outside : outside.appendingPathComponent("absent")
+            let parent = root.appendingPathComponent("Models/Installed")
+            try FileManager.default.createDirectory(at: parent.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(at: parent, withDestinationURL: destination)
+            let path = "Models/Installed/installation.json"
             var report = LegacyMigration.Report()
             report.pending = .init(path: path, logicalBytes: 42, allocatedBytes: 4096)
             try write(root, "Migrations/retirement-v1.json", JSONEncoder().encode(report))
             let result = try await LegacyMigration(root: root).run(removeCredential: false)
-            XCTAssertTrue(result.completed); XCTAssertEqual(result.removedBytes, 42); XCTAssertNil(result.pending)
-            XCTAssertEqual(result.entries.count, 1)
+            let context = "destinationExists=\(destinationExists)"
+            XCTAssertFalse(result.completed, context)
+            XCTAssertEqual(result.pending, report.pending, context)
+            XCTAssertTrue(result.entries.isEmpty, context)
+            XCTAssertEqual(result.removedBytes, 0, context)
+            XCTAssertTrue(result.skipped.contains(path), context)
+            XCTAssertNoThrow(try FileManager.default.destinationOfSymbolicLink(atPath: parent.path), context)
+            XCTAssertEqual(try Data(contentsOf: keep), Data(repeating: 42, count: 64), context)
+            XCTAssertEqual(try Data(contentsOf: nextEligible), Data(repeating: 42, count: 64), context)
+            let repeated = try await LegacyMigration(root: root).run(removeCredential: false)
+            XCTAssertFalse(repeated.completed, context)
+            XCTAssertEqual(repeated.pending, report.pending, context)
+            XCTAssertTrue(repeated.entries.isEmpty, context)
+            XCTAssertEqual(try Data(contentsOf: nextEligible), Data(repeating: 42, count: 64), context)
+
+            // Resolve only the unsafe fixture ancestor, then retry the journal.
+            try FileManager.default.removeItem(at: parent)
+            let recovered = try await LegacyMigration(root: root).run(removeCredential: false)
+            XCTAssertTrue(recovered.completed, context)
+            XCTAssertNil(recovered.pending, context)
+            XCTAssertEqual(recovered.entries.count, 2, context)
+            XCTAssertEqual(recovered.removedBytes, 106, context)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: nextEligible.path), context)
+            XCTAssertEqual(try Data(contentsOf: keep), Data(repeating: 42, count: 64), context)
         }
     }
 
