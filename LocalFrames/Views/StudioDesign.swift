@@ -1,6 +1,31 @@
 import SwiftUI
 import UIKit
 
+enum StudioPreferences {
+    static let fixtureID: String? = {
+        #if DEBUG
+        if let value = ProcessInfo.processInfo.environment["LOCALFRAMES_UI_TEST_ID"],
+           UUID(uuidString: value) != nil {
+            return value
+        }
+        #endif
+        return nil
+    }()
+    static let store: UserDefaults = {
+        #if DEBUG
+        // UI fixtures keep preferences across their own relaunches without
+        // resetting or writing the installed app's real preferences.
+        if let value = fixtureID {
+            guard let isolated = UserDefaults(suiteName: "studio.ui-test." + value) else {
+                preconditionFailure("Could not create isolated UI-test preferences")
+            }
+            return isolated
+        }
+        #endif
+        return .standard
+    }()
+}
+
 enum StudioAppearance: String, CaseIterable, Identifiable {
     case system, light, dark
     var id: String { rawValue }
@@ -16,7 +41,7 @@ enum StudioTheme {
     static let spacing: CGFloat = 20
     static let radius: CGFloat = 24
     @MainActor static func feedback() {
-        guard UserDefaults.standard.object(forKey: "studio.haptics") as? Bool != false else { return }
+        guard StudioPreferences.store.object(forKey: "studio.haptics") as? Bool != false else { return }
         UISelectionFeedbackGenerator().selectionChanged()
     }
 }

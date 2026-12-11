@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 1,
+  "analysisDate": "2026-12-11",
+  "scope": "Recovered historical physical-iPhone journals, analyzed locally; no new inference or device test.",
+  "rawEvidenceDirectory": "build/QA-Build55/RecoveredPhoneJournals",
+  "privacy": "Only allowlisted technical measurements are summarized; raw journals stay ignored. Prompts and private phone identifiers are omitted.",
+  "appVersion": "0.1.0",
+  "recoveredAppBuilds": [
+    "52"
+  ],
+  "currentSourceRevisionCompared": "693e8191de4d46615acfe22098bece0ca6d07826",
+  "executionPolicyObserved": {
+    "motionComputePolicy": "motion-cpu-compatibility-v1",
+    "motionTensorTransfer": "independent-float32-v1",
+    "attentionVariant": "neodragon-attention-head8-v1",
+    "firstImageAndVideoDecoderRequestedComputeUnits": "cpuAndGPU",
+    "decoderOwnedReadbackV2Recorded": false
+  },
+  "method": {
+    "memory": "phys_footprint of the app process, using every journal snapshot (operation boundaries, periodic samples, warnings, finish). Excludes separate Core ML service processes. First/last refer to the selected interval; the whole-run last sample is after cancellation cleanup.",
+    "sampling": "Configured periodic interval is 0.25 seconds. Recorded peaks are sampled, not a proof of the instantaneous maximum. Lifetime peaks are separately labeled because they can predate the generation.",
+    "timing": "Elapsed is finished.elapsedSeconds from logger creation. Pause time sums pause_end.durationSeconds. Active elapsed is elapsed minus recorded pauses; it includes loading, readback, encoding and overhead, not only inference.",
+    "stageMemory": "Inclusive snapshots between the first and last operations with the relevant partition prefix: ssd_vae_ or decoder_.",
+    "decoderSlope": "Ordinary least-squares fits at comparable begin decoder_stage_0 load boundaries, units 2 onward. The first unit is excluded for warm-up/transient allocation changes. No first-image slope is reported because distinct VAE partitions produce short allocation spikes.",
+    "decoderProgress": "Build 52 updates its visible decoder unit after the unit completes. Thus warning labels 27/28 and 19/28 lag the active units 28 and 20. Started-unit counts come from decoder_stage_0 load begins; completed earlier units are inferred from the subsequent start. Prediction counts do not prove encoded frame counts."
+  },
+  "runs": [
+    {
+      "filename": "generation-23C43D3F-D123-43B7-A2FC-B97A92D24FE9.jsonl",
+      "sha256": "5322d20a4ce7ef8e0c8a2cd1634b0b3497dcee11268ff2ea4eb3f8649460e1f5",
+      "appBuild": "52",
+      "sourceRevision": "9986261678ecac0b832bf0c418b7ca8c729b0b98",
+      "requestedVideoSeconds": 9,
+      "requestedSceneAudio": false,
+      "journal": {
+        "records": 19307,
+        "periodicSamples": 5718,
+        "sequenceContiguous": true,
+        "status": "cancelled"
+      },
+      "timing": {
+        "elapsedSeconds": 1445.153805,
+        "recordedPauseSeconds": 599.728525,
+        "activeElapsedSeconds": 845.425281,
+        "pauses": [
+          {
+            "reason": "foregroundRequired",
+            "beginElapsedSeconds": 357.523772,
+            "endElapsedSeconds": 375.964807,
+            "durationSeconds": 18.441013,
+            "resumed": true
+          },
+          {
+            "reason": "cooling",
+            "beginElapsedSeconds": 734.483194,
+            "endElapsedSeconds": 1315.770933,
+            "durationSeconds": 581.287512,
+            "resumed": true
+          }
+        ]
+      },
+      "memory": {
+        "first": {
+          "elapsedSeconds": 0.002337,
+          "footprintBytes": 183454040
+        },
+        "last": {
+          "elapsedSeconds": 1445.153805,
+          "footprintBytes": 363923968
+        },
+        "peak": {
+          "elapsedSeconds": 1445.039858,
+          "footprintBytes": 5123167768,
+          "event": "memory_warning",
+          "partition": "decoder_stage_2"
+        },
+        "periodicOnlyPeakBytes": 5108569624,
+        "processLifetimePeakAtStartBytes": 5260217168,
+        "processLifetimePeakAtFinishBytes": 5260217168
+      },
+      "memoryWarning": {
+        "sequence": 19304,
+        "elapsedSeconds": 1445.039858,
+        "partition": "decoder_stage_2",
+        "phase": "predict",
+        "visibleStage": "Decoding Neodragon video \u00b7 27 of 28",
+        "footprintBytes": 5123167768,
+        "advisoryAvailableProcessMemoryBytes": 1319283176,
+        "thermalState": "fair"
+      },
+      "stageMemory": {
+        "firstImageVAE": {
+          "first": {
+            "elapsedSeconds": 16.123975,
+            "footprintBytes": 283986312
+          },
+          "last": {
+            "elapsedSeconds": 19.48097,
+            "footprintBytes": 2189691680
+          },
+          "peak": {
+            "elapsedSeconds": 18.527614,
+            "footprintBytes": 4866526488,
+            "event": "sample",
+            "partition": "ssd_vae_decoder_up_blocks_3_resnets_0"
+          }
+        },
+        "videoDecoder": {
+          "first": {
+            "elapsedSeconds": 1371.344455,
+            "footprintBytes": 1172311080
+          },
+          "last": {
+            "elapsedSeconds": 1445.06428,
+            "footprintBytes": 5112714776
+          },
+          "peak": {
+            "elapsedSeconds": 1445.039858,
+            "footprintBytes": 5123167768,
+            "event": "memory_warning",
+            "partition": "decoder_stage_2"
+          }
+        }
+      },
+      "decoderBoundaryTrend": {
+        "boundary": "begin decoder_stage_0 load; first unit excluded as warm-up",
+        "unitsIncluded": [
+          2,
+          28
+        ],
+        "sampleCount": 27,
+        "first": {
+          "elapsedSeconds": 1373.784748,
+          "footprintBytes": 942017216
+        },
+        "last": {
+          "elapsedSeconds": 1443.398703,
+          "footprintBytes": 5005137360
+        },
+        "linearSlopeBytesPerLatentUnit": 157169462.632479,
+        "unitFitRSquared": 0.999926254,
+        "linearSlopeBytesPerSecond": 58866242.757967,
+        "timeFitRSquared": 0.999905029
+      },
+      "completion": {
+        "firstImageDiffusionSteps": 4,
+        "firstImageVAEOutputPredictionCompleted": true,
+        "imageEncoderPredictionCompleted": true,
+        "motionDiffusionEvaluations": 81,
+        "totalDiffusionEvaluations": 85,
+        "motionLatentUnitsCompleted": 28,
+        "videoDecoderUnitsStarted": 28,
+        "fullVideoDecoderUnitsInferredBeforeLastStartedUnit": 27,
+        "videoDecoderStage3PredictionsCompleted": 110,
+        "videoInferenceCompleted": false,
+        "verifiedEncodedOutput": false,
+        "sceneAudioBegan": false,
+        "sceneAudioEventCount": 0
+      },
+      "thermalStatesObserved": [
+        "fair",
+        "nominal",
+        "serious"
+      ]
+    },
+    {
+      "filename": "generation-8B622E16-EE4F-4BEB-B57F-725ADB842516.jsonl",
+      "sha256": "cb904e0adf99fc170e02fc3214ffee7b87009c5685706b91dfc2d5256f51f879",
+      "appBuild": "52",
+      "sourceRevision": "9986261678ecac0b832bf0c418b7ca8c729b0b98",
+      "requestedVideoSeconds": 9,
+      "requestedSceneAudio": true,
+      "journal": {
+        "records": 1485,
+        "periodicSamples": 96,
+        "sequenceContiguous": true,
+        "status": "cancelled"
+      },
+      "timing": {
+        "elapsedSeconds": 24.112009,
+        "recordedPauseSeconds": 0,
+        "activeElapsedSeconds": 24.112009,
+        "pauses": []
+      },
+      "memory": {
+        "first": {
+          "elapsedSeconds": 0.001423,
+          "footprintBytes": 159091008
+        },
+        "last": {
+          "elapsedSeconds": 24.112009,
+          "footprintBytes": 593496456
+        },
+        "peak": {
+          "elapsedSeconds": 23.911886,
+          "footprintBytes": 5259496272,
+          "event": "memory_warning",
+          "partition": "ssd_vae_decoder_up_blocks_3_resnets_1"
+        },
+        "periodicOnlyPeakBytes": 4925492552,
+        "processLifetimePeakAtStartBytes": 5159228976,
+        "processLifetimePeakAtFinishBytes": 5260217168
+      },
+      "memoryWarning": {
+        "sequence": 1481,
+        "elapsedSeconds": 23.911886,
+        "partition": "ssd_vae_decoder_up_blocks_3_resnets_1",
+        "phase": "predict",
+        "visibleStage": "Video \u00b7 Decoding the first image \u00b7 sound follows",
+        "footprintBytes": 5259496272,
+        "advisoryAvailableProcessMemoryBytes": 1182954672,
+        "thermalState": "nominal"
+      },
+      "stageMemory": {
+        "firstImageVAE": {
+          "first": {
+            "elapsedSeconds": 21.189383,
+            "footprintBytes": 277514632
+          },
+          "last": {
+            "elapsedSeconds": 24.055619,
+            "footprintBytes": 2575567696
+          },
+          "peak": {
+            "elapsedSeconds": 23.911886,
+            "footprintBytes": 5259496272,
+            "event": "memory_warning",
+            "partition": "ssd_vae_decoder_up_blocks_3_resnets_1"
+          }
+        }
+      },
+      "decoderBoundaryTrend": null,
+      "completion": {
+        "firstImageDiffusionSteps": 4,
+        "firstImageVAEOutputPredictionCompleted": false,
+        "imageEncoderPredictionCompleted": false,
+        "motionDiffusionEvaluations": 0,
+        "totalDiffusionEvaluations": 4,
+        "motionLatentUnitsCompleted": 0,
+        "videoDecoderUnitsStarted": 0,
+        "fullVideoDecoderUnitsInferredBeforeLastStartedUnit": 0,
+        "videoDecoderStage3PredictionsCompleted": 0,
+        "videoInferenceCompleted": false,
+        "verifiedEncodedOutput": false,
+        "sceneAudioBegan": false,
+        "sceneAudioEventCount": 0
+      },
+      "thermalStatesObserved": [
+        "nominal"
+      ]
+    },
+    {
+      "filename": "generation-F630300E-A0C7-46C6-AC6A-A989D1AA169E.jsonl",
+      "sha256": "4490f4689ee98ddae044eb1940e21f195d09d71e4d70d00661433e19e22ae7ce",
+      "appBuild": "52",
+      "sourceRevision": "9986261678ecac0b832bf0c418b7ca8c729b0b98",
+      "requestedVideoSeconds": 9,
+      "requestedSceneAudio": false,
+      "journal": {
+        "records": 16695,
+        "periodicSamples": 3385,
+        "sequenceContiguous": true,
+        "status": "cancelled"
+      },
+      "timing": {
+        "elapsedSeconds": 846.407572,
+        "recordedPauseSeconds": 0,
+        "activeElapsedSeconds": 846.407572,
+        "pauses": []
+      },
+      "memory": {
+        "first": {
+          "elapsedSeconds": 0.001309,
+          "footprintBytes": 70027392
+        },
+        "last": {
+          "elapsedSeconds": 846.407572,
+          "footprintBytes": 910543792
+        },
+        "peak": {
+          "elapsedSeconds": 846.043056,
+          "footprintBytes": 5141894704,
+          "event": "end",
+          "partition": "decoder_stage_0"
+        },
+        "periodicOnlyPeakBytes": 5131474480,
+        "processLifetimePeakAtStartBytes": 123209856,
+        "processLifetimePeakAtFinishBytes": 5159228976
+      },
+      "memoryWarning": {
+        "sequence": 16691,
+        "elapsedSeconds": 846.196579,
+        "partition": "decoder_stage_1",
+        "phase": "predict",
+        "visibleStage": "Decoding Neodragon video \u00b7 19 of 28",
+        "footprintBytes": 5116581424,
+        "advisoryAvailableProcessMemoryBytes": 1325869520,
+        "thermalState": "fair"
+      },
+      "stageMemory": {
+        "firstImageVAE": {
+          "first": {
+            "elapsedSeconds": 24.364817,
+            "footprintBytes": 270108920
+          },
+          "last": {
+            "elapsedSeconds": 28.531005,
+            "footprintBytes": 2154695360
+          },
+          "peak": {
+            "elapsedSeconds": 27.282603,
+            "footprintBytes": 4831481016,
+            "event": "sample",
+            "partition": "ssd_vae_decoder_up_blocks_3_resnets_0"
+          }
+        },
+        "videoDecoder": {
+          "first": {
+            "elapsedSeconds": 793.863965,
+            "footprintBytes": 2587316296
+          },
+          "last": {
+            "elapsedSeconds": 846.216375,
+            "footprintBytes": 5116565040
+          },
+          "peak": {
+            "elapsedSeconds": 846.043056,
+            "footprintBytes": 5141894704,
+            "event": "end",
+            "partition": "decoder_stage_0"
+          }
+        }
+      },
+      "decoderBoundaryTrend": {
+        "boundary": "begin decoder_stage_0 load; first unit excluded as warm-up",
+        "unitsIncluded": [
+          2,
+          20
+        ],
+        "sampleCount": 19,
+        "first": {
+          "elapsedSeconds": 796.518332,
+          "footprintBytes": 2288160408
+        },
+        "last": {
+          "elapsedSeconds": 846.022323,
+          "footprintBytes": 5131474480
+        },
+        "linearSlopeBytesPerLatentUnit": 158093207.368421,
+        "unitFitRSquared": 0.999889598,
+        "linearSlopeBytesPerSecond": 57444980.850188,
+        "timeFitRSquared": 0.999901599
+      },
+      "completion": {
+        "firstImageDiffusionSteps": 4,
+        "firstImageVAEOutputPredictionCompleted": true,
+        "imageEncoderPredictionCompleted": true,
+        "motionDiffusionEvaluations": 81,
+        "totalDiffusionEvaluations": 85,
+        "motionLatentUnitsCompleted": 28,
+        "videoDecoderUnitsStarted": 20,
+        "fullVideoDecoderUnitsInferredBeforeLastStartedUnit": 19,
+        "videoDecoderStage3PredictionsCompleted": 76,
+        "videoInferenceCompleted": false,
+        "verifiedEncodedOutput": false,
+        "sceneAudioBegan": false,
+        "sceneAudioEventCount": 0
+      },
+      "thermalStatesObserved": [
+        "fair",
+        "nominal"
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "mechanism": "Recurrent video decoder storage lifetime",
+      "evidence": "Two Build 52 jobs completed first-image and all motion diffusion, then memory rose approximately 157-158 MB per latent unit before a warning during video decoding.",
+      "sourceStatus": "Addressed in Build 53 source by cb7cd9a: owned Float32 output/history, pooled readback and encoder scalar conversion before recursion or suspension. Current decoder/encoder are identical to that fix.",
+      "confidenceLimit": "The trend is consistent with the old retention mechanism; these journals do not isolate allocator ownership or test the fix on iPhone. Current physical-device effectiveness remains unconfirmed."
+    },
+    {
+      "mechanism": "First-image SSD VAE peak allocation",
+      "evidence": "The sound-requested Build 52 run recorded a warning at ssd_vae_decoder_up_blocks_3_resnets_1, at 5,259,496,272 sampled bytes, before the image encoder, motion, video decoder or audio began. The other two jobs also reached first-image VAE sampled peaks above 4.8 GB and continued.",
+      "sourceStatus": "Not targeted by the Build 53 video-decoder fix. NeodragonImageGraph, NeodragonFirstFrame and ModelRunner remain identical to the recovered Build 52 source.",
+      "confidenceLimit": "Current recurrence and exact allocation cause are unconfirmed. Existing image validation scans logical Float32 elements without an extra scalar copy and already permits the verified [1,256,640,1024] activation. No invalid-tensor or Core ML exception is recorded."
+    },
+    {
+      "mechanism": "Memory-warning cancellation",
+      "evidence": "All three journals contain one memory_warning followed by a normal finished status of cancelled; none records a successful generation or a process crash.",
+      "sourceStatus": "Intentional protection in AppModel.handleMemoryWarning. Warning-time advisory available memory exceeds the runner's 256 MiB checkpoint floor in all three; these were warning-triggered cancellations, not evidence that the low-memory guard threw.",
+      "confidenceLimit": "Advisory available process memory is not free device RAM and does not invalidate an iOS pressure warning."
+    },
+    {
+      "mechanism": "Motion transfer and optional audio",
+      "evidence": "The earlier independent-float32-v1 motion transfer policy is already present. Both runs reaching motion finish all 81 motion evaluations (85 including first-image diffusion) and 28 latent units. No scene_audio event appears in any recovered run.",
+      "sourceStatus": "Audio generation is sequential after a saved video. Requesting sound does not establish an audio model failure or concurrent video/audio memory use.",
+      "confidenceLimit": "These journals provide no audio synthesis acceptance and no evidence that a new motion fix is needed."
+    }
+  ],
+  "priorBuild53Validation": {
+    "sourceRevision": "cb7cd9abb2e1c8bff0996c203babbb1ff538b2a3",
+    "evidence": [
+      "docs/NEODRAGON_DECODER_MEMORY.md",
+      "docs/benchmarks/neodragon-decoder-2026-11-30/final-source-validation.json",
+      "docs/benchmarks/neodragon-decoder-2026-11-30/export-comparison.json"
+    ],
+    "recordedResult": "Readback ownership tests passed; a Mac synthetic-latent test decoded/exported 216 frames at 512x320, 24 FPS, nine seconds, with 505,712,640-byte sampled process peak. The 89-frame overlap matched the old CPU/GPU output exactly.",
+    "limit": "Existing Mac/simulator evidence only; not a new test and not physical-iPhone generation acceptance."
+  },
+  "currentSourceFiles": [
+    {
+      "path": "Packages/VideoEngine/Sources/VideoEngine/NeodragonDecoder.swift",
+      "sha256": "a047136bc1ed10a4c6527a66f4846adc8ea000448dd48ae8dc0219428585a487",
+      "identicalToBuild52": false,
+      "identicalToBuild53Fix": true
+    },
+    {
+      "path": "Packages/VideoEngine/Sources/VideoEngine/VideoEncoder.swift",
+      "sha256": "196c3e1fea5f152dde0e5ac3eb7f1e763ea8b9798f5a7795c57e01dd4131dfd7",
+      "identicalToBuild52": false,
+      "identicalToBuild53Fix": true
+    },
+    {
+      "path": "Packages/VideoEngine/Sources/VideoEngine/NeodragonImageGraph.swift",
+      "sha256": "8661d4126499528ee8934cb25be7610bdd2b107d000d65173fb4c22fa507b98f",
+      "identicalToBuild52": true,
+      "identicalToBuild53Fix": true
+    },
+    {
+      "path": "Packages/VideoEngine/Sources/VideoEngine/NeodragonFirstFrame.swift",
+      "sha256": "187d255a000861ed2094fd7e8a40bfb4c9d9fa2a76812f5ae08c45b817f029e9",
+      "identicalToBuild52": true,
+      "identicalToBuild53Fix": true
+    },
+    {
+      "path": "Packages/VideoEngine/Sources/VideoEngine/ModelRunner.swift",
+      "sha256": "0e866861404b1b788cb870a3ee9e5621acd65f9db0502e314ea9374280eff995",
+      "identicalToBuild52": true,
+      "identicalToBuild53Fix": true
+    }
+  ],
+  "remainingAcceptance": "No Build 53 or current-build physical-device journal was recovered. The reported Build 53 nine-second failure remains unconfirmed; a current-build first-image and full nine-second completion test with decoder policy telemetry is still required. No inference-source change is justified solely by relabeling these Build 52 logs."
+}

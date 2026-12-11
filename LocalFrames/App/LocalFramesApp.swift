@@ -3,20 +3,15 @@ import SwiftUI
 @main
 struct LocalFramesApp: App {
     @StateObject private var model = Self.makeModel()
-    @AppStorage("studio.appearance") private var appearance = StudioAppearance.system.rawValue
+    @AppStorage("studio.appearance", store: StudioPreferences.store) private var appearance = StudioAppearance.system.rawValue
     @Environment(\.scenePhase) private var scenePhase
 
     @MainActor private static func makeModel() -> AppModel {
         #if DEBUG
         // Isolated data only, never an alternative generation engine. Release
         // archives contain neither fixture launch arguments nor fake generation.
-        if let value = ProcessInfo.processInfo.environment["LOCALFRAMES_UI_TEST_ID"], UUID(uuidString: value) != nil {
+        if let value = StudioPreferences.fixtureID {
             let root = FileManager.default.temporaryDirectory.appendingPathComponent("UI-" + value)
-            if !FileManager.default.fileExists(atPath: root.path) {
-                for key in ["studio.appearance", "studio.reduceEffects", "studio.haptics", "studio.libraryGrid", "studio.libraryNewest", "studio.selectedTab"] {
-                    UserDefaults.standard.removeObject(forKey: key)
-                }
-            }
             return AppModel(root: root)
         }
         #endif
@@ -27,6 +22,7 @@ struct LocalFramesApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
+                .defaultAppStorage(StudioPreferences.store)
                 .tint(StudioTheme.accent)
                 .foregroundStyle(StudioTheme.text)
                 .preferredColorScheme((StudioAppearance(rawValue: appearance) ?? .system).scheme)

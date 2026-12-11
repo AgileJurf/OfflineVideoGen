@@ -115,7 +115,8 @@ struct OfflineInformationView: View {
             }
             Section("Capabilities") {
                 Text("Current native output is 512 × 320, landscape 16:10, at 24 FPS. The installed package supports selecting 2–9 seconds; complete two-second runs have been reported on the iPhone 17 Pro Max. Longer jobs need independent validation.")
-                Text("Image-to-video, video extension, AI audio, trained style adapters and native alternative aspect ratios are not enabled in this build.")
+                Text("Optional scene audio is an offline device trial. Install its model in Models, then enable Generate with sound in Create → Generation settings. Sound is prompt-conditioned, not synchronized dialogue or frame-timed effects.")
+                Text("Image-to-video, video extension, trained style adapters and native alternative aspect ratios are not enabled in this build.")
             }
         }.studioBackground().navigationTitle("Offline functionality")
     }

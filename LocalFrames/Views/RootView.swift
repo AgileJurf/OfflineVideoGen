@@ -5,19 +5,30 @@ import VideoEngine
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @SceneStorage("studio.selectedTab") private var tab = 0
+    #if DEBUG
+    @State private var fixtureTab = 0
+    #endif
+    private var selectedTab: Binding<Int> {
+        #if DEBUG
+        // SceneStorage is not redirected by defaultAppStorage. UI fixtures
+        // must not write the installed app's saved tab while navigating.
+        if StudioPreferences.fixtureID != nil { return $fixtureTab }
+        #endif
+        return $tab
+    }
     var body: some View {
-        TabView(selection: $tab) {
-            NavigationStack { CreateView(styles: model.styles, openModels: { tab = 2 }) }
+        TabView(selection: selectedTab) {
+            NavigationStack { CreateView(styles: model.styles, openModels: { selectedTab.wrappedValue = 2 }) }
                 .tabItem { Label("Create", systemImage: "sparkles.tv") }.tag(0)
             NavigationStack { LibraryView() }
                 .tabItem { Label("Library", systemImage: "rectangle.stack") }.tag(1)
             NavigationStack { ModelsView() }
                 .tabItem { Label("Models", systemImage: "cpu") }.tag(2)
-            NavigationStack { SettingsView(openModels: { tab = 2 }) }
+            NavigationStack { SettingsView(openModels: { selectedTab.wrappedValue = 2 }) }
                 .tabItem { Label("Settings", systemImage: "gearshape") }.tag(3)
         }
-        .onChange(of: model.creationRequestID) { tab = 0 }
-        .onChange(of: tab) { dismissNativeKeyboard() }
+        .onChange(of: model.creationRequestID) { selectedTab.wrappedValue = 0 }
+        .onChange(of: selectedTab.wrappedValue) { dismissNativeKeyboard() }
     }
 }
 

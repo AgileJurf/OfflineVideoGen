@@ -17,7 +17,12 @@ final class LocalFramesUITests: XCTestCase {
             let generate = app.buttons["generateButton"]
             let top = navigation.exists ? navigation.frame.maxY + 8 : app.frame.minY + 60
             var bottom = tabs.exists ? tabs.frame.minY - 12 : app.frame.maxY - 24
-            if generate.exists { bottom = min(bottom, generate.frame.minY - 12) }
+            // The Generate control itself sits in this reserved area. Requiring
+            // its bottom to be above its own top can never succeed. Other rows
+            // must still be fully above it, and Generate stays above the tab bar.
+            if generate.exists && item.identifier != "generateButton" {
+                bottom = min(bottom, generate.frame.minY - 12)
+            }
             return (top, bottom)
         }
         for _ in 0..<8 {
@@ -38,6 +43,10 @@ final class LocalFramesUITests: XCTestCase {
     }
     @MainActor private func capture(_ app: XCUIApplication, _ name: String) {
         let image = XCTAttachment(screenshot: app.screenshot()); image.name = name; image.lifetime = .keepAlways; add(image)
+    }
+    @MainActor private func assertValue(_ expected: String, of item: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", expected), object: item)
+        XCTAssertEqual(XCTWaiter.wait(for: [matches], timeout: 5), .completed, "Expected control value: \(expected)", file: file, line: line)
     }
 
     @MainActor func testFourTabsAndNoUnsupportedGeneration() throws {
@@ -65,6 +74,7 @@ final class LocalFramesUITests: XCTestCase {
             if attempt > 0 { app.launch() }
             let create = app.tabBars.buttons["Create"]
             XCTAssertTrue(create.waitForExistence(timeout: 15))
+            XCTAssertTrue(create.isSelected, "UI fixtures must start on Create without restoring or changing the installed app's saved tab")
             create.tap()
             XCTAssertTrue(app.textFields["promptInput"].waitForExistence(timeout: 15))
             let generate = app.buttons["generateButton"]
@@ -136,12 +146,98 @@ final class LocalFramesUITests: XCTestCase {
         let app = launch(); app.tabBars.buttons["Settings"].tap()
         let appearance = app.buttons["appearancePicker"]
         reveal(appearance, in: app); appearance.tap(); app.buttons["Dark"].tap()
+        assertValue("Dark", of: appearance)
         capture(app, "Studio dark appearance")
-        appearance.tap(); app.buttons["Light"].tap(); capture(app, "Studio light appearance")
+        appearance.tap(); app.buttons["Light"].tap(); assertValue("Light", of: appearance)
+        capture(app, "Studio light appearance")
         let reduce = app.switches["reducedEffectsToggle"]; reveal(reduce, in: app)
+        assertValue("0", of: reduce)
         reduce.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        XCTAssertEqual(reduce.value as? String, "1")
+        assertValue("1", of: reduce)
+        let haptics = app.switches["hapticsToggle"]; reveal(haptics, in: app)
+        assertValue("1", of: haptics)
+        haptics.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        assertValue("0", of: haptics)
         app.tabBars.buttons["Create"].tap(); capture(app, "Studio reduced effects Create")
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 15)); app.tabBars.buttons["Settings"].tap()
+        reveal(appearance, in: app); assertValue("Light", of: appearance)
+        reveal(reduce, in: app); assertValue("1", of: reduce)
+        reveal(haptics, in: app); assertValue("0", of: haptics)
+        capture(app, "Studio appearance and feedback preferences after relaunch")
+        // A new fixture must start fresh without resetting the previous
+        // fixture's preferences. Production defaults are never the fixture store.
+        let originalFixture = app.launchEnvironment["LOCALFRAMES_UI_TEST_ID"]!
+        app.terminate(); app.launchEnvironment["LOCALFRAMES_UI_TEST_ID"] = UUID().uuidString; app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 15)); app.tabBars.buttons["Settings"].tap()
+        reveal(appearance, in: app); assertValue("System", of: appearance)
+        reveal(reduce, in: app); assertValue("0", of: reduce)
+        reveal(haptics, in: app); assertValue("1", of: haptics)
+        app.terminate(); app.launchEnvironment["LOCALFRAMES_UI_TEST_ID"] = originalFixture; app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 15)); app.tabBars.buttons["Settings"].tap()
+        reveal(appearance, in: app); assertValue("Light", of: appearance)
+        reveal(reduce, in: app); assertValue("1", of: reduce)
+        reveal(haptics, in: app); assertValue("0", of: haptics)
+    }
+
+    @MainActor func testGenerationPreferencesAreSharedAndPersistAfterRelaunch() throws {
+        let app = launch()
+        XCTAssertTrue(app.tabBars.buttons["Create"].waitForExistence(timeout: 15)); app.tabBars.buttons["Create"].tap()
+        let duration = app.buttons["durationPicker"]
+        reveal(duration, in: app); duration.tap(); app.buttons["5 seconds"].tap()
+        assertValue("5 seconds", of: duration)
+        let settings = app.buttons["advancedGenerationSettings"]
+        reveal(settings, in: app, upward: false); settings.tap()
+        let fixedSeed = app.switches["fixedSeedToggle"]
+        reveal(fixedSeed, in: app); assertValue("0", of: fixedSeed)
+        fixedSeed.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        let seed = app.textFields["generationSeed"]
+        reveal(seed, in: app); assertValue("42", of: seed)
+        seed.tap(); seed.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "1729")
+        app.buttons["dismissKeyboard"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+        assertValue("1729", of: seed)
+        app.navigationBars.buttons["Done"].tap()
+        app.tabBars.buttons["Settings"].tap()
+        let preferences = app.buttons["Generation preferences"]
+        reveal(preferences, in: app); preferences.tap()
+        XCTAssertTrue(app.navigationBars["Generation preferences"].waitForExistence(timeout: 5))
+        let preferenceSeed = app.textFields["Seed"]
+        reveal(preferenceSeed, in: app); assertValue("1729", of: preferenceSeed)
+        let preferenceFixedSeed = app.switches["Use a fixed seed"]
+        reveal(preferenceFixedSeed, in: app); assertValue("1", of: preferenceFixedSeed)
+        preferenceFixedSeed.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        assertValue("0", of: preferenceFixedSeed)
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Create"].waitForExistence(timeout: 15)); app.tabBars.buttons["Create"].tap()
+        reveal(duration, in: app); assertValue("5 seconds", of: duration)
+        reveal(settings, in: app, upward: false); settings.tap()
+        reveal(fixedSeed, in: app); assertValue("0", of: fixedSeed)
+        XCTAssertFalse(seed.exists, "A disabled fixed seed must hide the seed editor in Create")
+        fixedSeed.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        reveal(seed, in: app); assertValue("1729", of: seed)
+        capture(app, "Studio generation preferences after relaunch")
+    }
+
+    @MainActor func testOfflineInformationExplainsOptionalAudioAndReturnsToSettings() throws {
+        let app = launch()
+        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 15)); app.tabBars.buttons["Settings"].tap()
+        let offline = app.buttons["Offline functionality"]
+        reveal(offline, in: app); offline.tap()
+        XCTAssertTrue(app.navigationBars["Offline functionality"].waitForExistence(timeout: 5))
+        let audio = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Optional scene audio is an offline device trial.")).firstMatch
+        reveal(audio, in: app)
+        XCTAssertTrue(audio.label.contains("enable Generate with sound"))
+        XCTAssertTrue(audio.label.contains("not synchronized dialogue"))
+        XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "video extension, AI audio")).firstMatch.exists)
+        capture(app, "Offline capabilities — optional audio trial")
+        app.navigationBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        let models = app.buttons["AI model management"]
+        reveal(models, in: app, upward: false); models.tap()
+        XCTAssertTrue(app.tabBars.buttons["Models"].isSelected)
+        let download = app.buttons["installSceneAudioButton"]
+        reveal(download, in: app); XCTAssertTrue(download.isEnabled)
     }
 
     @MainActor func testDetailComparisonAndUnavailableMemoryTrial() throws {
@@ -207,7 +303,19 @@ final class LocalFramesUITests: XCTestCase {
         let input = app.textFields["promptInput"]
         XCTAssertEqual(input.value as? String, longPrompt)
         let clear = app.buttons["clearPrompt"]; reveal(clear, in: app, upward: false); clear.tap()
+        XCTAssertTrue(error.waitForNonExistence(timeout: 5), "Clearing an invalid prompt must remove its validation error")
+        XCTAssertFalse(clear.isEnabled)
         XCTAssertFalse(app.buttons["generateButton"].isEnabled)
+        let correctedPrompt = "A small sailboat glides across a calm lake."
+        reveal(input, in: app, upward: false); input.tap(); input.typeText(correctedPrompt)
+        app.buttons["dismissKeyboard"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(error.exists)
+        let models = app.buttons["openModels"]; reveal(models, in: app); models.tap()
+        XCTAssertTrue(app.tabBars.buttons["Models"].isSelected)
+        app.tabBars.buttons["Create"].tap(); reveal(input, in: app, upward: false)
+        XCTAssertEqual(input.value as? String, correctedPrompt)
+        XCTAssertFalse(error.exists)
         app.tabBars.buttons["Library"].tap()
         XCTAssertTrue(app.otherElements["emptyLibrary"].exists || app.staticTexts["Your first frame awaits"].exists)
     }

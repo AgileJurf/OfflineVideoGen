@@ -422,6 +422,7 @@
 				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 35TTQQ785M;
 				ENABLE_PREVIEWS = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Local Frames";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -485,6 +486,7 @@
 				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 35TTQQ785M;
 				ENABLE_PREVIEWS = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Local Frames";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -584,6 +586,7 @@
 				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 35TTQQ785M;
 				ENABLE_PREVIEWS = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Local Frames";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
