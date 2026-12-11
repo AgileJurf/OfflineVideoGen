@@ -1,20 +1,20 @@
 # Internal TestFlight beta
 
-## Recorded release and regression candidate
+## Recorded release
 
-The latest confirmed release is **Local Frames 0.1.0 (54)**, source
-`a489c384f222d8881824bb9c65c109a980ef707f`, distributed internally on December 10,
-2026. **Personal Device Testing** shows **Testing**, and What to Test notes were saved.
+The latest confirmed release is **Local Frames 0.1.0 (59)**, source
+`f879b7b48d331111c38100f3820b7b757c08456c`, distributed internally December 11,
+2026. **Personal Device Testing** shows **Testing**; What to Test notes are saved.
+Xcode Cloud Analyze, Test, Archive and internal distribution passed using
+Xcode 27.2 (27B52): **87 passed, eight optional model tests skipped, zero failed**,
+including all 11 UI tests. [Release evidence](benchmarks/regression-build55/cloud-regression-59.json).
 
-Build 54 passed Xcode Cloud Analyze, Test, Archive and internal distribution with
-Xcode 27.2 (27B52): **72 tests passed, five model-fixture tests skipped, zero failed**.
-[Recorded build results](benchmarks/regression-build54/cloud-build-54.json).
-These simulator checks do not certify physical-iPhone inference.
-
-Build 55 is being prepared on `codex/reliability-build55`, including an explicitly
-requested real-model nine-second audiovisual Cloud trial. It is not released until
-its result is recorded and internal distribution is verified. See the
-[Build 55 QA report](QA-BUILD55.md). Do not uninstall the app or remove working models.
+The separate real-model Cloud 57 test completed a genuine nine-second video with
+generated stereo audio. It validates host execution and media integrity, not
+physical-iPhone performance or offline-radio acceptance. See the
+[measured result](QA-CLOUD57-REAL-AV.md) and [complete QA report](QA-BUILD55.md).
+The working weights and library are retained; no model re-download is required
+for this app update. Do not uninstall the app or remove working models.
 
 ## Current engine and workflow
 
@@ -37,7 +37,7 @@ Do not interpret the duration selector as proof that every duration is reliable.
 
 ## Fresh physical-device acceptance
 
-1. Update the existing installation when the new internal build is announced.
+1. Update the existing installation to **0.1.0 (59)** in TestFlight when the phone is available.
    Confirm that models, previous clips, styles and settings remain present.
 2. For offline testing, enable Airplane Mode and explicitly disable **Wi-Fi and
    Bluetooth**. Keep those settings unchanged throughout generation.
@@ -54,7 +54,9 @@ Do not interpret the duration selector as proof that every duration is reliable.
    **Generate with sound** enabled and the audio component installed. Verify the
    silent original and combined copy both remain. Audio is prompt-conditioned
    ambience/effects, not video-conditioned synchronization or dialogue.
-7. Separately check cancellation, background/foreground return, keyboard
+7. After the shorter sound job passes, run nine seconds with sound and keep both
+   movies and the journal. This remains a physical-device acceptance trial.
+8. Separately check cancellation, background/foreground return, keyboard
    dismissal, playback/export and Light/Dark appearance. A force-quit does not
    promise to resume unfinished diffusion.
 

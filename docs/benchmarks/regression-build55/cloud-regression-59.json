@@ -1,0 +1,60 @@
+{
+  "buildNumber": 59,
+  "sourceBuildNumber": 55,
+  "sourceRevision": "f879b7b48d331111c38100f3820b7b757c08456c",
+  "cloudBuildID": "54ac1827-01fe-4038-ae09-ac4b8e50a3bc",
+  "workflow": "LOCAL FRAMES \u2014 Liquid Glass Development",
+  "workflowID": "b5b2a923-f100-49b0-9146-75def1f7df6d",
+  "branch": "codex/reliability-build55",
+  "xcode": "27.2 (27B52)",
+  "status": "Succeeded and internally released",
+  "analyze": "Succeeded",
+  "archive": "Succeeded",
+  "test": "Succeeded",
+  "internalDistribution": "Succeeded",
+  "internalGroup": "Personal Device Testing",
+  "publicDistribution": false,
+  "realModelInferenceIncluded": false,
+  "includedAllowanceBefore": "23h 19m",
+  "physicalAcceptance": "Deferred at user request; phone reserved for another job",
+  "inferenceCompatibility": "No production inference/audio engine source changes between successful Cloud57 revision00fad56 and this revision; intervening changes concern cleanup/tests/reports.",
+  "testFlightStatus": "Testing",
+  "testFlightBuildID": "1b7fbfd9-b770-4a16-8c3e-5d1fc7c4271c",
+  "testNotes": "Saved and verified after reload",
+  "testCounts": {
+    "total": 95,
+    "passed": 87,
+    "skipped": 8,
+    "failed": 0
+  },
+  "testGroups": {
+    "LocalFramesTests.DiagnosticRegressionTests": {
+      "passed": 7
+    },
+    "LocalFramesTests.FullModelCloudTests": {
+      "skipped": 3
+    },
+    "LocalFramesTests.LocalFramesTests": {
+      "passed": 27,
+      "skipped": 5
+    },
+    "LocalFramesTests.MediaRegressionTests": {
+      "passed": 12
+    },
+    "LocalFramesTests.SceneAudioTests": {
+      "passed": 11
+    },
+    "LocalFramesTests.StudioTests": {
+      "passed": 19
+    },
+    "LocalFramesUITests.LocalFramesUITests": {
+      "passed": 11
+    }
+  },
+  "includedAllowanceAfter": "23h 3m",
+  "accountUsageAfter": "1h 57m of included25h",
+  "testLogSHA256": "a2fc31860330f8d5fec360ade71d0a41a9a85dbd7570b73993920e6ce842402f",
+  "testLogPath": "build/QA-Build55/Cloud59/LocalFrames Build 59 Logs for LocalFrames test-without-building on iPhone 17 Pro Max (default runtime)/xcodebuild-test-without-building.log",
+  "verificationDate": "2026-12-11",
+  "testWithoutBuildingDurationDisplayed": "11m 19.3s"
+}

@@ -5,19 +5,20 @@ The public source repository is [AgileJurf/OfflineVideoGen](https://github.com/A
 ## Current regression workflow
 
 Reuse **LOCAL FRAMES — Liquid Glass Development** with manual branch selection,
-clean Analyze, Test, Archive and internal TestFlight distribution. Build **54**
-at `a489c384f222d8881824bb9c65c109a980ef707f` passed with Xcode 27.2 (27B52),
-iOS 27.2 and one iPhone 17 Pro Max simulator: **72 passed, 5 skipped, 0 failed**.
-Analyze, archive and internal distribution passed. Displayed usage was 11 minutes.
+clean Analyze, Test, Archive and internal TestFlight distribution. Build **59**
+at `f879b7b48d331111c38100f3820b7b757c08456c` passed with Xcode 27.2 (27B52),
+iOS 27.2 and one iPhone 17 Pro Max simulator: **87 passed, eight skipped, zero failed**.
+All 11 UI tests, Analyze, Archive and internal distribution passed.
 
-The Build 55 candidate branch is `codex/reliability-build55`. Before its run,
-App Store Connect showed **24h 49m available, 11m used**, resetting January 3.
-No additional compute is purchased. The user requested an explicit real-model
-nine-second video-with-audio test; this is separate from routine fixture tests.
+Branch: `codex/reliability-build55`. Final observed account usage December 11:
+**1h 57m used / 23h 3m available**, within the included 25h, resetting January 3.
+No additional compute was purchased. The separately requested real-model Cloud
+57 trial completed genuine nine-second video with audio; see
+[measured result](QA-CLOUD57-REAL-AV.md). It is not physical-iPhone acceptance.
 
 [View existing builds](https://appstoreconnect.apple.com/teams/74071065-09b9-4ec3-892d-f3f4fd3eb8ab/xcode-cloud/products/0520A902-29E3-4557-8FD7-6AA8988BCCD7/groups)
 requires account access. See [internal distribution and device checks](TESTFLIGHT.md)
-and the [current QA report](QA-2026-12-10.md).
+and the [current QA report](QA-BUILD55.md).
 
 ## Historical initial setup — do not recreate the existing workflow
 
@@ -46,8 +47,10 @@ an optimized `CloudInference` build configuration. The dedicated workflow also
 enables SwiftPM package testability (project-level testability alone is not
 inherited by optimized packages);
 production Release configuration and inference math remain unchanged. This plan
-selects one real-model XCTest and sets its explicit download/run opt-in. Ordinary
-LocalFrames tests skip that test and never fetch weights.
+selects two ordered, nonparallel real-model cases with an explicit download/run
+opt-in. Ordinary LocalFrames tests skip these cases and never fetch weights. A
+third opt-in case can use already-installed physical-device models; it is not
+selected by the Cloud real-model plan.
 
 The test installs the bundled, SHA-256-pinned base, attention and audio packages
 using the production installers in a disposable test sandbox. It then requests
@@ -61,18 +64,22 @@ an entirely static output, verify unchanged compressed pictures after compositio
 and reopen/export library records. Successful structural checks do not establish
 visual quality, synchronization or iPhone performance. Human review remains required.
 
-The plan enables XCTest timeouts and caps the test at **5,400 seconds** (90 minutes),
-with no automatic retries. Memory warnings cancel the worker; normal thermal
-protection remains enabled. Runtime capacity and model installation failures are
-reported as failures, not skipped success. Test attachments retain environment,
-installation/generation journals, original/combined MP4s and media measurements
-when those stages are reached. The test sandbox is then removed; no user data is used.
+The plan uses two cases, each capped at **1,800 seconds**, without retries:
+`test01InstallRealModels` installs/verifies the pinned archives and writes an
+atomic receipt; `test02NineSecondVideoWithRealAudio` requires that matching receipt
+and runs one uninterrupted production AV job. Cloud 56's command imposed the
+30-minute maximum despite a former 90-minute plan request; separating installation
+from generation avoids consuming the inference case's budget with downloads.
+It does not alter the model or split generation into artificial successes.
 
-Apple documents test-plan timeouts in [organizing tests](https://developer.apple.com/documentation/xcode/organizing-tests-to-improve-feedback).
-A [developer-forum report](https://developer.apple.com/forums/thread/761405)
-describes a 120-minute total Cloud build limit; this is a reported service limit,
-not an assurance that the model can finish within it. Cloud remains a simulator
-functional test, not a physical iPhone GPU/ANE or memory/thermal benchmark.
+Cloud 57 passed installation in 496.801 s and generation/media acceptance in
+1,716.074 s. Runtime/model failures remain failures, not skipped success.
+Attachments retain environment, journals, original/combined MP4s and measurements;
+bounded periodic snapshots also preserve progress if a hard timeout occurs. The
+owned test sandbox is cleaned afterward. No user data is used. Apple's
+[test-plan documentation](https://developer.apple.com/documentation/xcode/organizing-tests-to-improve-feedback)
+explains timeout limits. Cloud remains a functional simulator test, not a physical
+GPU/ANE, memory, thermal or battery benchmark.
 
 The manual **LOCAL FRAMES — Real Model 9s AV** workflow is test-only, with one
 simulator destination and no archive/distribution or automatic trigger. During

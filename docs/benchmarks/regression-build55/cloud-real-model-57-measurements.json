@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 1,
+  "analysisDate": "2026-12-11",
+  "buildNumber": 57,
+  "buildID": "47d89ed7-1572-4a21-aee3-a65e9340abeb",
+  "actionID": "809acaa0-7547-4c09-b781-85a57201c72b",
+  "workflowID": "03e90a1a-8e41-4690-bff5-d9785933273f",
+  "scope": "Xcode Cloud iOS simulator, real models, one uninterrupted nine-second video-plus-audio job after a separate installation case. Not physical-iPhone acceptance.",
+  "result": "passed",
+  "tests": [
+    {
+      "name": "test01InstallRealModels",
+      "seconds": 496.801,
+      "status": "passed"
+    },
+    {
+      "name": "test02NineSecondVideoWithRealAudio",
+      "seconds": 1716.074,
+      "status": "passed"
+    }
+  ],
+  "passedTests": 2,
+  "failedTests": 0,
+  "maximumSecondsPerCase": 1800,
+  "generationCaseMarginSeconds": 83.92599999999993,
+  "identity": {
+    "applicationCommit": "00fad56da32bc677aa676c5f4e08ad0f1e7bf0dd",
+    "upstreamVideoSourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+    "weightsRevisions": {
+      "attention": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+      "video": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+      "audio": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3"
+    },
+    "manifestSHA256": {
+      "attention": "15b7a43b24c8c00f830d00e9f89ec4d2d5911cd27639136fc7d48d128cdcf407",
+      "video": "bd5b879730ff72f3d17e4b92a73ee23a4942f3bd2327312511759756a4f3c5ec",
+      "audio": "2dea5d3f21b33d08ae8e379bcb4b04f9e9267263663fffff8979b3089aa90302"
+    },
+    "modelVersions": {
+      "attention": "neodragon-attention-head8-v1",
+      "video": "neodragon-coreml-9s-v1",
+      "audio": "scene-audio-cpu-v1"
+    },
+    "installationReceiptMatchedBetweenTests": true,
+    "installationJournalHashMatchedReceipt": true
+  },
+  "environment": {
+    "executionEnvironment": "simulator",
+    "deviceProfile": "iPhone 17 Pro Max",
+    "simulatorOS": "Version 27.2 (Build 24B8117)",
+    "xcode": "27.2 (27B52)",
+    "hostPhysicalMemoryBytes": 68719476736,
+    "logicalProcessors": 12,
+    "recordedModelComputeRequests": [
+      "cpuOnly"
+    ],
+    "decoderPolicy": "neodragon-streaming-owned-readback-v2",
+    "motionProfile": "neodragon-hybrid-motion-head8-cpu-v1",
+    "videoPrecision": "Mixed FP16/FP32; T5 Float32",
+    "audioPrecision": "FP32 text/DiT; FP16 duration/decoder",
+    "physicalDeviceTested": false,
+    "networkScope": "Installation downloaded model archives. Generation reused the verified installed Core ML models; no inference service. This does not establish network-denied process execution or phone offline-radio acceptance."
+  },
+  "measurementMethod": {
+    "memory": "App-process phys_footprint at every journal event and periodic 0.25-second sample. Peaks are sampled and exclude separate Core ML services; lifetime peak is separately labeled.",
+    "cpu": "Difference in processCPUSeconds snapshots from getrusage; includes logger and process threads, excludes separate Core ML services. Not measured GPU/ANE utilization or device battery consumption.",
+    "stages": "Inclusive event windows listed per stage. Partition-based windows exclude some inter-stage setup/readback; their durations need not sum to engine elapsed. CPU time can exceed wall time when threads run concurrently.",
+    "source": "App commit is the CI commit in receipt/environment. The separate upstreamVideoSourceRevision is model provenance, not the app revision."
+  },
+  "installation": {
+    "status": "succeeded",
+    "journalElapsedSeconds": 496.74240050000014,
+    "records": 2364,
+    "successfulCompilationOperations": 190,
+    "baseVideoPartitions": 168,
+    "attentionOverridePartitions": 18,
+    "audioPartitions": 4,
+    "distinctPartitionNames": 172,
+    "manifestDeclaredArchiveBytes": 11854618119,
+    "measurements": {
+      "startElapsedSeconds": 0.0010602500000231885,
+      "endElapsedSeconds": 496.74240050000014,
+      "intervalSeconds": 496.7413402500001,
+      "firstFootprintBytes": 35248512,
+      "lastFootprintBytes": 35625472,
+      "peakSampledFootprintBytes": 46897600,
+      "peakElapsedSeconds": 96.0881403333334,
+      "peakPartition": "text_encoder_3",
+      "processCPUSeconds": 246.456742,
+      "thermalStates": [
+        "nominal"
+      ]
+    }
+  },
+  "generation": {
+    "status": "succeeded",
+    "records": 20539,
+    "sequenceContiguous": true,
+    "journalElapsedSeconds": 1715.6019351250002,
+    "videoEngineElapsedSeconds": 1690.8460022083334,
+    "videoModelLoadSeconds": 250.13650358333348,
+    "videoModelPredictionSeconds": 949.4311349583309,
+    "audioInferenceSeconds": 23.166190500000084,
+    "audioCompositionSeconds": 0.26424054166682254,
+    "pausedSeconds": 0,
+    "failureEvents": 0,
+    "memoryWarningEvents": 0,
+    "measurements": {
+      "startElapsedSeconds": 0.0006603749998248531,
+      "endElapsedSeconds": 1715.6019351250002,
+      "intervalSeconds": 1715.6012747500004,
+      "firstFootprintBytes": 35641856,
+      "lastFootprintBytes": 38985472,
+      "peakSampledFootprintBytes": 1932178048,
+      "peakElapsedSeconds": 1512.2518766666667,
+      "peakPartition": "transformer_block_01",
+      "processCPUSeconds": 2365.271695,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    "processLifetimePeakAtStartBytes": 47929920,
+    "processLifetimePeakAtFinishBytes": 1934930560,
+    "allRecordedThermalStates": [
+      "nominal"
+    ],
+    "completedVideoPartitionNames": 168,
+    "missingExpectedVideoPartitions": [],
+    "completedAudioPartitionNames": 4,
+    "videoPredictionCalls": 3348,
+    "audioPredictionCalls": 11,
+    "audioPredictionsByPartition": {
+      "StableAudioT5MaskedFP32": 1,
+      "StableAudioNumberEmbedder": 1,
+      "StableAudioDiT_FP32": 8,
+      "StableAudioVAEDecoder": 1
+    },
+    "completedModelLoadCalls": 3359,
+    "modelBeginEndCountsMatched": true,
+    "firstImageDiffusionSteps": 4,
+    "motionDiffusionEvaluations": 81,
+    "totalDiffusionEvaluations": 85,
+    "generatedMotionUnitsCompleted": 27,
+    "conditionedInitialLatentUnits": 1,
+    "motionLatentUnitsCompleted": 28,
+    "decoderUnitsCompleted": 28,
+    "nativeDecodedFrames": 217,
+    "exportedFrames": 216,
+    "audioStartedAfterOriginalSave": true
+  },
+  "stages": [
+    {
+      "name": "first-image-text",
+      "boundary": "First through last matching partition operation",
+      "startElapsedSeconds": 0.4663135416665227,
+      "endElapsedSeconds": 5.650711791666481,
+      "intervalSeconds": 5.184398249999958,
+      "firstFootprintBytes": 41474560,
+      "lastFootprintBytes": 41638400,
+      "peakSampledFootprintBytes": 43702848,
+      "peakElapsedSeconds": 1.2525680416665637,
+      "peakPartition": "ssd_1b_text_encoder_layers_08_10",
+      "processCPUSeconds": 2.210117000000025,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "first-image-diffusion",
+      "boundary": "First through last matching partition operation",
+      "startElapsedSeconds": 5.664602999999943,
+      "endElapsedSeconds": 61.966255374999946,
+      "intervalSeconds": 56.301652375,
+      "firstFootprintBytes": 35822080,
+      "lastFootprintBytes": 35920512,
+      "peakSampledFootprintBytes": 319200448,
+      "peakElapsedSeconds": 36.25195504166663,
+      "peakPartition": "ssd_unet_up_blocks_1_attentions_0_transformer_blocks_0",
+      "processCPUSeconds": 117.005919,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "first-image-vae",
+      "boundary": "First through last matching partition operation",
+      "startElapsedSeconds": 61.97324974999992,
+      "endElapsedSeconds": 71.12357404166664,
+      "intervalSeconds": 9.15032429166672,
+      "firstFootprintBytes": 35887616,
+      "lastFootprintBytes": 36496192,
+      "peakSampledFootprintBytes": 1714793472,
+      "peakElapsedSeconds": 69.77633233333313,
+      "peakPartition": "ssd_vae_decoder_up_blocks_3_resnets_0",
+      "processCPUSeconds": 57.90059200000002,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "image-conditioning",
+      "boundary": "First through last matching partition operation",
+      "startElapsedSeconds": 71.27921387499987,
+      "endElapsedSeconds": 72.40727524999988,
+      "intervalSeconds": 1.1280613750000157,
+      "firstFootprintBytes": 37886528,
+      "lastFootprintBytes": 38067456,
+      "peakSampledFootprintBytes": 332537088,
+      "peakElapsedSeconds": 72.25189362499987,
+      "peakPartition": "image_encoder",
+      "processCPUSeconds": 5.718727000000001,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "motion-text",
+      "boundary": "First through last matching partition operation",
+      "startElapsedSeconds": 72.48173979166654,
+      "endElapsedSeconds": 80.24950291666664,
+      "intervalSeconds": 7.767763125000101,
+      "firstFootprintBytes": 41736832,
+      "lastFootprintBytes": 35953792,
+      "peakSampledFootprintBytes": 43866752,
+      "peakElapsedSeconds": 73.25187633333326,
+      "peakPartition": "text_encoder_layers_08_10",
+      "processCPUSeconds": 3.2539239999999836,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "motion-generation",
+      "boundary": "neodragon_motion_stage_started through neodragon_unit_completed",
+      "startElapsedSeconds": 80.40449520833317,
+      "endElapsedSeconds": 1546.8494420416669,
+      "intervalSeconds": 1466.4449468333337,
+      "firstFootprintBytes": 40540800,
+      "lastFootprintBytes": 613246464,
+      "peakSampledFootprintBytes": 1932178048,
+      "peakElapsedSeconds": 1512.2518766666667,
+      "peakPartition": "transformer_block_01",
+      "processCPUSeconds": 1914.709472,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "video-decoder-and-encode",
+      "boundary": "neodragon_decoder_started through neodragon_generation_completed",
+      "startElapsedSeconds": 1547.0597771666667,
+      "endElapsedSeconds": 1690.9511792500002,
+      "intervalSeconds": 143.89140208333356,
+      "firstFootprintBytes": 673162880,
+      "lastFootprintBytes": 640166592,
+      "peakSampledFootprintBytes": 957377472,
+      "peakElapsedSeconds": 1593.0023355416665,
+      "peakPartition": "decoder_stage_3",
+      "processCPUSeconds": 209.37107500000002,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "save-original",
+      "boundary": "video_save_begin through video_save_complete",
+      "startElapsedSeconds": 1690.9568896666665,
+      "endElapsedSeconds": 1691.3884603333331,
+      "intervalSeconds": 0.43157066666663013,
+      "firstFootprintBytes": 546792832,
+      "lastFootprintBytes": 45752128,
+      "peakSampledFootprintBytes": 546792832,
+      "peakElapsedSeconds": 1690.9568896666665,
+      "peakPartition": null,
+      "processCPUSeconds": 0.574978000000101,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "audio-generation-stage",
+      "boundary": "scene_audio_begin through scene_audio_composition_begin",
+      "startElapsedSeconds": 1691.412680958333,
+      "endElapsedSeconds": 1714.6790582499998,
+      "intervalSeconds": 23.266377291666686,
+      "firstFootprintBytes": 44506752,
+      "lastFootprintBytes": 37133888,
+      "peakSampledFootprintBytes": 574776192,
+      "peakElapsedSeconds": 1713.5340897916667,
+      "peakPartition": "StableAudioVAEDecoder",
+      "processCPUSeconds": 51.81229899999971,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "audio-composition-and-save",
+      "boundary": "scene_audio_composition_begin through scene_audio_complete",
+      "startElapsedSeconds": 1714.6790582499998,
+      "endElapsedSeconds": 1715.0840486666666,
+      "intervalSeconds": 0.4049904166668057,
+      "firstFootprintBytes": 37133888,
+      "lastFootprintBytes": 38968960,
+      "peakSampledFootprintBytes": 39542400,
+      "peakElapsedSeconds": 1715.0207329999998,
+      "peakPartition": null,
+      "processCPUSeconds": 0.5902790000000095,
+      "thermalStates": [
+        "nominal"
+      ]
+    },
+    {
+      "name": "post-composition-checks",
+      "boundary": "scene_audio_complete through finished",
+      "startElapsedSeconds": 1715.0840486666666,
+      "endElapsedSeconds": 1715.6019351250002,
+      "intervalSeconds": 0.517886458333578,
+      "firstFootprintBytes": 38968960,
+      "lastFootprintBytes": 38985472,
+      "peakSampledFootprintBytes": 39673472,
+      "peakElapsedSeconds": 1715.2554589166666,
+      "peakPartition": null,
+      "processCPUSeconds": 1.0573410000001786,
+      "thermalStates": [
+        "nominal"
+      ]
+    }
+  ],
+  "media": {
+    "durationSeconds": 9,
+    "width": 512,
+    "height": 320,
+    "fps": 24,
+    "cloudValidatedDecodedFrames": 216,
+    "cloudValidatedDistinctDecodedFrames": 216,
+    "originalCompressedVideoSamples": 216,
+    "combinedCompressedVideoSamples": 216,
+    "allCompressedPicturePayloadsPreserved": true,
+    "originalAudioTracks": 0,
+    "combinedAudioTracks": 1,
+    "audioSampleRate": 44100,
+    "audioChannels": 2,
+    "synthesizedAudioSampleFrames": 396900,
+    "audioDiffusionSteps": 8,
+    "cloudDecodedAudioRMS": 0.11636583511860905,
+    "independentNativeDecodedAudio": {
+      "absolutePeak": 0.9995907545089722,
+      "allFinite": true,
+      "channels": 2,
+      "decodedSampleFrames": 396900,
+      "firstPresentationSeconds": 0,
+      "lastDecodedEndSeconds": 9,
+      "rms": 0.11636583490162149,
+      "sampleRate": 44100,
+      "trackDurationSeconds": 8.952108843537415,
+      "trackStartSeconds": 0
+    },
+    "coverageNote": "Native PCM decoding verifies 396,900 stereo frames with decoded timestamps spanning 0-9 seconds. AVFoundation separately reports the audio track metadata duration as 8.952108843537415 seconds; this report does not equate that metadata field with decoded PCM coverage.",
+    "originalAttachment": {
+      "path": "build/QA-Build55/Cloud57/Attachments/A78073C2-16F6-4C8A-A419-C470CF04A462.mp4",
+      "bytes": 1784443,
+      "sha256": "e5321550e1c6ce9f1899cca934404b41c5494580059a5b963c7aa776b49cc3fd"
+    },
+    "combinedAttachment": {
+      "path": "build/QA-Build55/Cloud57/Attachments/25D08472-716A-46EC-9ADB-EB51C0CDB765.mp4",
+      "bytes": 2064184,
+      "sha256": "b9367c1ed21f13fc6a9e5dcb68ec04350944caee658d0df2a70d8401bc8fcab7"
+    },
+    "originalDeliveryCopy": {
+      "path": "build/QA-Build55/Deliverables/LocalFrames-Cloud57-9s-original.mp4",
+      "bytes": 1784443,
+      "sha256": "e5321550e1c6ce9f1899cca934404b41c5494580059a5b963c7aa776b49cc3fd"
+    },
+    "combinedDeliveryCopy": {
+      "path": "build/QA-Build55/Deliverables/LocalFrames-Cloud57-9s-with-audio.mp4",
+      "bytes": 2064184,
+      "sha256": "b9367c1ed21f13fc6a9e5dcb68ec04350944caee658d0df2a70d8401bc8fcab7"
+    },
+    "attachmentAndDeliveryHashesMatchCloudEvidence": true,
+    "exportScope": "The silent original and combined movie both survived as XCTest attachments and byte-identical local delivery copies. Physical-phone Files/Photos export and playback acceptance are separate."
+  },
+  "review": {
+    "method": "Subjective inspection of three silent-original frames at 0, 4 and 8 seconds, reported by the parent reviewer; not full playback or temporal scoring.",
+    "result": "Sailboat, lake and sunrise subject remains recognizable. At 8 seconds the hull/sail is darker; distant shoreline and water are increasingly blurred/banded, and the reflection is elongated/distorted.",
+    "audioListening": "No subjective soundtrack listening, audibility or relevance review was performed; RMS and decoded coverage are measured only."
+  },
+  "limitations": [
+    "This completed simulator run does not resolve physical-iPhone first-image or nine-second memory-pressure failures.",
+    "No inference speedup, phone memory reduction, visual-quality improvement, GPU/ANE utilization or battery result is claimed.",
+    "All 216 decoded frames being distinct is an integrity measurement, not evidence of coherent motion, anatomy or prompt adherence.",
+    "The visual review covers three frames; full temporal/playback scoring and soundtrack listening remain outstanding."
+  ],
+  "evidence": {
+    "consoleLog": {
+      "path": "build/QA-Build55/Cloud57/LocalFrames Build 57 Logs for LocalFrames test-without-building on iPhone 17 Pro Max (default runtime)/xcodebuild-test-without-building.log",
+      "bytes": 313728,
+      "sha256": "406309f5ff0a61babfc5064b6c996898ed79f50657421b6df141a491008fa88a"
+    },
+    "generationJournal": {
+      "path": "build/QA-Build55/Cloud57/Attachments/1ABB7B10-0406-4934-9F16-B5A4C565E232.jsonl",
+      "bytes": 7623238,
+      "sha256": "2c6457152fc3a11cfce5960cec58281f5493e50c0890eaaa0fc3a96242b106df"
+    },
+    "installationJournal": {
+      "path": "build/QA-Build55/Cloud57/Attachments/0203289F-B541-4196-B14E-4995DE4C890E.jsonl",
+      "bytes": 578516,
+      "sha256": "7b68e0b4ea0cdb0dbd0c9dfb78a1318c63afcf26c294fa94958398b97a5829d2"
+    },
+    "mediaEvidence": {
+      "path": "build/QA-Build55/Cloud57/Attachments/4DB95D24-00C6-4533-B95B-E8301231E196.json",
+      "bytes": 505,
+      "sha256": "b5f1ca51c2135b292d2828e9fc7f301f0a8576bdbb19e97932d33c1a666ea36b"
+    },
+    "nativeMediaInspection": {
+      "path": "build/QA-Build55/Cloud57/media-inspection.json",
+      "bytes": 1452,
+      "sha256": "766a3b0316a92c7cfa964b850ffcc54f2f35aa13e6888cec59ffcfb986955cf0"
+    },
+    "archives": [
+      {
+        "archive": "LocalFrames Build 57 Logs for LocalFrames test-without-building on iPhone 17 Pro Max (default runtime).zip",
+        "sha256": "dc7b151dbe21a69653e5cc007320f23b0230cb4a235f10e777d409e577339054",
+        "bytes": 42840,
+        "entries": 1,
+        "uncompressedBytes": 313728,
+        "unsafeEntries": 0
+      },
+      {
+        "archive": "LocalFrames Build 57 XCResult for LocalFrames test-without-building on iPhone 17 Pro Max (default runtime).xcresult.zip",
+        "sha256": "4156e322b49d751400e9eab24782221b41a904db6dc272fdb1e0a934d1b1afa1",
+        "bytes": 67243544,
+        "entries": 1849,
+        "uncompressedBytes": 66601499,
+        "unsafeEntries": 0
+      }
+    ],
+    "privacy": "Raw journals, attachments and movies remain under ignored build/. No prompt or private device identifier is copied into the tracked report."
+  }
+}
