@@ -71,3 +71,10 @@ A [developer-forum report](https://developer.apple.com/forums/thread/761405)
 describes a 120-minute total Cloud build limit; this is a reported service limit,
 not an assurance that the model can finish within it. Cloud remains a simulator
 functional test, not a physical iPhone GPU/ANE or memory/thermal benchmark.
+
+The manual **LOCAL FRAMES — Real Model 9s AV** workflow is test-only, with one
+simulator destination and no archive/distribution or automatic trigger. During
+post-clone, this exact workflow name aliases the new scheme to the previously
+indexed `LocalFrames` scheme in its disposable checkout; other workflows are
+unchanged. This bootstraps the plan before Cloud has indexed the new shared
+scheme. The normal regression/release workflow remains lightweight and separate.

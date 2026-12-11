@@ -48,17 +48,18 @@ final class FullModelCloudTests: XCTestCase {
             attach(generationURL)
         }
         let reporter = Reporter()
+        let report: @Sendable (GenerationProgress) -> Void = { reporter.report($0) }
         let worker = Task {
             let installer = NeodragonInstaller(root: root.appendingPathComponent("Video"))
-            try await installer.install(base, benchmark: installationLog, stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: reporter.report)
+            try await installer.install(base, benchmark: installationLog, stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: report)
             let baseDirectory = await installer.installed
             let variant = NeodragonInstaller(root: root.appendingPathComponent("Attention"))
             try await variant.install(attention, baseAt: baseDirectory, benchmark: installationLog,
-                                      stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: reporter.report)
+                                      stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: report)
             let variantDirectory = await variant.installed
             let audioInstaller = SceneAudioInstaller(root: root.appendingPathComponent("Audio"))
             try await audioInstaller.install(audio, benchmark: installationLog,
-                                             stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: reporter.report)
+                                             stage: { print("REAL_MODEL_INSTALL \($0.rawValue)") }, progress: report)
             let audioDirectory = await audioInstaller.installed
             try installationLog.finish(status: "succeeded")
             attach(installationURL)
@@ -81,11 +82,11 @@ final class FullModelCloudTests: XCTestCase {
                 library: library, control: control, benchmark: log, originalSaved: { original in
                     self.attach(library.videoURL(original.id), name: "nine-second-original.mp4")
                     self.attach(library.metadataURL(original.id), name: "nine-second-original.json")
-                }, progress: reporter.report) {
+                }, progress: report) {
                     let metrics = try await NeodragonEngine().generate(request, modelsAt: baseDirectory,
                         output: output, benchmark: log, control: control,
                         motionComputePolicy: .cpuCompatibility, attentionVariantAt: variantDirectory,
-                        progress: reporter.report)
+                        progress: report)
                     log.record("video_save_begin")
                     let saved = try await library.addNeodragon(temporaryURL: output, request: request,
                         metrics: metrics, requestedSceneAudio: audioRequest)
