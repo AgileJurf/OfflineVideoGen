@@ -1,0 +1,50 @@
+{
+  "buildNumber": 58,
+  "sourceBuildNumber": 55,
+  "sourceRevision": "27111cede3ffced673417749be19a4aacb390d4a",
+  "cloudBuildID": "3d3002d5-2dc3-4c28-b8b6-ea3b8ed6314c",
+  "workflow": "LOCAL FRAMES \u2014 Liquid Glass Development",
+  "workflowID": "b5b2a923-f100-49b0-9146-75def1f7df6d",
+  "branch": "codex/reliability-build55",
+  "xcode": "27.2 (27B52)",
+  "status": "Failed required UI tests; no distribution",
+  "actions": {
+    "test": "5fa4d35d-0fe4-4186-ac76-58815f78abce",
+    "analyze": "e3856632-7018-48c8-8778-f962617ff78b",
+    "archive": "d68b7dbb-01e3-4159-b8d6-bfec57dcafbe",
+    "internalDistribution": "001fa3c3-37db-49c6-b965-485e2ac9fc9f"
+  },
+  "internalGroup": "Personal Device Testing",
+  "publicDistribution": false,
+  "realModelInferenceIncluded": false,
+  "includedAllowanceBefore": "24h 14m; active runs may not yet be counted",
+  "physicalAcceptance": "Deferred at user request; phone reserved for other job",
+  "analyze": "Succeeded",
+  "archive": "Succeeded",
+  "test": "Failed",
+  "internalDistribution": "Not released",
+  "tests": {
+    "total": 95,
+    "passed": 84,
+    "skipped": 8,
+    "failed": 3,
+    "unitIntegrationPassed": 76,
+    "uiPassed": 8,
+    "uiFailed": 3,
+    "migrationTestsPassed": 19
+  },
+  "failures": [
+    {
+      "test": "testAppearanceAndReducedEffects",
+      "reason": "Test expected value Dark; recorded target has label Appearance, Dark and no value. Selection worked."
+    },
+    {
+      "test": "testGenerationPreferencesAreSharedAndPersistAfterRelaunch",
+      "reason": "Test expected value 5 seconds; recorded label is Duration, 5 seconds. Selection worked."
+    },
+    {
+      "test": "testRepeatedColdLaunchKeepsNavigationUsable",
+      "reason": "Test demanded12pt margin for fixed Generate; actual8pt clear gap passes nonoverlap. Screenshot inspected."
+    }
+  ]
+}

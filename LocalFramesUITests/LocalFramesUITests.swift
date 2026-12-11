@@ -41,12 +41,34 @@ final class LocalFramesUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(item.frame.minY, bounds.top)
         XCTAssertLessThanOrEqual(item.frame.maxY, bounds.bottom)
     }
+    @MainActor private func assertFixedGenerateVisible(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        // This safe-area control stays fixed while content scrolls. Cloud 58
+        // shows an 8-point gap; check its full frame against the actual tab edge.
+        let generate = app.buttons["generateButton"], tabs = app.tabBars.firstMatch
+        guard generate.waitForExistence(timeout: 5), tabs.waitForExistence(timeout: 5) else {
+            XCTFail("Generate and the native tab bar must be present", file: file, line: line); return
+        }
+        let navigation = app.navigationBars.firstMatch
+        let top = navigation.exists ? navigation.frame.maxY + 8 : app.frame.minY + 60
+        XCTAssertTrue(generate.isHittable, file: file, line: line)
+        XCTAssertTrue(app.frame.contains(generate.frame), "Generate must be fully within the app window", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(generate.frame.minY, top, file: file, line: line)
+        XCTAssertLessThanOrEqual(generate.frame.maxY, tabs.frame.minY, "Generate must not overlap the native tab bar", file: file, line: line)
+    }
     @MainActor private func capture(_ app: XCUIApplication, _ name: String) {
         let image = XCTAttachment(screenshot: app.screenshot()); image.name = name; image.lifetime = .keepAlways; add(image)
     }
     @MainActor private func assertValue(_ expected: String, of item: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", expected), object: item)
         XCTAssertEqual(XCTWaiter.wait(for: [matches], timeout: 5), .completed, "Expected control value: \(expected)", file: file, line: line)
+    }
+    @MainActor private func assertPickerSelection(_ expected: String, title: String, of item: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        // Cloud 58's native menu buttons expose "Appearance, Dark" and
+        // "Duration, 5 seconds" as labels, with no accessibility value.
+        // Match the complete selected label on this picker, not any menu option.
+        let label = title + ", " + expected
+        let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", label), object: item)
+        XCTAssertEqual(XCTWaiter.wait(for: [matches], timeout: 5), .completed, "Expected picker selection: \(label)", file: file, line: line)
     }
 
     @MainActor func testFourTabsAndNoUnsupportedGeneration() throws {
@@ -78,7 +100,7 @@ final class LocalFramesUITests: XCTestCase {
             create.tap()
             XCTAssertTrue(app.textFields["promptInput"].waitForExistence(timeout: 15))
             let generate = app.buttons["generateButton"]
-            reveal(generate, in: app)
+            assertFixedGenerateVisible(in: app)
             XCTAssertFalse(generate.isEnabled, "The isolated UI fixture has no production model")
             app.tabBars.buttons["Library"].tap()
             XCTAssertTrue(app.tabBars.buttons["Library"].isSelected)
@@ -146,9 +168,9 @@ final class LocalFramesUITests: XCTestCase {
         let app = launch(); app.tabBars.buttons["Settings"].tap()
         let appearance = app.buttons["appearancePicker"]
         reveal(appearance, in: app); appearance.tap(); app.buttons["Dark"].tap()
-        assertValue("Dark", of: appearance)
+        assertPickerSelection("Dark", title: "Appearance", of: appearance)
         capture(app, "Studio dark appearance")
-        appearance.tap(); app.buttons["Light"].tap(); assertValue("Light", of: appearance)
+        appearance.tap(); app.buttons["Light"].tap(); assertPickerSelection("Light", title: "Appearance", of: appearance)
         capture(app, "Studio light appearance")
         let reduce = app.switches["reducedEffectsToggle"]; reveal(reduce, in: app)
         assertValue("0", of: reduce)
@@ -161,7 +183,7 @@ final class LocalFramesUITests: XCTestCase {
         app.tabBars.buttons["Create"].tap(); capture(app, "Studio reduced effects Create")
         app.terminate(); app.launch()
         XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 15)); app.tabBars.buttons["Settings"].tap()
-        reveal(appearance, in: app); assertValue("Light", of: appearance)
+        reveal(appearance, in: app); assertPickerSelection("Light", title: "Appearance", of: appearance)
         reveal(reduce, in: app); assertValue("1", of: reduce)
         reveal(haptics, in: app); assertValue("0", of: haptics)
         capture(app, "Studio appearance and feedback preferences after relaunch")
@@ -170,12 +192,12 @@ final class LocalFramesUITests: XCTestCase {
         let originalFixture = app.launchEnvironment["LOCALFRAMES_UI_TEST_ID"]!
         app.terminate(); app.launchEnvironment["LOCALFRAMES_UI_TEST_ID"] = UUID().uuidString; app.launch()
         XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 15)); app.tabBars.buttons["Settings"].tap()
-        reveal(appearance, in: app); assertValue("System", of: appearance)
+        reveal(appearance, in: app); assertPickerSelection("System", title: "Appearance", of: appearance)
         reveal(reduce, in: app); assertValue("0", of: reduce)
         reveal(haptics, in: app); assertValue("1", of: haptics)
         app.terminate(); app.launchEnvironment["LOCALFRAMES_UI_TEST_ID"] = originalFixture; app.launch()
         XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 15)); app.tabBars.buttons["Settings"].tap()
-        reveal(appearance, in: app); assertValue("Light", of: appearance)
+        reveal(appearance, in: app); assertPickerSelection("Light", title: "Appearance", of: appearance)
         reveal(reduce, in: app); assertValue("1", of: reduce)
         reveal(haptics, in: app); assertValue("0", of: haptics)
     }
@@ -185,7 +207,7 @@ final class LocalFramesUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Create"].waitForExistence(timeout: 15)); app.tabBars.buttons["Create"].tap()
         let duration = app.buttons["durationPicker"]
         reveal(duration, in: app); duration.tap(); app.buttons["5 seconds"].tap()
-        assertValue("5 seconds", of: duration)
+        assertPickerSelection("5 seconds", title: "Duration", of: duration)
         let settings = app.buttons["advancedGenerationSettings"]
         reveal(settings, in: app, upward: false); settings.tap()
         let fixedSeed = app.switches["fixedSeedToggle"]
@@ -210,7 +232,7 @@ final class LocalFramesUITests: XCTestCase {
         assertValue("0", of: preferenceFixedSeed)
         app.terminate(); app.launch()
         XCTAssertTrue(app.tabBars.buttons["Create"].waitForExistence(timeout: 15)); app.tabBars.buttons["Create"].tap()
-        reveal(duration, in: app); assertValue("5 seconds", of: duration)
+        reveal(duration, in: app); assertPickerSelection("5 seconds", title: "Duration", of: duration)
         reveal(settings, in: app, upward: false); settings.tap()
         reveal(fixedSeed, in: app); assertValue("0", of: fixedSeed)
         XCTAssertFalse(seed.exists, "A disabled fixed seed must hide the seed editor in Create")

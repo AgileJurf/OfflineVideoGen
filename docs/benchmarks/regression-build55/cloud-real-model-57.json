@@ -5,15 +5,22 @@
   "workflowID": "03e90a1a-8e41-4690-bff5-d9785933273f",
   "branch": "codex/reliability-build55",
   "requestedRevision": "00fad56da32bc677aa676c5f4e08ad0f1e7bf0dd",
-  "status": "build-passed-tests-running-observed",
+  "status": "Succeeded; both real-model cases passed",
   "includedAllowanceBefore": "24h 14m",
   "physicalDevice": false,
-  "realModelGenerationPassed": false,
+  "realModelGenerationPassed": true,
   "archiveOrDistributionConfigured": false,
-  "notes": "Two ordered cases separate verified installation from the uninterrupted production AV job;1800 seconds each. No result yet.",
+  "notes": "Installation and genuine production nine-second video+audio/media acceptance passed in Xcode Cloud. Artifacts downloaded for detailed analysis. This is not physical-iPhone validation.",
   "observedRevision": "00fad56da32bc677aa676c5f4e08ad0f1e7bf0dd",
   "actionID": "809acaa0-7547-4c09-b781-85a57201c72b",
   "buildForTestingPassed": true,
   "buildForTestingSeconds": 29.5,
-  "xcode": "27.2 (27B52)"
+  "xcode": "27.2 (27B52)",
+  "installationTestPassed": true,
+  "installationTestDurationDisplayed": "8m 16.8s",
+  "generationTestDurationDisplayed": "28m 36.1s",
+  "testCounts": {
+    "passed": 2,
+    "failed": 0
+  }
 }

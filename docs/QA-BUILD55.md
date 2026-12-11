@@ -6,8 +6,10 @@ Last released build: **0.1.0 (54)**, revision `a489c384f222d8881824bb9c65c109a98
 **Current assessment:** confirmed diagnostic, media acceptance, development packaging,
 UI fixture and cleanup-recovery defects have fixes. Targeted Mac checks pass.
 The broader phone suite exposed the cleanup defect; final iOS retesting and the
-updated Cloud unit/UI/archive run are pending. Cloud 57 is running the real-model
-trial. Complete nine-second audiovisual generation has not passed current acceptance.
+updated Cloud unit/UI/archive run are pending. Cloud 57 has passed the genuine nine-second video-and-audio trial. Physical-device
+nine-second acceptance remains pending. Cloud 58 passed all unit/integration tests
+but three UI assertions failed; their observed accessibility/geometry assumptions
+are corrected for the next run.
 
 ## Scope and environment
 
@@ -63,7 +65,7 @@ acceptance uses decoded coverage rather than container duration alone.
 | Native pending-cleanup before/after | Eight failed checks before; zero after, two scenarios | Includes outside/later file preservation and recovery |
 | USB UI runner | Blocked before execution | Sharing authentication error 12 / response timeout |
 | Final signed iPhoneOS compilation | Passed | Local SDK validates fallback UI, not iOS 26+ APIs |
-| Updated Cloud unit/UI/analyze/archive | Pending | Routine tests do not download production weights |
+| Cloud 58 unit/UI/analyze/archive | 84 passed, eight skipped, three UI assertions failed; analysis/archive passed | All 19 migration tests passed; internal distribution blocked |
 
 A first USB UI invocation contained a mistyped selector; its corrected retry hit
 the same runner authentication failure. Neither counts as a UI pass. A sandboxed
@@ -82,7 +84,7 @@ It does not substitute fixture inference. Ordinary tests do not download models.
 | --- | --- | --- |
 | 55 | ac3f00a | Compilation failed: optimized SwiftPM VideoEngine lacked -enable-testing; no inference |
 | 56 | 693e819 | Compile passed (30.4 s); installation passed (557.316 s); 30-minute test timeout during motion unit 24/27; no decoded video/audio |
-| 57 | 00fad56 | Compile passed (29.5 s); staged installation and generation tests running |
+| 57 | 00fad56 | Passed both cases: installation 8m 16.8s; uninterrupted generation/media validation 28m 36.1s |
 
 Package testability is enabled only for the named real-model workflow; ordinary
 builds and Release archives keep their flags. Cloud 56's command imposed a
@@ -129,7 +131,7 @@ and are not published in Git.
 
 ## Remaining acceptance gates
 
-- Finish the Cloud real-model trial and review any actual video/audio output.
+- Inspect the completed Cloud57 original/audio output and detailed measured journal.
 - Run final migration, unit/UI, analysis and archive checks; distribute internally
   after the relevant checks pass. Record exact revision and results.
 - Complete physical nine-second AV, repeated jobs, cancellation, playback/export
@@ -152,7 +154,7 @@ workflow retains clean analysis, unit/UI tests, internal-only archive and Person
 Device Testing distribution. No production merge, external distribution or public
 App Store submission occurred.
 
-Latest observed allowance: **46m used / 24h 14m available** of the included 25h,
+Latest observed allowance: **1h 41m used / 23h 19m available** of the included 25h,
 resetting January 3. Running builds may not yet be counted. No paid allowance
 or service was purchased. Final release status and usage will be recorded after
 Cloud checks finish.
@@ -161,3 +163,31 @@ Raw evidence includes BeforeEvidence, AfterUnsandboxedEvidence,
 DeviceDiagnosticsRunpathFix.xcresult, device-unit-regression.log,
 MigrationDiagnosis.xcresult, MigrationNativeCheck/{before,after,validation}.json
 and downloaded Cloud bundles under ignored build/QA-Build55.
+
+Build **58** was started manually on the existing internal workflow for revision
+`27111cede3ffced673417749be19a4aacb390d4a`. Source identity was confirmed in
+App Store Connect. It includes final cleanup fixes and expanded UI/unit coverage;
+it does not download production models. [Run record](benchmarks/regression-build55/cloud-regression-58.json).
+
+Build 58 static analysis and signed archive have passed. Unit/UI tests are still
+running; internal distribution is queued behind those required tests.
+
+## Cloud 58 UI failure diagnosis and corrective rerun
+
+All 76 executed unit/integration tests passed, including 19 StudioTests and the
+cleanup recovery cases. Eight optional model tests were skipped. Eight of eleven
+UI cases passed. The three failures were confirmed incorrect test assumptions:
+
+- The native Appearance picker selected Dark and exposed `Appearance, Dark` as
+  its accessibility label, with no value. Duration similarly exposed `Duration,
+  5 seconds`. Exact selected-label assertions replace incorrect value checks;
+  all relaunch and independent-fixture persistence checks remain.
+- Generate ended at y=865; tab-bar top was y=873. A downloaded test-recording
+  frame confirms a fully visible button with an eight-point gap. The test had
+  required twelve points and repeatedly swiped a fixed control. A dedicated
+  check now verifies presence, hittability, full-window containment, original top
+  boundary and no tab-bar overlap. Disabled-state and scroll-row checks remain.
+
+No production UI was changed to accommodate these test corrections. The final
+UI-test source passes arm64 iPhoneOS typechecking; corrected Cloud runtime is
+pending. Build 58 was not released despite its successful signed archive.
