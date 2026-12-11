@@ -50,6 +50,19 @@ final class JobActivityLog: ObservableObject {
         buffer.append(elapsed: ProcessInfo.processInfo.systemUptime - started, message: message)
     }
     func flush() { let latest = buffer.snapshot(); if latest != entries { entries = latest } }
+    func restore(_ summary: BenchmarkSummary) {
+        guard !recording else { return }
+        buffer = JobActivityBuffer()
+        let elapsed = min(max(summary.elapsedSeconds, 0), 1_000_000_000)
+        for message in ["Previous generation · Build \(summary.appBuild) · \(summary.status)",
+                        summary.lastStage, summary.lastOperation.map { "Unfinished operation: " + $0 },
+                        summary.failure,
+                        summary.status == "interrupted" ? "The journal has no completion record. The termination cause is not proven, and unfinished diffusion cannot resume." : nil,
+                        "Full measurements remain in Settings → Frame Lab. Export Benchmark Files to keep a copy."].compactMap({ $0 }) {
+            buffer.append(elapsed: elapsed, message: message)
+        }
+        flush()
+    }
     func finish(_ message: String) {
         guard recording else { return }
         append(message); flush(); recording = false; refresh?.cancel(); refresh = nil

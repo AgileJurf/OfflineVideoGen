@@ -59,6 +59,23 @@ final class LocalFramesUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Install MOVD"].exists)
     }
 
+    @MainActor func testRepeatedColdLaunchKeepsNavigationUsable() throws {
+        let app = launch()
+        for attempt in 0..<3 {
+            if attempt > 0 { app.launch() }
+            let create = app.tabBars.buttons["Create"]
+            XCTAssertTrue(create.waitForExistence(timeout: 15))
+            create.tap()
+            XCTAssertTrue(app.textFields["promptInput"].waitForExistence(timeout: 15))
+            let generate = app.buttons["generateButton"]
+            reveal(generate, in: app)
+            XCTAssertFalse(generate.isEnabled, "The isolated UI fixture has no production model")
+            app.tabBars.buttons["Library"].tap()
+            XCTAssertTrue(app.tabBars.buttons["Library"].isSelected)
+            app.terminate()
+        }
+    }
+
     @MainActor func testKeyboardDismissalAndExpandedEditor() throws {
         let app = launch(), input = app.textFields["promptInput"]
         XCTAssertTrue(input.waitForExistence(timeout: 15)); reveal(input, in: app)

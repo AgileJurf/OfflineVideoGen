@@ -44,6 +44,7 @@ enum SceneGenerationJob {
             try metrics.validate(for: audioRequest)
             try await control.checkpoint(benchmark: benchmark)
             progress(.init(0, "Combining video and sound · original video saved"))
+            benchmark?.record("scene_audio_composition_begin", fields: ["originalVideoID": original.id.uuidString])
             let start = ProcessInfo.processInfo.systemUptime
             try await SceneAudioComposer.compose(video: library.videoURL(original.id), audio: audio,
                                                   output: combined, control: control)

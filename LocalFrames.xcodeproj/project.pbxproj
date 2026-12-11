@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A55000000000000000000201 /* FullModelCloudTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55000000000000000000101 /* FullModelCloudTests.swift */; };
 		A54000000000000000000201 /* MediaRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54000000000000000000101 /* MediaRegressionTests.swift */; };
 		A19000000000000000000004 /* neodragon-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A19000000000000000000003 /* neodragon-manifest.json */; };
 		A48000000000000000000002 /* neodragon-attention-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A48000000000000000000001 /* neodragon-attention-manifest.json */; };
@@ -64,6 +65,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A55000000000000000000101 /* FullModelCloudTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFramesTests/FullModelCloudTests.swift; sourceTree = "<group>"; };
 		A54000000000000000000101 /* MediaRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFramesTests/MediaRegressionTests.swift; sourceTree = "<group>"; };
 		A19000000000000000000003 /* neodragon-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "LocalFrames/Resources/neodragon-manifest.json"; sourceTree = "<group>"; };
 		A48000000000000000000001 /* neodragon-attention-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "LocalFrames/Resources/neodragon-attention-manifest.json"; sourceTree = "<group>"; };
@@ -149,6 +151,7 @@
 				B6D59F38FEA8F37A39C2261B /* StudioTests.swift */,
 				A51000000000000000000102 /* SceneAudioTests.swift */,
 				A54000000000000000000101 /* MediaRegressionTests.swift */,
+				A55000000000000000000101 /* FullModelCloudTests.swift */,
 				A51000000000000000000101 /* SceneGenerationJob.swift */,
 				A51000000000000000000103 /* SceneAudioInstaller.swift */,
 				83175051EC8511C2B003C5CA /* JobActivityLog.swift */,
@@ -335,6 +338,7 @@
 				FA5E62BA0F0D443743F5204B /* StudioTests.swift in Sources */,
 				A51000000000000000000202 /* SceneAudioTests.swift in Sources */,
 				A54000000000000000000201 /* MediaRegressionTests.swift in Sources */,
+				A55000000000000000000201 /* FullModelCloudTests.swift in Sources */,
 				09DAF5CEF579DFFB8EE764A1 /* LocalFramesTests/LocalFramesTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -415,7 +419,7 @@
 				CODE_SIGN_ENTITLEMENTS = LocalFrames/LocalFrames.entitlements;
 				INFOPLIST_FILE = LocalFrames/BackgroundTasks.plist;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 35TTQQ785M;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -478,7 +482,7 @@
 				CODE_SIGN_ENTITLEMENTS = LocalFrames/LocalFrames.entitlements;
 				INFOPLIST_FILE = LocalFrames/BackgroundTasks.plist;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 54;
+				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = 35TTQQ785M;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -554,6 +558,85 @@
 			};
 			name = Debug;
 		};
+		A55000000000000000000301 /* CloudInference */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = CloudInference;
+		};
+		A55000000000000000000302 /* CloudInference */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = LocalFrames/LocalFrames.entitlements;
+				INFOPLIST_FILE = LocalFrames/BackgroundTasks.plist;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 55;
+				DEVELOPMENT_TEAM = 35TTQQ785M;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Local Frames";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save videos you generate to your photo library.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agilejurf.localframes;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = CloudInference;
+		};
+		A55000000000000000000303 /* CloudInference */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 35TTQQ785M;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agilejurf.localframes.localframestests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LocalFrames.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LocalFrames";
+			};
+			name = CloudInference;
+		};
+		A55000000000000000000304 /* CloudInference */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 35TTQQ785M;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agilejurf.localframes.localframesuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = LocalFrames;
+			};
+			name = CloudInference;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -562,6 +645,7 @@
 			buildConfigurations = (
 				54778F05E6B8412662EFD343 /* Debug */,
 				07B6E960EE07A6A87D589D40 /* Release */,
+				A55000000000000000000302 /* CloudInference */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -571,6 +655,7 @@
 			buildConfigurations = (
 				ED8772ADEC3A6C25161BC957 /* Debug */,
 				00F209874A1F7309F6DCEAA7 /* Release */,
+				A55000000000000000000301 /* CloudInference */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -580,6 +665,7 @@
 			buildConfigurations = (
 				46CA3C7E5D03AD56F9929609 /* Debug */,
 				C96DDDC564B8A83221C71CB0 /* Release */,
+				A55000000000000000000304 /* CloudInference */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -589,6 +675,7 @@
 			buildConfigurations = (
 				740B3FAA934A344CA9BC8B62 /* Debug */,
 				497A786B77A803EADF4329DB /* Release */,
+				A55000000000000000000303 /* CloudInference */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

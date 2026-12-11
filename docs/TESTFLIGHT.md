@@ -2,20 +2,19 @@
 
 ## Recorded release and regression candidate
 
-The latest recorded release is **Local Frames 0.1.0 (53)**, source
-`cb7cd9abb2e1c8bff0996c203babbb1ff538b2a3`, distributed internally on November 30,
-2026. The existing **Personal Device Testing** group showed **Testing**. This
-status is historical; App Store Connect access was restored on December 10.
+The latest confirmed release is **Local Frames 0.1.0 (54)**, source
+`a489c384f222d8881824bb9c65c109a980ef707f`, distributed internally on December 10,
+2026. **Personal Device Testing** shows **Testing**, and What to Test notes were saved.
 
-Build 53 passed Xcode Cloud Analyze, Test and Archive with Xcode 27.2 (27B52):
-61 tests passed, five model-fixture tests were skipped, zero failed.
-[Recorded build results](benchmarks/neodragon-decoder-2026-11-30/cloud-build-53.json).
-These were simulator tests, not successful physical-iPhone generation.
+Build 54 passed Xcode Cloud Analyze, Test, Archive and internal distribution with
+Xcode 27.2 (27B52): **72 tests passed, five model-fixture tests skipped, zero failed**.
+[Recorded build results](benchmarks/regression-build54/cloud-build-54.json).
+These simulator checks do not certify physical-iPhone inference.
 
-The December 10 regression branch is `codex/regression-2026-12-10`. Its next build
-is a candidate until Cloud checks and internal distribution are confirmed.
-[Current QA results and blockers](QA-2026-12-10.md). Do not uninstall the existing
-app or remove working models to test an update.
+Build 55 is being prepared on `codex/reliability-build55`, including an explicitly
+requested real-model nine-second audiovisual Cloud trial. It is not released until
+its result is recorded and internal distribution is verified. See the
+[Build 55 QA report](QA-BUILD55.md). Do not uninstall the app or remove working models.
 
 ## Current engine and workflow
 

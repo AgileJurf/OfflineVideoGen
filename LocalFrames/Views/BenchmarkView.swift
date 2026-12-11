@@ -99,6 +99,12 @@ private struct BenchmarkSessionView: View {
         List {
             Section("Run") {
                 LabeledContent("Status", value: session.status)
+                LabeledContent("Requested duration", value: session.durationSeconds + " seconds")
+                LabeledContent("Audio stage", value: session.audioStatus)
+                if let stage = session.lastStage { LabeledContent("Last recorded stage", value: stage) }
+                if session.status == "interrupted" {
+                    Text("No completion record was saved. This does not prove a crash or its cause; the original journal is retained.").font(.caption).foregroundStyle(.orange)
+                }
                 LabeledContent("Model", value: session.modelRevision)
                 LabeledContent("Configuration", value: session.configuration)
                 LabeledContent("Seed", value: session.seed)
@@ -110,7 +116,11 @@ private struct BenchmarkSessionView: View {
                 LabeledContent(session.sessionLabel + " time", value: String(format: "%.2f s", session.elapsedSeconds))
                 LabeledContent("Model loading", value: String(format: "%.2f s", session.totalLoadSeconds))
                 LabeledContent("Model predictions", value: String(format: "%.2f s", session.totalPredictionSeconds))
-                LabeledContent("Peak sampled memory", value: ByteCountFormatter.string(fromByteCount: Int64(session.peakMemoryBytes), countStyle: .memory))
+                LabeledContent("Peak sampled memory", value: ByteCountFormatter.string(fromByteCount: Int64(clamping: session.peakMemoryBytes), countStyle: .memory))
+                if let available = session.minimumAvailableMemoryBytes {
+                    LabeledContent("Lowest sampled allocation headroom", value: ByteCountFormatter.string(fromByteCount: Int64(clamping: available), countStyle: .memory))
+                    Text("iOS advisory allocation headroom for this app, not total free device RAM or a safe allocation guarantee.").font(.caption).foregroundStyle(.secondary)
+                }
                 LabeledContent("Thermal states", value: session.thermalStates.sorted().joined(separator: ", "))
                 LabeledContent("Memory warnings", value: String(session.memoryWarnings))
                 LabeledContent("Completed diffusion evaluations", value: "\(session.completedSteps)/\(session.expectedEvaluations)")

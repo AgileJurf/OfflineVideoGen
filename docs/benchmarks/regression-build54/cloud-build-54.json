@@ -1,0 +1,35 @@
+{
+  "build": "0.1.0 (54)",
+  "sourceRevision": "a489c384f222d8881824bb9c65c109a980ef707f",
+  "cloudBuildID": "29964525-90c0-4ec3-b4dc-1cd174ac9281",
+  "testFlightBuildID": "9ce69876-7ee9-48f6-8c77-afdb6e4e4ec0",
+  "xcode": "27.2 (27B52)",
+  "sdk": "iOS 27.2",
+  "destination": "iPhone 17 Pro Max simulator",
+  "workflow": "LOCAL FRAMES \u2014 Liquid Glass Development",
+  "analyze": "Succeeded",
+  "test": "Succeeded",
+  "archive": "Succeeded",
+  "internalDistribution": "Succeeded",
+  "tests": {
+    "passed": 72,
+    "skipped": 5,
+    "failed": 0,
+    "groups": {
+      "LocalFramesTests": 27,
+      "LocalFramesUITests": 8,
+      "MediaRegressionTests": 10,
+      "SceneAudioTests": 10,
+      "StudioTests": 17
+    }
+  },
+  "usageMinutesDisplayed": 11,
+  "durationMinutesDisplayed": 9,
+  "queuedSecondsDisplayed": 10,
+  "testFlightStatus": "Testing",
+  "internalGroup": "Personal Device Testing",
+  "testNotes": "Saved",
+  "evidenceSource": "App Store Connect visible UI verified December 10, 2026",
+  "physicalDeviceValidation": "Pending; nine-second failure unresolved",
+  "publicDistribution": false
+}

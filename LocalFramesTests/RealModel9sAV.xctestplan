@@ -1,0 +1,37 @@
+{
+  "configurations": [
+    {
+      "id": "A5F73766-EFBC-4AE7-844E-A40EF2265601",
+      "name": "Real models, one 9-second audio/video job",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "codeCoverage": false,
+    "testTimeoutsEnabled": true,
+    "defaultTestExecutionTimeAllowance": 5400,
+    "maximumTestExecutionTimeAllowance": 5400,
+    "testRepetitionMode": "none",
+    "environmentVariableEntries": [
+      {
+        "key": "LOCALFRAMES_REAL_NINE_SECOND_AV",
+        "value": "download-and-run-once",
+        "isEnabled": true
+      }
+    ]
+  },
+  "testTargets": [
+    {
+      "parallelizable": false,
+      "selectedTests": [
+        "FullModelCloudTests/testNineSecondVideoWithRealAudio()"
+      ],
+      "target": {
+        "containerPath": "container:LocalFrames.xcodeproj",
+        "identifier": "83CA339196238D2F2979607C",
+        "name": "LocalFramesTests"
+      }
+    }
+  ],
+  "version": 1
+}

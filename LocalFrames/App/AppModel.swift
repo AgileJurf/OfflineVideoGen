@@ -193,6 +193,11 @@ final class AppModel: ObservableObject {
             await recoverUncommittedVideos()
             await publishExports()
             ready = true
+            let directory = benchmarkDirectory
+            if FileManager.default.fileExists(atPath: directory.path),
+               let summary = try? await Task.detached(priority: .utility, operation: { try BenchmarkSummary.latestGeneration(in: directory) }).value {
+                if jobStartedAt == nil { jobLog.restore(summary) }
+            }
         } catch { errorMessage = "Preparation could not finish: " + error.localizedDescription; loaded = false }
     }
     private func refreshInstallation() async {
@@ -327,8 +332,11 @@ final class AppModel: ObservableObject {
                             do {
                                 try Task.checkCancellation()
                                 report(.init(1, "Verifying and saving original video"))
-                                return try await self.library.addNeodragon(temporaryURL: output, request: request, metrics: metrics,
+                                log.record("video_save_begin")
+                                let saved = try await self.library.addNeodragon(temporaryURL: output, request: request, metrics: metrics,
                                     conditioning: condition, upstreamDetailPrompt: detailConditioning, requestedSceneAudio: audioRequest)
+                                log.record("video_save_complete", fields: ["originalVideoID": saved.id.uuidString])
+                                return saved
                             } catch {
                                 // Inference finished. Preserve this output even if
                                 // metadata, storage or acceptance prevents a save.

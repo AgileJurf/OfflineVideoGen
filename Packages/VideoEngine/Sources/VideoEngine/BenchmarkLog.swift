@@ -111,6 +111,11 @@ public final class BenchmarkLog: @unchecked Sendable {
             var data = try encoder.encode(entry)
             data.append(0x0A)
             try handle.write(contentsOf: data)
+            // Rare failure boundaries deserve durable evidence; do not add a
+            // synchronous flush to every prediction or periodic memory sample.
+            if ["memory_warning", "failure", "scene_audio_failed", "background_expired"].contains(event) {
+                try handle.synchronize()
+            }
         } catch { writeFailure = error.localizedDescription }
         if event == "end" || event == "failure" { activePartition = nil; activePhase = nil }
     }

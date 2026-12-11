@@ -165,6 +165,46 @@ final class MediaRegressionTests: XCTestCase {
         }
     }
 
+    func testNineSecondMovieSavesAndReopensWithRequestedMetadata() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let output = root.appendingPathComponent("nine-second-fixture.mp4")
+        try await movie(at: output, seconds: 9)
+        let library = VideoLibrary(root: root.appendingPathComponent("Library"))
+        let item = try await library.addNeodragon(temporaryURL: output,
+            request: .init(prompt: "Synthetic media regression fixture; not AI inference", duration: 9, seed: 42), metrics: metrics())
+        let records = try await library.list()
+        XCTAssertEqual(records.map(\.id), [item.id])
+        XCTAssertEqual(records.first?.duration, 9)
+        try await VideoMediaValidation.validate(library.videoURL(item.id), width: 512, height: 320, fps: 24, seconds: 9)
+    }
+
+    func testPresentButShortSoundtrackCannotPassMediaAcceptance() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let videoURL = root.appendingPathComponent("picture.mp4"), soundURL = root.appendingPathComponent("tone.wav")
+        try await movie(at: videoURL)
+        try SceneAudioTests.writeTone(soundURL, seconds: 1)
+        let video = AVURLAsset(url: videoURL), audio = AVURLAsset(url: soundURL)
+        let pictures = try await video.loadTracks(withMediaType: .video), sounds = try await audio.loadTracks(withMediaType: .audio)
+        let composition = AVMutableComposition()
+        let v = try XCTUnwrap(composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid))
+        let a = try XCTUnwrap(composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid))
+        try v.insertTimeRange(.init(start: .zero, duration: CMTime(seconds: 2, preferredTimescale: 600)), of: XCTUnwrap(pictures.first), at: .zero)
+        try a.insertTimeRange(.init(start: .zero, duration: CMTime(seconds: 1, preferredTimescale: 600)), of: XCTUnwrap(sounds.first), at: .zero)
+        let output = root.appendingPathComponent("incomplete-sound.mp4")
+        let exporter = try XCTUnwrap(AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetHighestQuality))
+        try await exporter.export(to: output, as: .mp4)
+        let tracks = try await AVURLAsset(url: output).loadTracks(withMediaType: .audio)
+        XCTAssertEqual(tracks.count, 1, "A soundtrack header is present, but duration is wrong")
+        do {
+            try await VideoMediaValidation.validate(output, width: 512, height: 320, fps: 24, seconds: 2, hasAudio: true)
+            XCTFail("A partial soundtrack was accepted as a complete audiovisual job")
+        } catch let error as GenerationError {
+            guard case .encodingFailed(let message) = error else { return XCTFail("Unexpected error: \(error)") }
+            XCTAssertTrue(message.contains("soundtrack"), message)
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: output.path), "Acceptance never deletes the original evidence")
+    }
+
     func testDecodedInvalidRequestFailsBeforeModelLoading() async throws {
         let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
         for (prompt, duration) in [("  ", 2), (String(repeating: "a", count: 501), 2), ("A sailboat", 99)] {
@@ -182,5 +222,102 @@ final class MediaRegressionTests: XCTestCase {
                 }
             } catch { XCTFail("Request reached model-file loading: \(error)") }
         }
+    }
+}
+
+@MainActor
+final class DiagnosticRegressionTests: XCTestCase {
+    private func directory() throws -> URL {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("LocalFrames-Diagnostics-QA-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        return root
+    }
+    private func log(_ root: URL, name: String = "generation-fixture.jsonl") throws -> BenchmarkLog {
+        try BenchmarkLog(url: root.appendingPathComponent(name), kind: "generation",
+            metadata: ["appBuild":"55", "durationSeconds":"9", "requestedSceneAudio":"true"], sampleInterval: 100)
+    }
+
+    func testMemoryCancellationRetainsTheReportedStage() throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let journal = try log(root)
+        journal.record("memory_warning", fields: ["visibleStage":"Motion unit 27 stage 3"])
+        try journal.finish(status: "cancelled")
+        let result = try BenchmarkSummary.read(root.appendingPathComponent("generation-fixture.jsonl"))
+        XCTAssertEqual(result.status, "cancelled"); XCTAssertEqual(result.memoryWarnings, 1)
+        XCTAssertEqual(result.errorCategory, "memory-pressure")
+        XCTAssertTrue(result.failure?.contains("Motion unit 27 stage 3") == true)
+    }
+
+    func testPartialAudioFailureRetainsItsSpecificError() throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let journal = try log(root)
+        journal.record("scene_audio_begin")
+        journal.record("scene_audio_failed", fields: ["error":"fixture audio decode failure", "errorCategory":"audio"])
+        try journal.finish(status: "partial", fields: ["audioStatus":"failed"])
+        let result = try BenchmarkSummary.read(root.appendingPathComponent("generation-fixture.jsonl"))
+        XCTAssertEqual(result.status, "partial"); XCTAssertEqual(result.audioStatus, "failed")
+        XCTAssertTrue(result.failure?.contains("fixture audio decode failure") == true)
+    }
+
+    func testFinalWrapperCannotEraseTheFailingPartition() throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let journal = try log(root)
+        let start = journal.begin("transformer_block_17", phase: "predict")
+        journal.end("transformer_block_17", phase: "predict", started: start,
+            error: NSError(domain: "com.apple.CoreML", code: 1, userInfo: [NSLocalizedDescriptionKey:"specific fixture failure"]))
+        try journal.finish(status: "failed", fields: ["error":"generic wrapper", "errorCategory":"other"])
+        let result = try BenchmarkSummary.read(root.appendingPathComponent("generation-fixture.jsonl"))
+        XCTAssertEqual(result.errorCategory, "inference")
+        XCTAssertTrue(result.failure?.contains("transformer_block_17") == true)
+    }
+
+    func testDamagedJournalDoesNotHideHealthySessions() throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let journal = try log(root); try journal.finish(status: "succeeded")
+        let bad = root.appendingPathComponent("generation-damaged.jsonl")
+        let bytes = Data(repeating: 65, count: 300_000); try bytes.write(to: bad)
+        let sessions = try BenchmarkSummary.list(in: root)
+        XCTAssertEqual(sessions.count, 2)
+        XCTAssertTrue(sessions.contains { $0.status == "succeeded" })
+        XCTAssertTrue(sessions.contains { $0.id == bad.lastPathComponent && $0.status == "unreadable" })
+        XCTAssertEqual(try Data(contentsOf: bad), bytes)
+    }
+
+    func testNineSecondJournalSeparatesVideoStageFromPendingSound() throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let journal = try log(root)
+        journal.record("neodragon_decoder_unit_completed", fields: ["completedUnits":"23", "totalUnits":"28", "decodedFrames":"177"])
+        try journal.finish(status: "failed", fields: ["error":"fixture decode failure"])
+        let result = try BenchmarkSummary.read(root.appendingPathComponent("generation-fixture.jsonl"))
+        XCTAssertEqual(result.durationSeconds, "9")
+        XCTAssertEqual(result.lastStage, "Decoding video · 23/28 latent units")
+        XCTAssertEqual(result.audioStatus, "requested; not started")
+    }
+
+    func testRelaunchRestoresLastJobWithoutRestartingInference() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let model = AppModel(root: root)
+        let journal = try log(model.benchmarkDirectory)
+        journal.record("memory_warning", fields: ["visibleStage":"Motion unit 27 stage 3"])
+        try journal.finish(status: "cancelled")
+        await model.load()
+        XCTAssertTrue(model.ready); XCTAssertFalse(model.working); XCTAssertFalse(model.jobLog.recording)
+        XCTAssertTrue(model.jobLog.entries.contains { $0.message.contains("Motion unit 27 stage 3") })
+        let snapshot = model.jobLog.entries
+        await model.load(); XCTAssertEqual(model.jobLog.entries, snapshot)
+        model.jobLog.start(); model.jobLog.append("New active job")
+        model.jobLog.restore(try BenchmarkSummary.read(model.benchmarkDirectory.appendingPathComponent("generation-fixture.jsonl")))
+        XCTAssertFalse(model.jobLog.entries.contains { $0.message.contains("Previous generation") })
+        model.jobLog.finish("Test finished")
+    }
+
+    func testSuccessfulRunDoesNotBecomeFailureBecauseOfAnEarlierWarning() throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let journal = try log(root)
+        journal.record("memory_warning", fields: ["visibleStage":"Recorded warning"])
+        try journal.finish(status: "succeeded")
+        let result = try BenchmarkSummary.read(root.appendingPathComponent("generation-fixture.jsonl"))
+        XCTAssertEqual(result.status, "succeeded"); XCTAssertNil(result.failure)
+        XCTAssertEqual(result.memoryWarnings, 1)
     }
 }

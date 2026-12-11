@@ -157,6 +157,22 @@ final class SceneAudioTests: XCTestCase {
         }
     }
 
+    func testNineSecondFixtureAudioJobPreservesOriginalAndFullDuration() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let library = VideoLibrary(root: root.appendingPathComponent("Library"))
+        let request = try SceneAudioRequest(prompt: prompt, duration: 9, seed: 42)
+        let outcome = try await SceneGenerationJob.run(audioRequest: request, provider: FixtureAudio(), temporaryDirectory: root,
+            library: library, control: nominalControl(), benchmark: nil, originalSaved: { _ in }, progress: { _ in }) {
+                try await self.saveFixtureVideo(root: root, library: library, request: request)
+            }
+        guard case .withSound(let original, let combined) = outcome else { return XCTFail("Nine-second media fixture did not complete") }
+        XCTAssertEqual(original.duration, 9); XCTAssertEqual(combined.sceneAudio?.metrics.sampleFrames, 396_900)
+        let originalSamples = try await compressedSamples(library.videoURL(original.id))
+        let combinedSamples = try await compressedSamples(library.videoURL(combined.id))
+        XCTAssertEqual(originalSamples.count, 216); XCTAssertEqual(originalSamples, combinedSamples)
+        try await VideoMediaValidation.validate(library.videoURL(combined.id), width: 512, height: 320, fps: 24, seconds: 9, hasAudio: true)
+    }
+
     func testAudioPreflightFailureDoesNotStartVideo() async throws {
         let root = try directory()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -235,11 +251,12 @@ final class SceneAudioTests: XCTestCase {
         // Match the metadata written by the real library, without retaining a
         // full video's worth of uncompressed fixture tensors.
         let encoder = try VideoEncoder(output: movie, width: 512, height: 320, fps: 24)
-        for frame in 0..<48 {
+        let frameCount = request.duration * 24
+        for frame in 0..<frameCount {
             let values = [Float32](repeating: Float32(frame % 8) / 4 - 1, count: 3 * 512 * 320)
-            try await encoder.append(MLShapedArray(scalars: values, shape: [1, 3, 1, 320, 512]), limit: 48)
+            try await encoder.append(MLShapedArray(scalars: values, shape: [1, 3, 1, 320, 512]), limit: frameCount)
         }
-        try await encoder.finish(expectedFrames: 48)
+        try await encoder.finish(expectedFrames: frameCount)
         let metrics = try JSONDecoder().decode(GenerationMetrics.self, from: Data("""
         {"elapsedSeconds":0,"peakSampledMemoryBytes":0,"thermalStates":[],"environment":"synthetic-media-fixture-NOT-AI","modelRevision":"\(NeodragonModel.weightsRevision)"}
         """.utf8))
