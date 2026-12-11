@@ -10,11 +10,10 @@ recorded run is Build 53 at `cb7cd9a`, using Xcode 27.2 (27B52), iOS 27.2 and an
 iPhone 17 Pro Max simulator. Analyze/Test/Archive/distribution passed; 61 tests
 passed and five model-fixture tests were skipped.
 
-The candidate branch is `codex/regression-2026-12-10`. Before another Cloud run,
-restore App Store Connect access and verify the current included compute-hour
-allowance. The last recorded allowance predates the December reset and cannot
-establish today's availability. No new Cloud build has been triggered for this
-regression while access is blocked. Do not buy compute or duplicate the app.
+The candidate branch is `codex/regression-2026-12-10`. On December 10, App Store
+Connect access was restored and the current allowance showed **25h 0m available,
+0m used**, resetting January 3. One manually selected regression build is planned.
+Do not buy compute or duplicate the app.
 
 [View existing builds](https://appstoreconnect.apple.com/teams/74071065-09b9-4ec3-892d-f3f4fd3eb8ab/xcode-cloud/products/0520A902-29E3-4557-8FD7-6AA8988BCCD7/groups)
 requires account access. See [internal distribution and device checks](TESTFLIGHT.md)

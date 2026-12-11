@@ -5,7 +5,7 @@
 The latest recorded release is **Local Frames 0.1.0 (53)**, source
 `cb7cd9abb2e1c8bff0996c203babbb1ff538b2a3`, distributed internally on November 30,
 2026. The existing **Personal Device Testing** group showed **Testing**. This
-status is historical; App Store Connect access is currently unavailable.
+status is historical; App Store Connect access was restored on December 10.
 
 Build 53 passed Xcode Cloud Analyze, Test and Archive with Xcode 27.2 (27B52):
 61 tests passed, five model-fixture tests were skipped, zero failed.
