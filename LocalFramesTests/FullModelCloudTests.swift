@@ -6,11 +6,12 @@ import XCTest
 @testable import LocalFrames
 @testable import VideoEngine
 
-/// Opt-in staged installation, then ONE uninterrupted production video/audio job.
-/// Run both cases in lexical order, without parallelization or retries. An install
-/// pass is not AV acceptance; test02 is the Cloud generation acceptance case.
-/// Ordinary tests skip both Cloud cases before creating files or downloading models.
-/// test03 is separately gated for installed physical-device models and never downloads.
+/// Opt-in staged installation followed by explicitly selected real-model cases,
+/// in lexical order without parallelization or retries. Installation alone is
+/// not generation acceptance. Ordinary tests skip expensive Cloud cases before
+/// downloading models. test02 is the production nine-second AV case; test04 and
+/// test05 are separately gated quality experiments, not validated app settings.
+/// test03 uses installed physical-device models and never downloads.
 @MainActor
 final class FullModelCloudTests: XCTestCase {
     private static let trialID = UUID().uuidString
@@ -153,6 +154,95 @@ final class FullModelCloudTests: XCTestCase {
         try await runAVJob(duration: duration, root: root, baseDirectory: baseDirectory, variantDirectory: variantDirectory,
                            audioDirectory: audioDirectory, installed: installed, environment: environment, physical: true)
         #endif
+    }
+
+    /// A short, explicitly experimental preview of genuine single-frame
+    /// continuation. This is not the production nine-second acceptance case.
+    func test05FourSecondContinuationPilot() async throws {
+        try requireOptIn()
+        guard ProcessInfo.processInfo.environment["LOCALFRAMES_FOUR_SECOND_CONTINUATION_PILOT"] == "1" else {
+            throw XCTSkip("Genuine single-frame continuation pilot is opt-in")
+        }
+        executionTimeAllowance = 1_800
+        let root = Self.trialRoot
+        defer { try? FileManager.default.removeItem(at: root) }
+        let base = try NeodragonManifest.bundled(), attention = try NeodragonManifest.bundled(attentionTrial: true)
+        let audio = try SceneAudioManifest.bundled()
+        let receiptURL = root.appendingPathComponent("installation-receipt.json")
+        let receiptData = try Data(contentsOf: receiptURL)
+        guard receiptData.count < 65_536 else { throw Self.handoffError("Installation receipt is oversized") }
+        let receipt = try JSONDecoder().decode(InstallationReceipt.self, from: receiptData)
+        try receipt.validate(expected: Self.identity(base: base, attention: attention, audio: audio),
+            journalSHA256: FileIntegrity.sha256(root.appendingPathComponent("installation.jsonl")))
+        _ = try Self.validateInstalled(root: root, base: base, attention: attention, audio: audio)
+        let jobRoot = root.appendingPathComponent("ContinuationPilot")
+        try FileManager.default.createDirectory(at: jobRoot, withIntermediateDirectories: true)
+        let evidence = jobRoot.appendingPathComponent("Evidence")
+        let journal = jobRoot.appendingPathComponent("generation.jsonl")
+        let prefix = "four-second-continuation-pilot"
+        defer {
+            attach(journal, name: prefix + "-generation.jsonl")
+            for file in (try? FileManager.default.contentsOfDirectory(at: evidence, includingPropertiesForKeys: nil)) ?? [] {
+                attach(file, name: prefix + "-" + file.lastPathComponent)
+            }
+        }
+        var metadata = try environment(root: root, base: base, attention: attention, audio: audio,
+            stage: "experimental-single-frame-continuation-pilot", duration: 4)
+        metadata["workflow"] = "One four-second video-only pilot; existing models, no production setting changes"
+        metadata["qualityStatus"] = "Unvalidated; successful encoding is not visual acceptance"
+        metadata["control"] = "First segment uses noise bank 28 to match the Cloud60 nine-second prefix"
+        metadata["secondSegmentPosteriorSeed"] = "43"
+        metadata["requestedSceneAudio"] = "false"
+        metadata["downloadPolicy"] = "Only installation test downloads; pilot uses installed models only"
+        attach(try JSONEncoder().encode(metadata), name: prefix + "-environment.json")
+        attach(receiptURL, name: prefix + "-installation-receipt.json")
+        let log = try BenchmarkLog(url: journal, kind: "generation", metadata: metadata)
+        let reporter = Reporter(checkpoint: { name in self.attachJournalSnapshot(journal, name: prefix + "-" + name) })
+        let progress: @Sendable (GenerationProgress) -> Void = { reporter.report($0) }
+        let control = GenerationControl()
+        try await monitored(log: log, reporter: reporter, stage: "CONTINUATION_PILOT") { [self] in
+            let request = try NeodragonGenerationRequest(prompt: Self.prompt, duration: 4, seed: 42)
+            let result = try await NeodragonContinuationPilot.generate(request,
+                modelsAt: root.appendingPathComponent("Video/Installed"),
+                attentionVariantAt: root.appendingPathComponent("Attention/Installed"),
+                output: jobRoot.appendingPathComponent("generated.mp4"), evidenceDirectory: evidence,
+                firstNoiseBankLatentFrames: 28, benchmark: log, control: control,
+                computeOnCPUOnly: true, progress: progress)
+            let libraryRoot = jobRoot.appendingPathComponent("Library")
+            let library = VideoLibrary(root: libraryRoot)
+            let saved = try await library.addNeodragon(temporaryURL: result.videoURL, request: request, metrics: result.metrics)
+            let videoURL = library.videoURL(saved.id)
+            // Attach completed evidence before any control/quality assertion.
+            self.attach(videoURL, name: prefix + ".mp4")
+            self.attach(library.metadataURL(saved.id), name: prefix + "-metadata.json")
+            try await VideoMediaValidation.validate(videoURL, width: 512, height: 320, fps: 24, seconds: 4, hasAudio: false)
+            let decoded = try await Self.pictureHashes(videoURL, decoded: true)
+            guard decoded.count == 96, Set(decoded).count == 96, result.rawFrameHashes.count == 96 else {
+                throw GenerationError.encodingFailed("Continuation pilot must contain 96 distinct real frames")
+            }
+            let reopened = try await VideoLibrary(root: libraryRoot).list()
+            guard reopened.count == 1, reopened.first?.id == saved.id else {
+                throw GenerationError.encodingFailed("Continuation pilot could not be reopened from the library")
+            }
+            let exports = LocalExports(root: jobRoot.appendingPathComponent("Exports"), historyURL: jobRoot.appendingPathComponent("exports.json"))
+            let copied = try await exports.publish([.init(url: videoURL, folder: .videos, filename: prefix + ".mp4")])
+            guard let copy = copied.first, try FileIntegrity.sha256(copy) == FileIntegrity.sha256(videoURL) else {
+                throw GenerationError.encodingFailed("Continuation pilot export differs from the generated movie")
+            }
+            // These identities come from the completed, pinned Cloud60 capture.
+            // The pilot explicitly preserves that run's first noise allocation.
+            guard result.firstSevenLatentsSHA256 == "85beb9b7749d491f9fe8d98ac95d8fde98d8874eca8eb89ef38300874f3ed9b6",
+                  result.rawFrameHashes[0] == "67bec3c61ec4d3233322822fe3c8d427365ec5263d25fd1e8077cf37a36f773a",
+                  result.rawFrameHashes[24] == "446ccbb1fe290f0357e14d832473f078217b76e53b78dac1bf577c2139dbaaa4" else {
+                throw Self.handoffError("The continuation pilot did not reproduce the Cloud60 control prefix. Evidence is retained; do not attribute differences solely to continuation.")
+            }
+            let fields = ["scope": "Four-second pilot only; nine-second quality and physical device not validated",
+                          "videoSHA256": try FileIntegrity.sha256(videoURL), "decodedFrames": String(decoded.count),
+                          "controlPrefix": "bit-identical to Cloud60 at first seven latents and raw frames 0,24",
+                          "qualityReview": "Human review of reflection, detail, motion and the join remains required"]
+            attach(try JSONEncoder().encode(fields), name: prefix + "-media-evidence.json")
+            try log.finish(status: "succeeded", fields: fields)
+        }
     }
 
     private func runAVJob(duration: Int, root: URL, baseDirectory: URL, variantDirectory: URL, audioDirectory: URL,

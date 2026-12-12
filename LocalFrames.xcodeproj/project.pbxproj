@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A61000000000000000000201 /* NeodragonContinuationPilot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61000000000000000000101 /* NeodragonContinuationPilot.swift */; };
 		A55000000000000000000201 /* FullModelCloudTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55000000000000000000101 /* FullModelCloudTests.swift */; };
 		A54000000000000000000201 /* MediaRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54000000000000000000101 /* MediaRegressionTests.swift */; };
 		A19000000000000000000004 /* neodragon-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A19000000000000000000003 /* neodragon-manifest.json */; };
@@ -65,6 +66,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A61000000000000000000101 /* NeodragonContinuationPilot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFramesTests/NeodragonContinuationPilot.swift; sourceTree = "<group>"; };
 		A55000000000000000000101 /* FullModelCloudTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFramesTests/FullModelCloudTests.swift; sourceTree = "<group>"; };
 		A54000000000000000000101 /* MediaRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFramesTests/MediaRegressionTests.swift; sourceTree = "<group>"; };
 		A19000000000000000000003 /* neodragon-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "LocalFrames/Resources/neodragon-manifest.json"; sourceTree = "<group>"; };
@@ -152,6 +154,7 @@
 				A51000000000000000000102 /* SceneAudioTests.swift */,
 				A54000000000000000000101 /* MediaRegressionTests.swift */,
 				A55000000000000000000101 /* FullModelCloudTests.swift */,
+				A61000000000000000000101 /* NeodragonContinuationPilot.swift */,
 				A51000000000000000000101 /* SceneGenerationJob.swift */,
 				A51000000000000000000103 /* SceneAudioInstaller.swift */,
 				83175051EC8511C2B003C5CA /* JobActivityLog.swift */,
@@ -339,6 +342,7 @@
 				A51000000000000000000202 /* SceneAudioTests.swift in Sources */,
 				A54000000000000000000201 /* MediaRegressionTests.swift in Sources */,
 				A55000000000000000000201 /* FullModelCloudTests.swift in Sources */,
+				A61000000000000000000201 /* NeodragonContinuationPilot.swift in Sources */,
 				09DAF5CEF579DFFB8EE764A1 /* LocalFramesTests/LocalFramesTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

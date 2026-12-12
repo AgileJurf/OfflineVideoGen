@@ -1,0 +1,1943 @@
+{
+  "schemaVersion": 1,
+  "status": "local-cloud-reproduction-mismatch",
+  "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+  "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+  "original24Enabled": false,
+  "matchedInputProbesEnabled": false,
+  "scope": "Actual-input numerical trace. Project Float32 reference and 1% gate; no perceptual quality conclusion or conversion changes.",
+  "torch": "2.2.2",
+  "coremltools": "8.3.0",
+  "torchThreads": 4,
+  "torchInteropThreads": 1,
+  "coremlComputeUnits": "CPU_ONLY; Core ML internal thread count is not explicitly capped",
+  "captureManifestSHA256": "75c7d43b49b448c4a62d0f5c32973c5f738ea802a52906f23578eb9083c09a27",
+  "savedReferenceReportSHA256": "94686ec1d17557546a8e7cc0e1da7ac2d085c512b1a60c92c8ecf9792f9ece52",
+  "verifiedWeights": [
+    {
+      "path": "causal_video_vae/config.json",
+      "bytes": 1026,
+      "sha256": "295b75f9de0fb4277455b62f6ffdec8caafd188686be1ba500c5c7524af82cd4"
+    },
+    {
+      "path": "causal_video_vae/diffusion_pytorch_model.safetensors",
+      "bytes": 239107038,
+      "sha256": "413f1e98fe0611bf78853acad28ca653ce2768577cfe9822420f4eafd3cb1cf1"
+    },
+    {
+      "path": "diffusion_transformer_320p/config.json",
+      "bytes": 657,
+      "sha256": "b89ba2992c2740da3c23ac93109f3a3d48635008f82419c684267079130fd88e"
+    },
+    {
+      "path": "diffusion_transformer_320p/diffusion_pytorch_model.safetensors",
+      "bytes": 3137624552,
+      "sha256": "ccc929881ee6a0474325998b2b80dcab199a39282ae773abf17a18c7fde0e31d"
+    }
+  ],
+  "models": {
+    "aux/time_embedding": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/dit-aux-mixed-v1/time_embedding.mlpackage",
+      "fingerprint": "c34d2b49a94edf1100d428c964869b1146fa02900983416f15b8b587144fa48a",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 8029,
+          "sha256": "26f4ed8fe2ac71b56d597f23c2987b17e35d6fab9af6ccc3f6cf8ebed7b88b9e"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 16528512,
+          "sha256": "4bc85346983d67f14ef9e1d9f2eb42bf935bad028fc9c66d7db8a5ba83630509"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "401a3d26d203e9b622a7f3e45438978de5c05f0f6fea80b6ecab7761513fb088"
+        }
+      ]
+    },
+    "aux/patch_s0_p2": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/dit-aux-mixed-v1/patch_s0_p2.mlpackage",
+      "fingerprint": "5fda4a8861fbea62d18e8eeb130638923c26713e8d64f7f65dbd982b1b06c5de",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 3787,
+          "sha256": "508fa06e019c215dde5bc82b4507e3cd4d7056581ba9ee7fb77832f0baf02fde"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 445696,
+          "sha256": "600cce56de24b59d5528db2691eeb614d382e81b5192765fa2608eee3a9921f4"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "c96281a180dd6f2fb2bc79c5e7f80ebe434697ef21a623cd2cd3cf5c9e14b481"
+        }
+      ]
+    },
+    "aux/patch_s1_p2": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/dit-aux-mixed-v1/patch_s1_p2.mlpackage",
+      "fingerprint": "daacd91c0e9ac8583f758a4cc085a8d6f96b4f8d1e5f047273e364d6fde24d04",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 3795,
+          "sha256": "8447b62f84230a8f2576218f85cedd815886c60163cf19feefc0e73288b300fa"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 1182976,
+          "sha256": "6c9b0a0389f168be15318bd1879aacc7ba6509037d74cd2756eede5276e47f9b"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "3a548862629fa7331bd83bebb3985b34e6edfb24d298e1d4010e5b7941a13f09"
+        }
+      ]
+    },
+    "aux/patch_s2_p2": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/dit-aux-mixed-v1/patch_s2_p2.mlpackage",
+      "fingerprint": "3a5516156a74cca8bd9388a27de6ff79ac9c3a225ed43250816e6158a61319c9",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 3797,
+          "sha256": "4f7c19e19561bbf75e5472b80ef72cedb1aeb0a385724f262a81d864963bc696"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 4132096,
+          "sha256": "6869ab74683a6d36203a04cea5a4ceac0c091b113f3fd99dd9d811da66413f9e"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "e19d0f2e68fd9a9c6ceb5974bc024b7d08d97d312ee9a7f18a7c63b107ba32c8"
+        }
+      ]
+    },
+    "head8/transformer_block_00": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-00/transformer_block_00.mlpackage",
+      "fingerprint": "2ec99ae506528192b5ee0b83b09a4445fe914e608372cf3491c952b08f1afa27",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "1360c9423575ad5e8c94ffdec5ff2c840743a0d4252460aaa926592bfe53389e"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "926948f763db439e01b4a96584883ab5ceeb548828a349b5c0cfae06f568b680"
+        }
+      ]
+    },
+    "head8/transformer_block_01": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-01/transformer_block_01.mlpackage",
+      "fingerprint": "aacd9cbf982794cfc653b54ff1da23689ff15d74c38272fe6c49d487caf55c6e",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "bb030525b3a56e510d6b9fe375d301f91daf28cf70f0c37a39e696f8441de0d0"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "8ec42dc38766d87fa228f52bde27a182cddc725fec5559563539903bb8847249"
+        }
+      ]
+    },
+    "head8/transformer_block_02": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-02/transformer_block_02.mlpackage",
+      "fingerprint": "37ce165f951def61c554f030854e84b67a584b93e76454985a3ab305eefa9d2c",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "e1ed98672400aecf9cfaf5d16aa083a89a31925f35ebbdac3c92559f9ea097e6"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "8c2783dd22f75d41a405592fa034ba190dfdc6f619c5a5b8bdc89c43107f04a6"
+        }
+      ]
+    },
+    "head8/transformer_block_03": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-03/transformer_block_03.mlpackage",
+      "fingerprint": "e97260f02c67abd2080cc88dda691107dc727e0e33171e007850e9d9ea48c303",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "e5798754e617080a39ec60590213bd4133110253ea7e49f59805824ffa83150f"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "e5502bef03ceef6f2f9cabc48751f0d8edc0bbdc63c599da62a3a1eb76ae7c59"
+        }
+      ]
+    },
+    "head8/transformer_block_04": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-04/transformer_block_04.mlpackage",
+      "fingerprint": "ebb6c9b56926f6f983d8f9797b8627830f371eaa11695c0944e71c88b90b3cdb",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "f8d040029fe8595804264aa23f4d56ce923d43261d13fd60aa1fbbe57aacb3ce"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "70ff29679df92d0285a44b95cd047c9a84f32262fac1118acfc13feba396223f"
+        }
+      ]
+    },
+    "head8/transformer_block_05": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-05/transformer_block_05.mlpackage",
+      "fingerprint": "4c2ff9320ff92dcd52cb39ca06b076c069579b4ace4c99887a9d0ca38ffdd70a",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "c9d22bc29fae299553fadee2cb38db87acc2bdc2ac1b6aaa251b7321d39edd89"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "7db7a0a101014c03cf19193676bc0bc9844d28f68053920c4cbc5d730b518e0c"
+        }
+      ]
+    },
+    "head8/transformer_block_06": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-06/transformer_block_06.mlpackage",
+      "fingerprint": "39b8f6d899b2f3f0ff932b5d6e4df33c65dc60c29fce051e996e15a753349340",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "1f5d46eb96c6bb1e3b57d5d2c4f7a76cdf8179977e559ac22fbc35b8efeef3af"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "e575214340ac140b9ce8f88a28a111a3619349390b7209bf7088727563fcf3cb"
+        }
+      ]
+    },
+    "head8/transformer_block_07": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-07/transformer_block_07.mlpackage",
+      "fingerprint": "59001a8ee597368d81061f1cdb4255b580312f8a3b2e7e9ef93ce631ae5f7738",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "f1f756d3eff9a2e4a1cd01ec21f2e8ea04cceeaebb7cac734d5cc8313db6d0d3"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "1e713cbe2753d6642c01c1fe2b68334d43f1dedf3a5d9b511e471f5ad935a949"
+        }
+      ]
+    },
+    "head8/transformer_block_08": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-08/transformer_block_08.mlpackage",
+      "fingerprint": "1e061e5b9ba7f93475c0552ff3921f90f5d1135a7cf366f464b1f30dd084ae20",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "4c421c680a34735aa97da37c490f46752821b42114add07e8337fe9793eaed30"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "e0bb62cd77b14514ec5f7322c19c4bcb694c3e7fd44aac1e2d6f3f0a1c3f92e5"
+        }
+      ]
+    },
+    "head8/transformer_block_09": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-09/transformer_block_09.mlpackage",
+      "fingerprint": "28b6ea2c1e7d9800aae963f4aea3f6b1fd66e23d29f3dd604ddec2a37d648060",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "89dc698e81555a3e7d48fab08ba260b70d5fe912929f8add6636e46f68f8d3fb"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "dd3849f20fe53b6d10119b563b9d7f5ae1bb6a7679eba90e3f8ee6effa14da21"
+        }
+      ]
+    },
+    "head8/transformer_block_10": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-10/transformer_block_10.mlpackage",
+      "fingerprint": "9486e557d3b0d2bd58b7ca2245fa3d39457601ffcb39c02a4237f256ed7d4dfa",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "6e1680719451bb997fa907d9fb9f4ef1f5ce4077df160e894eb4532ab4f48377"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "f7c455439c928bd9cf2ca1a5d6198cc6268c49da4469bec875a7115e1704b344"
+        }
+      ]
+    },
+    "head8/transformer_block_11": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-11/transformer_block_11.mlpackage",
+      "fingerprint": "c2ca51642f7841e3f9f9c54dd51669b6dd1b6f565abd92e13124a8c965faa4b7",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "34aff363fb163b8aa5a06a1a9bca08b4a4e75980302d83b21bafac5c57109eea"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "a55a5a6bd9d97b45dfbfd93d05399fdcaf679af3190332fedc0afc37a884959c"
+        }
+      ]
+    },
+    "head8/transformer_block_12": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-12/transformer_block_12.mlpackage",
+      "fingerprint": "d4a9785a62bde44f86ac180837a6343cb23142b1fe560760f5c096471e2a6ed4",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "09fa78432be6184972d4867486a0742ceb1fbcf55b755d779794d2131dc13072"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "5fe6559cf8a4377b5822e597f44f47bebee0e5269e0c183ed77212269c4dc3e8"
+        }
+      ]
+    },
+    "head8/transformer_block_13": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-13/transformer_block_13.mlpackage",
+      "fingerprint": "4c8535f9413710c053791ee59dfc4565c00a510e47a13cc640d0f4ba4b13ed4e",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "7465875f939b3e36a75f18c108f307ed04a86e8d87deb68ef8d25cce2f974079"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "eaab082c4d9c69b5bcf80dfabae03140f4169e892754c7eff614d31c8289095b"
+        }
+      ]
+    },
+    "head8/transformer_block_14": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-14/transformer_block_14.mlpackage",
+      "fingerprint": "8d7c222969db50c15a1cef2b7d08d6cf89b9e5cfd6fefeb13a2c5d66d0d309a2",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "d968eb63224fedda763762a84ca30922e585302b8cd9c70f88547dbfb260712d"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "e5061a288ff0bd0c7d58929a6b8706e6c8a40db1d4697f0b06185b6b4f2d049f"
+        }
+      ]
+    },
+    "head8/transformer_block_15": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-15/transformer_block_15.mlpackage",
+      "fingerprint": "db198536c53688f8d369008c9b807f8cfb0cd15e47cf3a80f767f17ef7296ae4",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "87ffc4a723033fe29e47b92a52d228f0d26046b91b9fd6142a7b3c60a33ecd72"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "9af87dc11a4cb050cc1758a6bf34ed40844a032d61ad10b716d152e53769c755"
+        }
+      ]
+    },
+    "head8/transformer_block_16": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-16/transformer_block_16.mlpackage",
+      "fingerprint": "3c7a5daea8fdb1cfe8342da512a2f42c04d523d423202240905ad449b3457e1b",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 47562,
+          "sha256": "4a2ab4614c0d5460b0c8e97757720cea07db54df4980749d2410b213d70e8f0a"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 169964608,
+          "sha256": "7e88769656a6f70d3243e04032c07d3b0833c44647339944962f55cd6e2c43c5"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "47bace6778bd9fe7d2c751093ab76c70a28f0992b7b34f8e36e431c34b37b476"
+        }
+      ]
+    },
+    "head8/transformer_block_17": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/NeodragonMemoryQuality/head8-v1/block-17/transformer_block_17.mlpackage",
+      "fingerprint": "285b7bcb4e1e1e3c7c056703443a2e855adca62a63c91e194b62ed797754f414",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 40315,
+          "sha256": "f30b87352d2be94fe4091edb8d0b1db969c0fdbe3c96bbbe4e2ef40f9938160b"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 108591488,
+          "sha256": "45887670811bb6b9d77e49be1761293a2128ae99369884e959fdae34feb275e0"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "1ae2f7fe815ffa3e8862c14d7fd6732cdc4a32334c97bc71a4dbb7475387b19b"
+        }
+      ]
+    },
+    "aux/output_s2": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/dit-aux-mixed-v1/output_s2.mlpackage",
+      "fingerprint": "a85fe6e55125c0dbcf1f0e5d07dfd34d0c0663786abfca0f7294d0f199276601",
+      "files": [
+        {
+          "path": "Data/com.apple.CoreML/model.mlmodel",
+          "bytes": 8108,
+          "sha256": "66df4df490743ec9ea24dfb1cf9123c9c4a05b3eb42a104a8682c3b66a4c1921"
+        },
+        {
+          "path": "Data/com.apple.CoreML/weights/weight.bin",
+          "bytes": 9640384,
+          "sha256": "359df49eb316586a7c2f1ed962762ec296b00bd718164bd00f0c79570505d9f4"
+        },
+        {
+          "path": "Manifest.json",
+          "bytes": 617,
+          "sha256": "2703aa5536a52f7f798e3118ff6d9cd3a9e049d0e9fc710422f56b9e004bff80"
+        }
+      ]
+    }
+  },
+  "nativeRunner": {
+    "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud60/trace-coreml-predict",
+    "sha256": "4c146d3fcdcd25faa115c4e98f1aa3c54fc0678ed9ad17593f08d392c7a91776",
+    "processPID": 51240,
+    "resourceNote": "Parent peak RSS excludes the separate native prediction process"
+  },
+  "inputs": {
+    "unit": 27,
+    "stage": 2,
+    "timestep": 386.0,
+    "tokenCount": 15,
+    "context": {
+      "shape": [
+        1,
+        128,
+        1536
+      ],
+      "minimum": -13.3203125,
+      "maximum": 7.7890625,
+      "rms": 0.6007361755172366
+    },
+    "pooled": {
+      "shape": [
+        1,
+        2048
+      ],
+      "minimum": -4.4921875,
+      "maximum": 4.859375,
+      "rms": 0.9887953526220723
+    },
+    "currentGrid": {
+      "shape": [
+        1,
+        16,
+        1,
+        40,
+        64
+      ],
+      "minimum": -3.041745662689209,
+      "maximum": 2.954334020614624,
+      "rms": 0.7431446085824231
+    }
+  },
+  "phase": "stopped before upstream block trace",
+  "elapsedSeconds": 454.6522218940081,
+  "processLifetimeMaxRSS": 1289916416,
+  "maxRSSUnit": "bytes",
+  "restoredCheckpointBuffers": [
+    {
+      "name": "pos_embed.pos_embed",
+      "shape": [
+        1,
+        36864,
+        1536
+      ],
+      "dtype": "torch.float32"
+    }
+  ],
+  "geometry": {
+    "imageTokens": 2440,
+    "maskShape": [
+      1,
+      1,
+      2568,
+      2568
+    ],
+    "maskSHA256": "d618806e97ee5e95b82d9b3372bcf266913a60b1d75a16a3965d5f4344ec73cb",
+    "ropeCosSHA256": "6768bbf313375a913cb71642efcab721a2b73680ce1b5520517b5bea6b64ed05",
+    "ropeSinSHA256": "ab9cf39f7f883e6066f9f31c329d5685d2360c7bb7f3855b24fbb58d6d0b8234",
+    "method": "Unmodified upstream merge_input, Float32 mask and temporal RoPE"
+  },
+  "auxiliary": {
+    "timeEmbedding": {
+      "shape": [
+        1,
+        1536
+      ],
+      "relativeL2": 1.1704927678656102e-07,
+      "rmse": 1.579843988317885e-06,
+      "maxAbsoluteError": 5.7220458984375e-06,
+      "withinThreshold": true,
+      "referenceFloat32SHA256": "ad0147e87ad0a5be09488ac79d568f3349a763eff8e62dabf8f219f995d4f4c1",
+      "bitwiseIdentical": false
+    },
+    "timeEmbeddingMagnitude": {
+      "shape": [
+        1,
+        1536
+      ],
+      "minimum": -17.569822311401367,
+      "maximum": 20.20160675048828,
+      "rms": 13.497255262583684
+    },
+    "patches": [
+      {
+        "index": 0,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00019216275203013533,
+        "rmse": 0.0002703393727803475,
+        "maxAbsoluteError": 0.004489898681640625,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "fc4d49d9142f4128c718cd5269069cd375b86124007d40d7ac1fc923b41c7a30",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 1,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.0001749627915291034,
+        "rmse": 0.00019036035913028038,
+        "maxAbsoluteError": 0.002384185791015625,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "a2f62a50449afd1d05bf7db16a92923a10602a00874b4d7d63cf80b9b0caf9ed",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 2,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00018875322771007868,
+        "rmse": 0.00022093813867993004,
+        "maxAbsoluteError": 0.0024132728576660156,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "add9d55ea1acc9de2d2830a527a0a2306b58c023e146e4445a85ad504af6bd02",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 3,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00019841975250724643,
+        "rmse": 0.0002446286410570319,
+        "maxAbsoluteError": 0.0024580955505371094,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "5d53bec39b1bf59ca07032383f844b5675f9271ac590bdc1e8d5b7b4ff71bea6",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 4,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020328089616162081,
+        "rmse": 0.00025702536432363054,
+        "maxAbsoluteError": 0.0025196075439453125,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "56eb36aca2d0187fdf97ad33a8ab5d6f316d8fc406f3e35a67206f5309a782e3",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 5,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020122900947743078,
+        "rmse": 0.0002526936128145191,
+        "maxAbsoluteError": 0.002651691436767578,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "cc5776660000b35065ba985a8b0ce71ddfadae12e9b550e65df0b74cea66d381",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 6,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020223859159926652,
+        "rmse": 0.000257286875867604,
+        "maxAbsoluteError": 0.002784252166748047,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "e827d6d4a5fa33881fd4ba7dd8d86c3f65ce91beb14dfba0e8b49da5401642a7",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 7,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020191462232684197,
+        "rmse": 0.00025655020726318586,
+        "maxAbsoluteError": 0.0024995803833007812,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "c9b060904546bf26beea004ac5b22e20192fa55e5c259c5c819f113003581a32",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 8,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020171956535439324,
+        "rmse": 0.0002542128115867347,
+        "maxAbsoluteError": 0.0025682449340820312,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "dbfee24881e2ae617b62f63b6810c49332487b8bddecaab3757e8bc5114fd0e9",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 9,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.0002024539677676478,
+        "rmse": 0.00025175361604662784,
+        "maxAbsoluteError": 0.0025625228881835938,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "f3c415773ad0452ed1e572dbfefdf7727e6a42efb287fec9df45b7982b138950",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 10,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020020566870478126,
+        "rmse": 0.00024930826396426565,
+        "maxAbsoluteError": 0.002586841583251953,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "5eb25474a068df06ef79f5df3a363294278cadf8c39272a177065788afddfbf7",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 11,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.0001998599304538608,
+        "rmse": 0.00024869135849736634,
+        "maxAbsoluteError": 0.002460479736328125,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "386a30766fb37566e52c367b1afc5d85801604c2c1da26a0c273624ee8f787fe",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 12,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.0001994174842181113,
+        "rmse": 0.0002497677918369563,
+        "maxAbsoluteError": 0.0026373863220214844,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "acfc63632d25fbf2adadc5a43c2e225930f74786de11e14cef9e0bb6384fc2dc",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 13,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.0002007005481989769,
+        "rmse": 0.00025438009325234754,
+        "maxAbsoluteError": 0.0040149688720703125,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "961081c214d29ac92d10ef7913c1ab18259b257ca069e91d8e19d57fd3adcaff",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 14,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020385832250331614,
+        "rmse": 0.0002626222446429674,
+        "maxAbsoluteError": 0.0037145614624023438,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "2597ff469ad1f1a8d2e1bb1981218a1c3d8cdc035850a2b4a71b6d869674a729",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 15,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020588438525026494,
+        "rmse": 0.0002656368508487914,
+        "maxAbsoluteError": 0.0038585662841796875,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "5fd6864d2bdae0e12bf8cdfb4cf256f43b03331956ccbdfd423ec29133f67741",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 16,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020053372419897238,
+        "rmse": 0.00025588020018464544,
+        "maxAbsoluteError": 0.003337860107421875,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "3dd2bb8df2765dd928d724438408494978be1fec92dbd82a94b2c4440943f5e7",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 17,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020133821668664296,
+        "rmse": 0.00025590251085485605,
+        "maxAbsoluteError": 0.002391815185546875,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "b5b73f71f2cd45468944fe5c6f177d40a8f1281e19560305d470396e8c582cef",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 18,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00019930948243435513,
+        "rmse": 0.0002500857164374719,
+        "maxAbsoluteError": 0.004154205322265625,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "21bb694984797a20aedeef7d853d4c0c52d2feb88b705ef9cbb187d93d638b7d",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 19,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020049181987043073,
+        "rmse": 0.00025259181557315527,
+        "maxAbsoluteError": 0.004401206970214844,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "e50222a52816ea4582d2527fc4573b0ac691d63002c4300cae5d9986b85f5bee",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 20,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00019851223681115727,
+        "rmse": 0.00024908157151469913,
+        "maxAbsoluteError": 0.0032444000244140625,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "6c1a8edabf95039e5740c0341be228ed8cf6c15bfb288636a4238e2b024d1aee",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 21,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020239696739689879,
+        "rmse": 0.00026086348681072765,
+        "maxAbsoluteError": 0.003911018371582031,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "c1054c31611828634efa0743de31d03b6ddc88c2cdc03a3f768c07ccb3980a9d",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 22,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020241705571997785,
+        "rmse": 0.0002612291718273847,
+        "maxAbsoluteError": 0.004609107971191406,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "de796e542068fcc37c7d2a1ad08fa3db253b4c2c817ec77dec2937d23747efcc",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 23,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020534904941993233,
+        "rmse": 0.00026489489870596723,
+        "maxAbsoluteError": 0.00269317626953125,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "a78c1cc34ac5a569ab4779a7844db03a5dc9b116fad7c2146596bb1cd16aac83",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 24,
+        "scale": 0,
+        "shape": [
+          1,
+          40,
+          1536
+        ],
+        "relativeL2": 0.00020355290980171491,
+        "rmse": 0.0002648288194733262,
+        "maxAbsoluteError": 0.0029115676879882812,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "4254e570633f50dc94c03c7679b18938e85dd4a0ae95dc346141142e0961d670",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 25,
+        "scale": 1,
+        "shape": [
+          1,
+          160,
+          1536
+        ],
+        "relativeL2": 0.00020467373535511358,
+        "rmse": 0.00027326487225181413,
+        "maxAbsoluteError": 0.0042629241943359375,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "eeca69b83a108da1f9d712b71aa6feb3f3e28fdf16e9e0e8588a93ddbd898f67",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 26,
+        "scale": 2,
+        "shape": [
+          1,
+          640,
+          1536
+        ],
+        "relativeL2": 0.00020775296794158708,
+        "rmse": 0.00027819761600980777,
+        "maxAbsoluteError": 0.0045070648193359375,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "cba11a20811675a50394253a5185f0aef59c8d31fd0964d03b286c1993533e02",
+        "bitwiseIdentical": false
+      },
+      {
+        "index": 27,
+        "scale": 2,
+        "shape": [
+          1,
+          640,
+          1536
+        ],
+        "relativeL2": 0.0001626516664175622,
+        "rmse": 0.0001524674614579504,
+        "maxAbsoluteError": 0.0023589134216308594,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "da729a307f529e720a6ef76023a941f5ddbf86b801900b159aa0a8d6f4ad2a19",
+        "bitwiseIdentical": false
+      }
+    ],
+    "combinedPatches": {
+      "shape": [
+        1,
+        2440,
+        1536
+      ],
+      "relativeL2": 0.0001975879282133579,
+      "rmse": 0.00023965210684096972,
+      "maxAbsoluteError": 0.004609107971191406,
+      "withinThreshold": true,
+      "referenceFloat32SHA256": "33a63d407bc68c7a4ed5c810854c2fc0d6f657d65de58f4c8bfc72cb43164ba4",
+      "bitwiseIdentical": false
+    }
+  },
+  "chains": {
+    "head8": {
+      "blocks": [
+        {
+          "index": 0,
+          "loadSeconds": 6.396397642092779,
+          "predictionSeconds": 17.19046527496539,
+          "bridgeWallSeconds": 24.743410800001584,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -10.763671875,
+            "maximum": 12.484375,
+            "rms": 1.212888364601219
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -13.3203125,
+            "maximum": 7.7890625,
+            "rms": 0.6007361755172366
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -316.8115234375,
+              "maximum": 127.29470825195312,
+              "rms": 5.385145076073782
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -2008.542724609375,
+              "maximum": 990.3953247070312,
+              "rms": 54.13015626892111
+            }
+          }
+        },
+        {
+          "index": 1,
+          "loadSeconds": 3.967241926002316,
+          "predictionSeconds": 10.85339175304398,
+          "bridgeWallSeconds": 17.070765434997156,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -2008.542724609375,
+            "maximum": 990.3953247070312,
+            "rms": 54.13015626892111
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -316.8115234375,
+            "maximum": 127.29470825195312,
+            "rms": 5.385145076073782
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -1093.01171875,
+              "maximum": 208.048583984375,
+              "rms": 10.138080586383097
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -2113.567626953125,
+              "maximum": 1121.708251953125,
+              "rms": 59.5905535946723
+            }
+          }
+        },
+        {
+          "index": 2,
+          "loadSeconds": 3.67713432200253,
+          "predictionSeconds": 8.982234164956026,
+          "bridgeWallSeconds": 13.53703805198893,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -2113.567626953125,
+            "maximum": 1121.708251953125,
+            "rms": 59.5905535946723
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -1093.01171875,
+            "maximum": 208.048583984375,
+            "rms": 10.138080586383097
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -1218.0902099609375,
+              "maximum": 288.50006103515625,
+              "rms": 10.527372453011454
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -3006.37158203125,
+              "maximum": 1113.9227294921875,
+              "rms": 71.39017440075091
+            }
+          }
+        },
+        {
+          "index": 3,
+          "loadSeconds": 2.7368905370822176,
+          "predictionSeconds": 7.383967650006525,
+          "bridgeWallSeconds": 11.081883624079637,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -3006.37158203125,
+            "maximum": 1113.9227294921875,
+            "rms": 71.39017440075091
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -1218.0902099609375,
+            "maximum": 288.50006103515625,
+            "rms": 10.527372453011454
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -1398.533935546875,
+              "maximum": 458.3087463378906,
+              "rms": 18.45019909533511
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -2608.864501953125,
+              "maximum": 1074.3919677734375,
+              "rms": 63.725877633976474
+            }
+          }
+        },
+        {
+          "index": 4,
+          "loadSeconds": 2.746502691996284,
+          "predictionSeconds": 9.020987586001866,
+          "bridgeWallSeconds": 12.714686373947188,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -2608.864501953125,
+            "maximum": 1074.3919677734375,
+            "rms": 63.725877633976474
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -1398.533935546875,
+            "maximum": 458.3087463378906,
+            "rms": 18.45019909533511
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -1733.759033203125,
+              "maximum": 796.608642578125,
+              "rms": 24.0941182844246
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -2543.965576171875,
+              "maximum": 1072.3009033203125,
+              "rms": 61.9825267016454
+            }
+          }
+        },
+        {
+          "index": 5,
+          "loadSeconds": 3.1767615519929677,
+          "predictionSeconds": 8.705575337051414,
+          "bridgeWallSeconds": 12.831399817019701,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -2543.965576171875,
+            "maximum": 1072.3009033203125,
+            "rms": 61.9825267016454
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -1733.759033203125,
+            "maximum": 796.608642578125,
+            "rms": 24.0941182844246
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -1609.537353515625,
+              "maximum": 1240.717529296875,
+              "rms": 28.53607504644403
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -2993.271728515625,
+              "maximum": 1070.649658203125,
+              "rms": 65.48231878998799
+            }
+          }
+        },
+        {
+          "index": 6,
+          "loadSeconds": 3.5609754420584068,
+          "predictionSeconds": 8.40368107589893,
+          "bridgeWallSeconds": 13.41760165290907,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -2993.271728515625,
+            "maximum": 1070.649658203125,
+            "rms": 65.48231878998799
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -1609.537353515625,
+            "maximum": 1240.717529296875,
+            "rms": 28.53607504644403
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -3241.3955078125,
+              "maximum": 3069.9384765625,
+              "rms": 55.79248926277835
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -2848.80126953125,
+              "maximum": 1073.458251953125,
+              "rms": 65.78366562081217
+            }
+          }
+        },
+        {
+          "index": 7,
+          "loadSeconds": 3.1009765199851245,
+          "predictionSeconds": 8.657885743072256,
+          "bridgeWallSeconds": 12.685073761967942,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -2848.80126953125,
+            "maximum": 1073.458251953125,
+            "rms": 65.78366562081217
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -3241.3955078125,
+            "maximum": 3069.9384765625,
+            "rms": 55.79248926277835
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -4706.61376953125,
+              "maximum": 5532.95263671875,
+              "rms": 59.41145716202484
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -3398.734619140625,
+              "maximum": 1072.2730712890625,
+              "rms": 71.02976539220982
+            }
+          }
+        },
+        {
+          "index": 8,
+          "loadSeconds": 3.799487665994093,
+          "predictionSeconds": 10.47060074901674,
+          "bridgeWallSeconds": 15.904604899929836,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -3398.734619140625,
+            "maximum": 1072.2730712890625,
+            "rms": 71.02976539220982
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -4706.61376953125,
+            "maximum": 5532.95263671875,
+            "rms": 59.41145716202484
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -7058.52685546875,
+              "maximum": 10269.98046875,
+              "rms": 90.19241916150092
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -3093.836669921875,
+              "maximum": 1069.7716064453125,
+              "rms": 67.0509853261296
+            }
+          }
+        },
+        {
+          "index": 9,
+          "loadSeconds": 3.301891310024075,
+          "predictionSeconds": 8.556740063941106,
+          "bridgeWallSeconds": 12.88994088198524,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -3093.836669921875,
+            "maximum": 1069.7716064453125,
+            "rms": 67.0509853261296
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -7058.52685546875,
+            "maximum": 10269.98046875,
+            "rms": 90.19241916150092
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -8771.1171875,
+              "maximum": 13885.2666015625,
+              "rms": 102.37515308626479
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -3367.758056640625,
+              "maximum": 1068.773193359375,
+              "rms": 70.25195757166803
+            }
+          }
+        },
+        {
+          "index": 10,
+          "loadSeconds": 3.157004534965381,
+          "predictionSeconds": 9.280619167955592,
+          "bridgeWallSeconds": 13.312240739003755,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -3367.758056640625,
+            "maximum": 1068.773193359375,
+            "rms": 70.25195757166803
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -8771.1171875,
+            "maximum": 13885.2666015625,
+            "rms": 102.37515308626479
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -11814.634765625,
+              "maximum": 18868.107421875,
+              "rms": 141.58726817281274
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -2729.813720703125,
+              "maximum": 1070.342041015625,
+              "rms": 67.13023894424136
+            }
+          }
+        },
+        {
+          "index": 11,
+          "loadSeconds": 2.441153769963421,
+          "predictionSeconds": 5.966294621000998,
+          "bridgeWallSeconds": 10.833014094037935,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -2729.813720703125,
+            "maximum": 1070.342041015625,
+            "rms": 67.13023894424136
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -11814.634765625,
+            "maximum": 18868.107421875,
+            "rms": 141.58726817281274
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -12250.3798828125,
+              "maximum": 19992.9375,
+              "rms": 146.29406099637367
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -2725.798583984375,
+              "maximum": 1068.3109130859375,
+              "rms": 70.05256139794773
+            }
+          }
+        },
+        {
+          "index": 12,
+          "loadSeconds": 2.811545227887109,
+          "predictionSeconds": 7.131777650094591,
+          "bridgeWallSeconds": 13.881221615010872,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -2725.798583984375,
+            "maximum": 1068.3109130859375,
+            "rms": 70.05256139794773
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -12250.3798828125,
+            "maximum": 19992.9375,
+            "rms": 146.29406099637367
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -12102.0654296875,
+              "maximum": 20877.826171875,
+              "rms": 227.39670532848072
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -3533.83935546875,
+              "maximum": 1047.14306640625,
+              "rms": 80.58758832053567
+            }
+          }
+        },
+        {
+          "index": 13,
+          "loadSeconds": 2.74812041700352,
+          "predictionSeconds": 8.559236769098788,
+          "bridgeWallSeconds": 13.685773796983995,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -3533.83935546875,
+            "maximum": 1047.14306640625,
+            "rms": 80.58758832053567
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -12102.0654296875,
+            "maximum": 20877.826171875,
+            "rms": 227.39670532848072
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -35365.04296875,
+              "maximum": 51332.859375,
+              "rms": 596.8346485830506
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -4650.1767578125,
+              "maximum": 925.468994140625,
+              "rms": 107.7611526582793
+            }
+          }
+        },
+        {
+          "index": 14,
+          "loadSeconds": 3.2314438190078363,
+          "predictionSeconds": 5.861264863982797,
+          "bridgeWallSeconds": 10.18395163398236,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -4650.1767578125,
+            "maximum": 925.468994140625,
+            "rms": 107.7611526582793
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -35365.04296875,
+            "maximum": 51332.859375,
+            "rms": 596.8346485830506
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -39546.0859375,
+              "maximum": 52656.54296875,
+              "rms": 638.4360401210711
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -6345.62890625,
+              "maximum": 1245.306884765625,
+              "rms": 131.26333269630854
+            }
+          }
+        },
+        {
+          "index": 15,
+          "loadSeconds": 2.3743724540108815,
+          "predictionSeconds": 5.956504894071259,
+          "bridgeWallSeconds": 10.054292037966661,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -6345.62890625,
+            "maximum": 1245.306884765625,
+            "rms": 131.26333269630854
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -39546.0859375,
+            "maximum": 52656.54296875,
+            "rms": 638.4360401210711
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -38885.53125,
+              "maximum": 53094.2109375,
+              "rms": 632.0421388719983
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -10556.953125,
+              "maximum": 1730.5433349609375,
+              "rms": 167.14549656472113
+            }
+          }
+        },
+        {
+          "index": 16,
+          "loadSeconds": 2.4212054039817303,
+          "predictionSeconds": 6.188072843011469,
+          "bridgeWallSeconds": 9.45294658408966,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -10556.953125,
+            "maximum": 1730.5433349609375,
+            "rms": 167.14549656472113
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -38885.53125,
+            "maximum": 53094.2109375,
+            "rms": 632.0421388719983
+          },
+          "outputs": {
+            "context_out": {
+              "shape": [
+                1,
+                128,
+                1536
+              ],
+              "minimum": -21311.38671875,
+              "maximum": 38962.9765625,
+              "rms": 498.57106295619167
+            },
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -15185.6201171875,
+              "maximum": 1884.4521484375,
+              "rms": 187.7303741902273
+            }
+          }
+        },
+        {
+          "index": 17,
+          "loadSeconds": 2.0831351570086554,
+          "predictionSeconds": 6.191373331937939,
+          "bridgeWallSeconds": 9.06650813401211,
+          "inputHidden": {
+            "shape": [
+              1,
+              2440,
+              1536
+            ],
+            "minimum": -15185.6201171875,
+            "maximum": 1884.4521484375,
+            "rms": 187.7303741902273
+          },
+          "inputContext": {
+            "shape": [
+              1,
+              128,
+              1536
+            ],
+            "minimum": -21311.38671875,
+            "maximum": 38962.9765625,
+            "rms": 498.57106295619167
+          },
+          "outputs": {
+            "hidden_out": {
+              "shape": [
+                1,
+                2440,
+                1536
+              ],
+              "minimum": -20875.93359375,
+              "maximum": 8525.8505859375,
+              "rms": 1103.9710624018862
+            }
+          }
+        }
+      ],
+      "versusCloud": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.01356005215371733,
+        "rmse": 0.010239359793894615,
+        "maxAbsoluteError": 0.08203125,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "4a1e7817e1585286146bc5cebb9fb9de9ab158db36e69192e0a7ad31a3a08f86",
+        "bitwiseIdentical": false
+      },
+      "versusSavedUpstreamFloat32": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.0008842859222878912,
+        "rmse": 0.0006659212890261166,
+        "maxAbsoluteError": 0.005402326583862305,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "6c9efd4aa82a41ad0685cae8c136964b8575f7dee5e587285db8078cca2ca63b",
+        "bitwiseIdentical": false
+      }
+    }
+  },
+  "interpretation": "Cross-runtime mismatch; this alone does not establish source corruption or a conversion defect."
+}

@@ -3,7 +3,8 @@
 Status: Cloud Build 60 passed all six integration tests, but the anchored-context
 candidate failed visual acceptance and is rejected as a quality fix. Upstream
 decoder replay passed the diagnostic tolerance; the last motion stage exceeded
-it and is being traced. Release 59 and its working model remain the rollback baseline.
+it. A native Intel replay found a cross-runtime difference, not a confirmed
+conversion defect. Release 59 and its working model remain the rollback baseline.
 Work is isolated on `codex/nine-second-quality`, starting at
 `1f50c159926e3e3e6e3f90acf8025de9bdfe3075`.
 
@@ -173,11 +174,67 @@ precision. Merely substituting the upstream final-stage flow changes the last
 latent's mean by only −0.000232; that one-step comparison cannot establish the
 effect of accumulated errors across a complete generation.
 
+The native Intel CPU replay subsequently ran the same head8 packages and actual
+captured inputs. It differed from the Cloud result by 1.3560% relative L2, but
+matched the upstream Float32 reference much more closely: **0.08843%**, RMSE
+**0.000665921**. All 18 blocks produced finite outputs. Time embedding and patch
+preparation differed from the reference by only 0.0000117% and 0.01976%,
+respectively. The flow comparison therefore does not identify a conversion-graph
+defect by itself. Exact native versus upstream mask/RoPE preparation is being
+checked; platform-dependent reduced-precision execution is another hypothesis.
+No model precision update has been justified or activated by these results.
+
+Two earlier diagnostic attempts failed before transformer evaluation: one was
+blocked from Core ML's temporary working directory, and the second aborted in
+the Python/Core ML bridge. A native Swift prediction helper bypassed that bridge
+and completed the calculation. These are analysis-tool failures, not newly
+observed app crashes. The successful replay took 460.59 seconds on this Intel
+Mac; it is neither a complete video-generation time nor an iPhone benchmark.
+Parent-process peak RSS was 1,289,916,416 bytes, excluding native child processes.
+The saved block states are hash-bound for follow-up comparisons.
+
 Full numerical reports, input identities and frame hashes are preserved in
 `docs/benchmarks/nine-second-quality/cloud60-upstream-*.json`; large tensors and
 rendered comparisons remain in the ignored Cloud60 evidence directory.
+The native replay report is `cloud60-native-motion-replay.json` alongside them.
 
 The next corrective change depends on the motion trace and generated evidence.
 Physical
 phone quality, memory and thermal validation remain pending; the phone is
 reserved for another job and iPhone Mirroring is untouched.
+
+## Prepared fallback: controlled continuation pilot
+
+A separate test-only helper prepares a four-second, two-segment experiment using
+the existing image encoder and video model. It is not exposed in the app. The
+first seven latent units use the original nine-second run's 28-unit noise bank,
+including its random-stream advance, so its initial scene can be compared to
+Cloud60 without generating another control video. The ordinary denoiser's
+default noise allocation is unchanged.
+
+Segment one exports frames 0–47. Its last emitted frame, captured before H.264,
+is quantized exactly like the video writer and passed through the existing
+image encoder and sampled posterior (seed 43). A fresh seven-unit motion pass
+then generates new frames using the original text conditioning. Its causal
+decoder resets normally, drops warmup, and omits the reconstructed source frame;
+local frames 1–48 become global frames 48–95. One writer encodes 96 genuine
+frames at 24 FPS. This is single-frame continuation, not full temporal
+conditioning, and it does not preserve velocity context across the join.
+
+The pilot records raw frame hashes, the first segment's latents, boundary frames
+45–50, the conditioning image/latent and the omitted reconstruction. The harness
+requires the Cloud60 control prefix, media metadata, saving, reopening and export
+to pass before visual review. The new lightweight tests cover frame accounting,
+noise-bank/RNG preservation and image quantization. They do not establish real
+model quality. The manual Cloud plan selects installation, this pilot and its
+lightweight checks; it does not rerun the rejected anchored-history candidate.
+
+This candidate has not yet run. It must avoid new seams, exposure jumps, loss of
+motion and added reconstruction blur before proceeding to a nine-second trial.
+Local source parsing, project-file validation and test-selector checks passed.
+Focused native checks of the extracted routing, RNG, quantization and immutable
+capture-writing code passed. These are not full-target compilation or inference
+tests. The cached local module lacks test access, so authoritative target
+compilation and the selected XCTest cases remain assigned to Xcode Cloud.
+The existing app's duration, model selection, generation path and offline
+behavior remain unchanged.

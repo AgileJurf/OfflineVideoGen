@@ -2,7 +2,7 @@
   "configurations": [
     {
       "id": "A5F73766-EFBC-4AE7-844E-A40EF2265601",
-      "name": "Install once, baseline evidence, then anchored-context comparison",
+      "name": "Install once, controlled four-second single-frame continuation pilot",
       "options": {}
     }
   ],
@@ -19,12 +19,7 @@
         "isEnabled": true
       },
       {
-        "key": "LOCALFRAMES_NINE_SECOND_QUALITY_CAPTURE",
-        "value": "1",
-        "isEnabled": true
-      },
-      {
-        "key": "LOCALFRAMES_NINE_SECOND_CONTEXT_COMPARISON",
+        "key": "LOCALFRAMES_FOUR_SECOND_CONTINUATION_PILOT",
         "value": "1",
         "isEnabled": true
       }
@@ -36,11 +31,10 @@
       "parallelizable": false,
       "selectedTests": [
         "FullModelCloudTests/test01InstallRealModels()",
-        "FullModelCloudTests/test02NineSecondVideoWithRealAudio()",
-        "MediaRegressionTests/testQualityCaptureRejectsOverwriteAndIncompleteEvidence()",
-        "MediaRegressionTests/testQualityCaptureRecordsExactEncoderPixels()",
-        "FullModelCloudTests/test04NineSecondAnchoredContextComparison()",
-        "MediaRegressionTests/testAnchoredContextKeepsInitialImageAndRecentMotionWithoutDroppingOutputs()"
+        "FullModelCloudTests/test05FourSecondContinuationPilot()",
+        "NeodragonContinuationPilotTests/testRoutingPreservesLastEmittedAnchorAndAppendsOnlyNewFrames()",
+        "NeodragonContinuationPilotTests/testNoiseBankPreservesLongRunPrefixAndSubsequentRNGState()",
+        "NeodragonContinuationPilotTests/testConditioningUsesWriterTruncationAndRejectsNonfinitePixels()"
       ],
       "target": {
         "containerPath": "container:LocalFrames.xcodeproj",

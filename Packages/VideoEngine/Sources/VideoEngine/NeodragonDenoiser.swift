@@ -9,6 +9,16 @@ struct NeodragonDenoiser {
     var motionComputePolicy: NeodragonMotionComputePolicy = .originalCPUAndGPU
     var qualityCapture: NeodragonQualityCapture? = nil
     var historyPolicy: NeodragonHistoryPolicy = .fullHistory
+    /// Internal trial control: align a short prefix with a longer run's noise
+    /// layout and RNG advance. Nil preserves the ordinary generation stream.
+    var noiseBankLatentFrames: Int? = nil
+
+    func makeNoiseBank(latentFrames: Int, random: inout NeodragonRandom) throws -> (values: [Float32], frameCount: Int) {
+        let count = noiseBankLatentFrames ?? latentFrames
+        guard (7...28).contains(latentFrames), latentFrames <= count,
+              count <= maximumLatentFrames, count <= 28 else { throw GenerationError.invalidTensor }
+        return (random.normals(count: 16 * count * 40 * 64), count)
+    }
 
     func generate(firstFrame: MLShapedArray<Float32>, encoding: NeodragonTextEncoding,
                   latentFrames: Int, seed: UInt64,
@@ -19,7 +29,7 @@ struct NeodragonDenoiser {
               (1...128).contains(encoding.tokenCount) else { throw GenerationError.invalidTensor }
         var random = NeodragonRandom(seed: seed)
         let plane = 40 * 64
-        let noise = random.normals(count: 16 * latentFrames * plane)
+        let noise = try makeNoiseBank(latentFrames: latentFrames, random: &random)
         let scheduler = NeodragonScheduler()
         var history = [NeodragonGrid(values: firstFrame.scalars, height: 40, width: 64)]
         var recentUnitSeconds: [Double] = []
@@ -37,7 +47,7 @@ struct NeodragonDenoiser {
             let pausedAtStart = runner.control.totalPausedSeconds
             var initial = [Float32](repeating: 0, count: 16 * plane)
             for channel in 0..<16 {
-                for pixel in 0..<plane { initial[channel * plane + pixel] = noise[(channel * latentFrames + unit) * plane + pixel] }
+                for pixel in 0..<plane { initial[channel * plane + pixel] = noise.values[(channel * noise.frameCount + unit) * plane + pixel] }
             }
             var latent = NeodragonGrid(values: initial, height: 40, width: 64)
                 .downsample(variancePreserving: true).downsample(variancePreserving: true)
