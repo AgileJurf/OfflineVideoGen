@@ -10,7 +10,7 @@ import XCTest
 /// in lexical order without parallelization or retries. Installation alone is
 /// not generation acceptance. Ordinary tests skip expensive Cloud cases before
 /// downloading models. test02 is the production nine-second AV case; test04,
-/// test05, test07 and test08 are gated quality experiments, not validated app settings.
+/// test05, test07, test08 and test09 are gated quality experiments, not validated app settings.
 /// test06 replays one captured prediction; it is not video-quality acceptance.
 /// test03 uses installed physical-device models and never downloads.
 @MainActor
@@ -185,6 +185,37 @@ final class FullModelCloudTests: XCTestCase {
         try await runContinuationTrial(duration: 9, fp32Conditioning: true)
     }
 
+    /// Keep consecutive recent latent history and one continuous decoder.
+    /// This changes conditioning only; weights, scheduler and RNG stay fixed.
+    func test09NineSecondRollingContextComparison() async throws {
+        try requireOptIn()
+        guard ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_ROLLING_CONTEXT"] == "1",
+              ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_QUALITY_CAPTURE"] == "1" else {
+            throw XCTSkip("Rolling-context generation requires explicit opt-in and real intermediate capture")
+        }
+        executionTimeAllowance = 1_800
+        let root = Self.trialRoot
+        defer { try? FileManager.default.removeItem(at: root) }
+        let base = try NeodragonManifest.bundled(), attention = try NeodragonManifest.bundled(attentionTrial: true)
+        let audio = try SceneAudioManifest.bundled()
+        let receiptData = try Data(contentsOf: root.appendingPathComponent("installation-receipt.json"))
+        guard receiptData.count < 65_536 else { throw Self.handoffError("Installation receipt is oversized") }
+        let receipt = try JSONDecoder().decode(InstallationReceipt.self, from: receiptData)
+        try receipt.validate(expected: Self.identity(base: base, attention: attention, audio: audio),
+            journalSHA256: FileIntegrity.sha256(root.appendingPathComponent("installation.jsonl")))
+        let installed = try Self.validateInstalled(root: root, base: base, attention: attention, audio: audio)
+        let outputRoot = root.appendingPathComponent("RollingContextComparison")
+        try FileManager.default.createDirectory(at: outputRoot, withIntermediateDirectories: true)
+        var metadata = try environment(root: root, base: base, attention: attention, audio: audio,
+                                       stage: "experimental-continuous-rolling-context-comparison")
+        metadata["qualityStatus"] = "Unvalidated conditioning experiment; successful media encoding is not visual acceptance"
+        metadata["changedComponent"] = "After six past latent units, condition on six consecutive recent units; no stale initial anchor"
+        metadata["unchangedComponents"] = "Weights, precision, scheduler, random stream, all output latent units, continuous decoder and real audio"
+        try await runAVJob(duration: 9, root: outputRoot, baseDirectory: root.appendingPathComponent("Video/Installed"),
+            variantDirectory: root.appendingPathComponent("Attention/Installed"), audioDirectory: root.appendingPathComponent("Audio/Installed"),
+            installed: installed, environment: metadata, physical: false, historyPolicy: .rollingRecentSix)
+    }
+
     private func runContinuationTrial(duration: Int, fp32Conditioning: Bool = false) async throws {
         executionTimeAllowance = 1_800
         guard [4, 9].contains(duration) else { throw Self.handoffError("Unsupported continuation trial duration") }
@@ -323,7 +354,8 @@ final class FullModelCloudTests: XCTestCase {
         executionTimeAllowance = 1_800
         let root = Self.trialRoot
         defer {
-            if ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_CONTINUATION_TRIAL"] != "1" {
+            if ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_CONTINUATION_TRIAL"] != "1"
+                && ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_ROLLING_CONTEXT"] != "1" {
                 try? FileManager.default.removeItem(at: root)
             }
         }
@@ -400,8 +432,13 @@ final class FullModelCloudTests: XCTestCase {
         metadata["audioPrecision"] = "Production FP32 text/diffusion; FP16 duration/decoder"
         metadata["computePlacement"] = "Production compute requests; actual GPU/ANE placement not measured"
         metadata["width"] = "512"; metadata["height"] = "320"; metadata["fps"] = "24"
-        let artifactPrefix = (duration == 9 ? "nine-second" : "two-second")
-            + (historyPolicy == .fullHistory ? "" : "-anchored-context")
+        let suffix: String
+        switch historyPolicy {
+        case .fullHistory: suffix = ""
+        case .anchoredRecentSix: suffix = "-anchored-context"
+        case .rollingRecentSix: suffix = "-rolling-context"
+        }
+        let artifactPrefix = (duration == 9 ? "nine-second" : "two-second") + suffix
         let expectedFrames = duration * 24
         let generationURL = root.appendingPathComponent("generation.jsonl")
         defer { attach(generationURL, name: artifactPrefix + "-generation.jsonl") }
@@ -452,6 +489,11 @@ final class FullModelCloudTests: XCTestCase {
             let originalURL = library.videoURL(original.id), combinedURL = library.videoURL(combined.id)
             self.attach(combinedURL, name: artifactPrefix + "-with-real-audio.mp4")
             self.attach(library.metadataURL(combined.id), name: artifactPrefix + "-with-real-audio.json")
+            if historyPolicy == .rollingRecentSix {
+                guard let capture else { throw Self.handoffError("Rolling-context control evidence is missing") }
+                let prefix = try Self.validateRollingControl(capture.directory)
+                self.attach(try JSONEncoder().encode(prefix), name: artifactPrefix + "-control-prefix.json")
+            }
             try await VideoMediaValidation.validate(combinedURL, width: 512, height: 320, fps: 24, seconds: duration, hasAudio: true)
             let before = try await Self.pictureHashes(originalURL, decoded: false)
             let after = try await Self.pictureHashes(combinedURL, decoded: false)
@@ -461,6 +503,9 @@ final class FullModelCloudTests: XCTestCase {
             let decoded = try await Self.pictureHashes(combinedURL, decoded: true)
             guard decoded.count == expectedFrames, Set(decoded).count > 1 else {
                 throw GenerationError.encodingFailed("The output is incomplete or entirely static")
+            }
+            if historyPolicy == .rollingRecentSix, Set(decoded).count != expectedFrames {
+                throw GenerationError.encodingFailed("The rolling-context trial contains duplicated decoded frames")
             }
             let rms = try await Self.soundRMS(combinedURL)
             guard rms > 0.000_001 else { throw SceneAudioError.invalidOutput }
@@ -486,6 +531,32 @@ final class FullModelCloudTests: XCTestCase {
             try log.finish(status: "succeeded", fields: evidence)
             print("REAL_MODEL_AV_\(duration)S_COMPLETED \(evidence)")
         }
+    }
+
+    private static func validateRollingControl(_ directory: URL) throws -> [String: String] {
+        // NCTHW storage: select units 0...6 separately inside each channel.
+        // A contiguous prefix of the 28-unit file would select the wrong values.
+        let unitBytes = 40 * 64 * MemoryLayout<Float32>.size
+        let all = try Data(contentsOf: directory.appendingPathComponent("normalized-latents.bin"))
+        guard all.count == 16 * 28 * unitBytes else { throw handoffError("Unexpected control latent byte count") }
+        var prefix = Data(capacity: 16 * 7 * unitBytes)
+        for channel in 0..<16 {
+            let start = channel * 28 * unitBytes
+            prefix.append(contentsOf: all[start..<(start + 7 * unitBytes)])
+        }
+        let digest = SHA256.hash(data: prefix).map { String(format: "%02x", $0) }.joined()
+        guard digest == "85beb9b7749d491f9fe8d98ac95d8fde98d8874eca8eb89ef38300874f3ed9b6" else {
+            throw handoffError("Rolling-context initial latents differ from Cloud60; do not attribute changes solely to history selection")
+        }
+        let expected = [0: "67bec3c61ec4d3233322822fe3c8d427365ec5263d25fd1e8077cf37a36f773a",
+                        24: "446ccbb1fe290f0357e14d832473f078217b76e53b78dac1bf577c2139dbaaa4",
+                        48: "b6ce0827cd7f570e7f1b5eb2dc2984ef89040c4f1247e2879215e8f09b9cf615"]
+        for (index, hash) in expected {
+            let file = directory.appendingPathComponent(String(format: "frame-%03d.f32", index))
+            guard try FileIntegrity.sha256(file) == hash else { throw handoffError("Rolling-context raw control frame \(index) changed") }
+        }
+        return ["firstSevenLatentsSHA256": digest, "rawControlFrames": "0,24,48 match Cloud60 bitwise",
+                "scope": "Control integrity only; late-video visual quality remains unvalidated"]
     }
 
     private func requireOptIn() throws {

@@ -402,3 +402,61 @@ The next Cloud plan selects installation, one gated encoder/nine-second trial,
 and the four existing routing/RNG/quantization checks. Numerical preparation
 has a separate journal so its memory/time does not contaminate generation-only
 metrics. App-source integration remains withheld.
+
+## Cloud 63 result: numerical repair passed, visual quality rejected
+
+Build 63 (`0334008291069fa893c5ee78fa56e103f58c5de9`) passed all six
+selected tests, with no failures or skips. The FP32 continuation encoder matched
+the four upstream mean references within 0.000355–0.000416% relative L2; the
+full-moment and normalized-mean gates also passed. The unchanged mixed encoder
+reproduced all four previous captured outputs bitwise. This corrects the measured
+encoder discrepancy, but does **not** fix the late video artifacts.
+
+The actual nine-second output has 216 distinct raw and decoded frames at
+512 × 320, 24 FPS. All 87 capture files passed size and SHA-256 verification.
+The first 48 raw-frame hashes match Cloud 62. Later frames still develop the
+same scalloped sky patterns, excessive saturation, hard water bands and crushed
+detail. Both visual reviews rejected it. No app manifest, default generation
+path or TestFlight release was changed to use this trial.
+
+Generation took 1366.305 seconds, with 275.313 seconds summed model loading,
+683.269 seconds prediction and 1,715,088,384 bytes sampled process peak memory.
+These are one-run CPU simulator observations, not phone performance or an
+improvement claim. The separate encoder preflight took 11.008 seconds. Its
+original report sampled only runner checkpoints (44,718,592 bytes); the journal
+observed 641,294,208 bytes across the whole preflight, including preparation.
+The helper now includes that journal peak in future reports. Neither measurement
+includes separate Core ML service or GPU memory. Original evidence was retained.
+
+See [measured evidence](benchmarks/nine-second-quality/cloud63-fp32-conditioning-measurements.json)
+and [independent visual review](benchmarks/nine-second-quality/cloud63-fp32-conditioning-visual-review.json).
+
+## Next bounded experiment: continuous recent motion history
+
+The next Cloud-only trial uses six consecutive recent latent units after the
+initial seven-unit control horizon. It omits the stale initial anchor instead
+of combining that anchor with a recent window. All output units are retained;
+decoding runs continuously. Weights, precision, sampler, seed and random stream
+remain unchanged. This is an unvalidated conditioning experiment, not a trained
+model improvement or an app setting.
+
+The trial requires the first seven latent units and raw frames 0, 24 and 48 to
+match Cloud 60 exactly, then generates actual nine-second video and audio through
+the existing local job pipeline. It checks 216 distinct decoded frames, audio
+presence, unchanged encoded pictures after audio composition, library reopening
+and byte-identical export. Raw late frames and decoded output still require
+visual acceptance; passing these checks alone is insufficient.
+
+The same build replays the existing captured motion input and retains five
+bounded tensors around the first motion block (31,561,728 bytes total). This
+localizes the unresolved numerical difference without repeating additional
+model predictions. Original full-history defaults remain unchanged. Production
+model downloads occur only in the installation test; all generation and
+conditioning execute locally in the Cloud simulator. No phone or local simulator
+is used, and no remote inference endpoint is added to the application.
+
+Before the next run, App Store Connect showed 4h 31m used and 20h 29m
+available from the same 25 included hours. Cloud 63 added 36 displayed minutes;
+this is rounded account usage, not a separate billing measurement. No paid
+capacity was purchased. Local syntax, project configuration and all ten test
+selectors were checked; 409 native history-policy assertions passed.

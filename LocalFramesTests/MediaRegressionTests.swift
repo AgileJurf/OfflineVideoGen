@@ -20,6 +20,68 @@ final class MediaRegressionTests: XCTestCase {
         }
     }
 
+    func testRollingContextPreservesFirstSevenLatentControlHorizon() {
+        // The first image is already present. Generating latent units 1 through
+        // 6 must see exactly the full-history inputs of the seven-latent control.
+        for currentUnit in 1...6 {
+            XCTAssertEqual(NeodragonHistoryPolicy.rollingRecentSix.historyIndices(count: currentUnit),
+                           NeodragonHistoryPolicy.fullHistory.historyIndices(count: currentUnit))
+        }
+        XCTAssertEqual(NeodragonHistoryPolicy.rollingRecentSix.historyIndices(count: 6), [0, 1, 2, 3, 4, 5])
+        XCTAssertEqual(NeodragonHistoryPolicy.rollingRecentSix.historyIndices(count: 7), [1, 2, 3, 4, 5, 6])
+        XCTAssertEqual(NeodragonHistoryPolicy.anchoredRecentSix.historyIndices(count: 7), [0, 2, 3, 4, 5, 6],
+                       "The separate anchored experiment must retain its existing behavior")
+    }
+
+    func testRollingContextHasChronologicalInRangeHistoryAtBoundaries() {
+        let fixtures: [(Int, [Int])] = [
+            (0, []), (1, [0]), (5, [0, 1, 2, 3, 4]), (6, [0, 1, 2, 3, 4, 5]),
+            (7, [1, 2, 3, 4, 5, 6]), (8, [2, 3, 4, 5, 6, 7]),
+            (27, [21, 22, 23, 24, 25, 26]), (28, [22, 23, 24, 25, 26, 27])
+        ]
+        for (count, expected) in fixtures {
+            XCTAssertEqual(NeodragonHistoryPolicy.rollingRecentSix.historyIndices(count: count), expected,
+                           "History boundary \(count)")
+        }
+        for count in 0...28 {
+            let indices = NeodragonHistoryPolicy.rollingRecentSix.historyIndices(count: count)
+            XCTAssertEqual(indices.count, min(count, 6))
+            XCTAssertTrue(indices.allSatisfy { $0 >= 0 && $0 < count }, "No future or invalid latent may condition motion")
+            XCTAssertTrue(zip(indices, indices.dropFirst()).allSatisfy { $1 == $0 + 1 },
+                          "Temporal neighbors must remain consecutive and chronological")
+            XCTAssertEqual(Set(indices).count, indices.count)
+            if count > 0 { XCTAssertEqual(indices.last, count - 1) }
+            if count > 6 { XCTAssertFalse(indices.contains(0), "Rolling history must not retain the old image") }
+        }
+    }
+
+    func testRollingContextAdvancesWithoutTemporalGapsOrPrefixRewrites() {
+        var selectedPrefixes: [[Int]] = []
+        for count in 0...28 {
+            let selected = NeodragonHistoryPolicy.rollingRecentSix.historyIndices(count: count)
+            if let previous = selectedPrefixes.last {
+                XCTAssertEqual(Array(selected.dropLast()), count <= 6 ? previous : Array(previous.dropFirst()),
+                               "One new latent advances the window by exactly one; earlier conditioning stays ordered")
+            }
+            selectedPrefixes.append(selected)
+        }
+        for (count, prefix) in selectedPrefixes.enumerated() {
+            XCTAssertEqual(NeodragonHistoryPolicy.rollingRecentSix.historyIndices(count: count), prefix,
+                           "A later selection must not alter an earlier control prefix")
+        }
+        XCTAssertEqual(selectedPrefixes[28], [22, 23, 24, 25, 26, 27])
+    }
+
+    func testUnconfiguredDenoiserStillUsesFullHistory() {
+        let runner = ModelRunner(directory: FileManager.default.temporaryDirectory.appendingPathComponent("NoModels-PolicyTest"))
+        let denoiser = NeodragonDenoiser(runner: runner, maximumLatentFrames: 28)
+        XCTAssertEqual(denoiser.historyPolicy, .fullHistory)
+        XCTAssertEqual(denoiser.historyPolicy.historyIndices(count: 28), Array(0..<28),
+                       "The ordinary path must retain every historical unit")
+        XCTAssertEqual(NeodragonHistoryPolicy.fullHistory.historyIndices(count: 0), [])
+        XCTAssertEqual(NeodragonHistoryPolicy.anchoredRecentSix.historyIndices(count: 0), [])
+    }
+
     func testQualityCaptureRejectsOverwriteAndIncompleteEvidence() throws {
         let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
         let target = root.appendingPathComponent("capture")
@@ -51,6 +113,7 @@ final class MediaRegressionTests: XCTestCase {
         })
         let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: captureRoot.appendingPathComponent("manifest.json"))) as? [String: Any])
         XCTAssertEqual(manifest["status"] as? String, "incomplete")
+        XCTAssertEqual(manifest["historyPolicy"] as? String, NeodragonHistoryPolicy.fullHistory.rawValue)
         XCTAssertThrowsError(try capture.finish())
     }
 

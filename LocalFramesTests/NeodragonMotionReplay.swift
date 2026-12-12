@@ -24,6 +24,13 @@ enum NeodragonMotionReplay {
     private static let referenceReportSHA256 = "94686ec1d17557546a8e7cc0e1da7ac2d085c512b1a60c92c8ecf9792f9ece52"
     private static let referenceFlowSHA256 = "6c9efd4aa82a41ad0685cae8c136964b8575f7dee5e587285db8078cca2ca63b"
     private static let flowShape = [1, 16, 1, 40, 64]
+    private static let firstBlockFileShapes = [
+        "head8-block00-time-embedding-input.f32": [1, 1536],
+        "head8-block00-hidden-input.f32": [1, 2440, 1536],
+        "head8-block00-context-input.f32": [1, 128, 1536],
+        "head8-block00-hidden-output.f32": [1, 2440, 1536],
+        "head8-block00-context-output.f32": [1, 128, 1536]]
+    private static let firstBlockMaximumBytes = 31_561_728
 
     static func replay(fixtureAt fixtureDirectory: URL, modelsAt baseDirectory: URL,
                        attentionVariantAt variantDirectory: URL, evidenceDirectory: URL,
@@ -40,6 +47,11 @@ enum NeodragonMotionReplay {
             evidence.report.weightsRevision = weightsRevision
             evidence.report.motionStageSHA256 = motionSHA256
             evidence.report.referenceReportSHA256 = referenceReportSHA256
+            evidence.report.firstBlockCapture.sourceRevision = sourceRevision
+            evidence.report.firstBlockCapture.weightsRevision = weightsRevision
+            evidence.report.firstBlockCapture.captureManifestSHA256 = captureSHA256
+            evidence.report.firstBlockCapture.fixtureManifestSHA256 = fixtureSHA256
+            evidence.report.firstBlockCapture.motionStageSHA256 = motionSHA256
             try fixture.manifestData.write(to: evidenceDirectory.appendingPathComponent("fixture-manifest.json"), options: .withoutOverwriting)
             try fixture.motionData.write(to: evidenceDirectory.appendingPathComponent("motion-stage.json"), options: .withoutOverwriting)
             _ = try evidence.saveFlow(fixture.capturedFlow, shape: flowShape, name: "captured-head8-flow.f32")
@@ -53,6 +65,8 @@ enum NeodragonMotionReplay {
             try require(Set(variant.modelNames).isSubset(of: Set(base.modelNames)), "Attention partitions do not match the base installation")
             evidence.report.baseMetadataSHA256 = try fileSHA256(baseDirectory.appendingPathComponent("neodragon-runtime.json"))
             evidence.report.attentionMetadataSHA256 = try fileSHA256(variantDirectory.appendingPathComponent(NeodragonAttentionVariant.metadataFilename))
+            evidence.report.firstBlockCapture.baseMetadataSHA256 = evidence.report.baseMetadataSHA256
+            evidence.report.firstBlockCapture.attentionMetadataSHA256 = evidence.report.attentionMetadataSHA256
             evidence.report.status = "fixture-and-installation-validated"
             try evidence.flush()
             progress(.init(0.02, "Validating captured late motion inputs"))
@@ -228,6 +242,17 @@ enum NeodragonMotionReplay {
         let mask = feature(.init(scalars: layout.mask, shape: [1, 1, layout.totalTokens, layout.totalTokens]))
         let cosine = feature(.init(scalars: layout.cosine, shape: [1, layout.totalTokens, 1, 32]))
         let sine = feature(.init(scalars: layout.sine, shape: [1, layout.totalTokens, 1, 32]))
+        if label == "head8" {
+            try await runner.checkpoint()
+            evidence.report.phase = "head8-block-0-input-capture"
+            // Read the actual features supplied below, after tensor wrapping.
+            // These files replace no inputs and require no extra predictions.
+            try evidence.saveFirstBlockFeature(time, name: "head8-block00-time-embedding-input.f32")
+            try evidence.saveFirstBlockFeature(hidden, name: "head8-block00-hidden-input.f32")
+            try evidence.saveFirstBlockFeature(context, name: "head8-block00-context-input.f32")
+            evidence.report.firstBlockCapture.status = "inputs-captured"
+            try evidence.flush()
+        }
         for index in 0..<18 {
             evidence.report.phase = "\(label)-block-\(index)"
             try evidence.flush()
@@ -246,6 +271,11 @@ enum NeodragonMotionReplay {
             }
             evidence.report.blocks.append(.init(variant: label, index: index,
                 hidden: record(hiddenArray.scalars, shape: hiddenArray.shape, name: "hidden_out"), context: contextRecord))
+            if label == "head8" && index == 0 {
+                try evidence.saveFirstBlockFeature(hidden, name: "head8-block00-hidden-output.f32")
+                try evidence.saveFirstBlockFeature(context, name: "head8-block00-context-output.f32")
+                try evidence.completeFirstBlockCapture()
+            }
             try evidence.flush()
         }
         evidence.report.phase = label + "-output-head"
@@ -284,6 +314,35 @@ enum NeodragonMotionReplay {
         let bitwiseIdentical: Bool
         let relativeL2, rmse, maxAbsoluteError: Double
     }
+    private struct CaptureTensorFile: Encodable {
+        let file: String
+        let shape: [Int]
+        let bytes: Int
+        let sha256: String
+        let allFinite: Bool
+    }
+    private struct FirstBlockCapture: Encodable {
+        let schemaVersion = 1
+        let scope = "Actual head8 block0 inputs and outputs for matched-input numerical replay; no quality conclusion"
+        let format = "little-endian-float32-contiguous"
+        let tensorAxes = "NC for time embedding; NTC for hidden and context"
+        let variant = "head8"
+        let unit = 27, stage = 2, block = 0, tokenCount = 15
+        let timestep: Float32 = 386
+        let imageTokens = 2440, totalTokens = 2568
+        let patchTokenLengths = Array(repeating: 40, count: 25) + [160, 640, 640]
+        let maximumFiles = 5
+        let maximumBytes = 31_561_728
+        let geometryReportField = "geometry"
+        let appCommit = ProcessInfo.processInfo.environment["CI_COMMIT"] ?? "local"
+        let cloudBuild = ProcessInfo.processInfo.environment["CI_BUILD_NUMBER"] ?? "local"
+        var sourceRevision, weightsRevision: String?
+        var captureManifestSHA256, fixtureManifestSHA256, motionStageSHA256: String?
+        var baseMetadataSHA256, attentionMetadataSHA256: String?
+        var status = "pending"
+        var files: [String: CaptureTensorFile] = [:]
+        var totalBytes = 0
+    }
     private struct Report: Encodable {
         let schemaVersion = 1
         let scope = "One captured unit27/stage2 prediction; head8 control reproduction and finite outputs only. No video generation or quality acceptance."
@@ -296,6 +355,7 @@ enum NeodragonMotionReplay {
         var motionStageSHA256, referenceReportSHA256, baseMetadataSHA256, attentionMetadataSHA256: String?
         var auxiliary: [TensorRecord] = []
         var geometry: [String: TensorRecord] = [:]
+        var firstBlockCapture = FirstBlockCapture()
         var blocks: [BlockRecord] = []
         var chains: [ChainRecord] = []
         var comparisons: [String: Comparison] = [:]
@@ -327,6 +387,38 @@ enum NeodragonMotionReplay {
             let data = NeodragonMotionReplay.bytes(values)
             try data.write(to: directory.appendingPathComponent(name), options: .withoutOverwriting)
             return .init(name: name, shape: shape, sha256: NeodragonMotionReplay.sha256(data), allFinite: values.allSatisfy(\.isFinite))
+        }
+        func saveFirstBlockFeature(_ value: MLFeatureValue, name: String) throws {
+            guard let shape = firstBlockFileShapes[name], let array = value.multiArrayValue else {
+                throw GenerationError.invalidTensor
+            }
+            try require(array.shape.map(\.intValue) == shape
+                && report.firstBlockCapture.files[name] == nil
+                && report.firstBlockCapture.files.count < firstBlockFileShapes.count,
+                "Unexpected or duplicate first-block capture")
+            try autoreleasepool {
+                let values = MLShapedArray<Float32>(converting: array).scalars
+                try require(values.count == shape.reduce(1, *) && values.allSatisfy(\.isFinite),
+                            "Invalid first-block capture values")
+                let data = NeodragonMotionReplay.bytes(values)
+                try require(data.count == shape.reduce(1, *) * 4
+                    && report.firstBlockCapture.totalBytes + data.count <= firstBlockMaximumBytes,
+                    "First-block capture exceeds its bounded size")
+                try data.write(to: directory.appendingPathComponent(name), options: .withoutOverwriting)
+                report.firstBlockCapture.files[name] = .init(file: name, shape: shape, bytes: data.count,
+                    sha256: NeodragonMotionReplay.sha256(data), allFinite: true)
+                report.firstBlockCapture.totalBytes += data.count
+                report.firstBlockCapture.status = "partial"
+                // Preserve each completed file's identity even if a later write fails.
+                try flush()
+            }
+        }
+        func completeFirstBlockCapture() throws {
+            try require(Set(report.firstBlockCapture.files.keys) == Set(firstBlockFileShapes.keys)
+                && report.firstBlockCapture.totalBytes == firstBlockMaximumBytes,
+                "Incomplete first-block numerical capture")
+            report.firstBlockCapture.status = "completed"
+            try flush()
         }
     }
 

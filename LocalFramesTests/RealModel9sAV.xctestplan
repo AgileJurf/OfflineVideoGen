@@ -2,7 +2,7 @@
   "configurations": [
     {
       "id": "A5F73766-EFBC-4AE7-844E-A40EF2265601",
-      "name": "Install once, actual-input encoder parity and nine-second FP32 conditioning trial",
+      "name": "Install once, captured motion diagnostic and continuous nine-second rolling-context AV trial",
       "options": {}
     }
   ],
@@ -19,7 +19,17 @@
         "isEnabled": true
       },
       {
-        "key": "LOCALFRAMES_FP32_CONDITIONING_TRIAL",
+        "key": "LOCALFRAMES_CAPTURED_MOTION_REPLAY",
+        "value": "1",
+        "isEnabled": true
+      },
+      {
+        "key": "LOCALFRAMES_NINE_SECOND_ROLLING_CONTEXT",
+        "value": "1",
+        "isEnabled": true
+      },
+      {
+        "key": "LOCALFRAMES_NINE_SECOND_QUALITY_CAPTURE",
         "value": "1",
         "isEnabled": true
       }
@@ -31,11 +41,15 @@
       "parallelizable": false,
       "selectedTests": [
         "FullModelCloudTests/test01InstallRealModels()",
-        "FullModelCloudTests/test08NineSecondFP32ConditioningTrial()",
-        "NeodragonContinuationPilotTests/testRoutingPreservesLastEmittedAnchorAndAppendsOnlyNewFrames()",
-        "NeodragonContinuationPilotTests/testNineSecondRoutingUsesFiveSegmentsAndTrimsOnlyFinalTail()",
-        "NeodragonContinuationPilotTests/testNoiseBankPreservesLongRunPrefixAndSubsequentRNGState()",
-        "NeodragonContinuationPilotTests/testConditioningUsesWriterTruncationAndRejectsNonfinitePixels()"
+        "FullModelCloudTests/test06CapturedMotionReproduction()",
+        "FullModelCloudTests/test09NineSecondRollingContextComparison()",
+        "MediaRegressionTests/testAnchoredContextKeepsInitialImageAndRecentMotionWithoutDroppingOutputs()",
+        "MediaRegressionTests/testRollingContextPreservesFirstSevenLatentControlHorizon()",
+        "MediaRegressionTests/testRollingContextHasChronologicalInRangeHistoryAtBoundaries()",
+        "MediaRegressionTests/testRollingContextAdvancesWithoutTemporalGapsOrPrefixRewrites()",
+        "MediaRegressionTests/testUnconfiguredDenoiserStillUsesFullHistory()",
+        "MediaRegressionTests/testQualityCaptureRejectsOverwriteAndIncompleteEvidence()",
+        "MediaRegressionTests/testQualityCaptureRecordsExactEncoderPixels()"
       ],
       "target": {
         "containerPath": "container:LocalFrames.xcodeproj",

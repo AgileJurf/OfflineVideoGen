@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "quality_pipeline_audit independent image review",
+  "status": "completed",
+  "decision": "reject-as-quality-fix",
+  "decisionScope": "Do not promote this nine-second FP32 continuation-encoder trial as resolving blur/reflection/sky artifacts. This does not reject its separately measured numerical parity.",
+  "provenance": {
+    "cloudBuild": 63,
+    "appCommit": "0334008291069fa893c5ee78fa56e103f58c5de9",
+    "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+    "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+    "conditioningAssetSHA256": "c37fbe5c3efbacd0e70b26a69acf87115e697688ed7924d0f8b25381ed80c225",
+    "captureManifest": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud63/Pilot/manifest.json",
+    "captureManifestSHA256": "95fc0f008e155fb209a41d670f9db4e83bee5d08ed6199e82f89c40a3620bc85",
+    "cloud62CaptureManifestSHA256": "3ab753f6d7288ed718bae2e56bd1507cf55e75a9d3f24a752899d0e9ecf38f82"
+  },
+  "method": "Direct local viewing of the listed PNGs at their native 512x320 resolution; compare the same frame indices and inspect all four seven-frame join neighborhoods. No quality inference from numerical parity or test success.",
+  "inspections": [
+    {
+      "directory": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud63/Pilot/RawPreviews",
+      "filenamePattern": "frame-{index:06d}.png",
+      "visuallyInspectedIndices": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        120,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        168,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        215
+      ],
+      "pngSHA256ByIndex": {
+        "45": "81216b8bc9dc0deb56500ad0126e82890a5d6d8539d88ba8df5f853834d50bad",
+        "46": "9a8a32c58a72f3fb58c6423845fe9f32788c17472eecf7948e60d18e5ceaed04",
+        "47": "04c75a639488e1837ff2fa16f51cd6db73e7b260adcb6b0f38d27f04f0bfec38",
+        "48": "eac3a63323bf3394eb432577328def0bb4d17ea75b38d52623eb89f8618187ba",
+        "49": "a21e3c9fab25061a4e6a857aefba7dd618b7662548f27d095d0a54092e396a1b",
+        "50": "c2c83b10a16accaafa2b7af01c64aee63c3e2397a11978ccc77a226b4bd6e077",
+        "51": "04b0cf1ea86549df41116ec4e6e2a54cd31b20ea6d21d38a7bce89a79128c037",
+        "93": "497cf14858a0c09833d7caf9dd651d36709f8ba473b96730298030d82eddbef9",
+        "94": "16ec378288020890c3628df3b858a58e0be4cf7e9387c32df8d800fc338a9723",
+        "95": "bda78739ef9a57e8dbf1221c763f60b8782285403b056ad6989dd086a8e57e94",
+        "96": "984446c8f2467d46474991af9f37426878356454ff0d24e7f6cebfe0a76cced1",
+        "97": "2853101140a2c2f0548a308e85c3ba7f68f4c286e2298e8449727ddf8dcd8096",
+        "98": "67024fd94113618c048a5b0d8147f01bd0872f79268230b212a6c4bc2e19d824",
+        "99": "76c1cf08ef6c9c3b85c9d71338ebad409ee9559cdd476de4697a7f65955f9ccd",
+        "120": "a57d481cc4c946b6e1b6206da6f0af15a61e8150b5f0055e78eff22c8ac1353f",
+        "141": "5cd331b636f6a1c188ec7cc415a8edf6df4a5d3bc86ca4cb342e11fa3028ae72",
+        "142": "d8682f32c394d9d01c2d8fec7e63b992b90129afee840d070a5530422ac96bba",
+        "143": "71aeec5a4b1fbada75eef5c488078058455868c9c33a11e3d0cbd76155149d77",
+        "144": "b1cae433496e0baab68b265a95b95e52bbfcdc1bda66c06d190f9433f3707225",
+        "145": "74b33befa55cd418d820aff03714690da43214c33822e53012698b5b82298417",
+        "146": "3d3cf0373aa7182bb10fb2cefc94890b03c2657664e7e1935eaf94125c829c95",
+        "147": "7e5f8459d51e8f3c409ff1e6d241a18790c32fef3780427fbf58601ac1b9a3a2",
+        "168": "a8e00eb6535df2a6e0b59a60e5bab7439e5bf807fd045458df0d2bc573e9f272",
+        "189": "a38d83bcc45c8a4e04317674da4460c60a6e5797b2dec3461d4ea35a8e145c9f",
+        "190": "fb1a6f3e4353af90f4d0777ddb4a19c90edc198e1b1f29efe4f221626726e489",
+        "191": "0e7f78f833b44be6b0d7e151b0c620d7b91a9f28a329f26daf8911174744959e",
+        "192": "e891d68d76a014ac63fc12ec810c68b928c04d3078dfeb381e39f463ebb2146c",
+        "193": "fb1dc3c4adbd73101a74824afb96598954ea3c72fcb15c7298abcf0cc33eeb0a",
+        "194": "f0971d5fa9dc6a13b63af49a22c4677953b9a8f555c02cb0961a9ee132634f54",
+        "195": "ada3b2c1e3617d6edcb22eb0c9483cec89e3a629c867fb1b87be286fd932b86b",
+        "215": "92a1e992d87f202cdc987202670b67c4094a8b36125381a0a05c003304748a47"
+      },
+      "rawPixelsVerifiedAgainstCapturedRGB8": true
+    },
+    {
+      "directory": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud63/Pilot/ExactReview",
+      "filenamePattern": "frame-{index:06d}.png",
+      "visuallyInspectedIndices": [
+        47,
+        48,
+        95,
+        96,
+        143,
+        144,
+        191,
+        192,
+        215
+      ],
+      "pngSHA256ByIndex": {
+        "47": "c476e35708d4d70757677a78cea7faadc78c6a336a254292b24a88d0409f38ca",
+        "48": "6738552063683bb9cb6b7b1abb57a09aee919de19fe8f9bfd027ab6bc95ad9f7",
+        "95": "ab1674f36abbb569c3b819a45ba6783b5ff62a3feea9192a2df26aebdec1de25",
+        "96": "d6169fb93ffa64f9cff7d84bffbc6c4c1a307fe3f0b37863e201a06820701a5b",
+        "143": "fa4ee886acd713298f0568e82fb1e08132e14732b19506bb807398ba44fe2eb7",
+        "144": "979c44fe1fa2de45ae1ca195a36f45897c0e840fb3bbbbff7c3c903e103367ed",
+        "191": "5da688cd1442ea4e0b7dacbda1cbcefb7105c745c4cdfb6deaa0080087939082",
+        "192": "23b09b5cfe24876e440d87238438a6b83baa47a65345c844000909dc825f38ec",
+        "215": "60e6eb3b2aac3e96a88eb8141fc5a7486724009badaa259d2150644849843a7b"
+      },
+      "rawPixelsVerifiedAgainstCapturedRGB8": false
+    },
+    {
+      "directory": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud62/Pilot/RawPreviews",
+      "filenamePattern": "frame-{index:06d}.png",
+      "visuallyInspectedIndices": [
+        47,
+        48,
+        95,
+        96,
+        120,
+        143,
+        144,
+        168,
+        191,
+        192,
+        215
+      ],
+      "pngSHA256ByIndex": {
+        "47": "04c75a639488e1837ff2fa16f51cd6db73e7b260adcb6b0f38d27f04f0bfec38",
+        "48": "f262aa5a61563c523299f972eca9f16ce4c710ec2ad0569f70b047988389a4f6",
+        "95": "4bf70baa25f1864cfdac993e352d640529da6a0cda3fb6603d7f3b341833f11e",
+        "96": "63ecbb79aafd8b082ef183e215a7c05d6893397ace000f9ec55058e7631bdb34",
+        "120": "dd262e8712c6cbd921a8882b74f8eda613b6e1d2d49acfdddf68077e768c5cfe",
+        "143": "438bfd3ad88b3e37a69a7f82e016778680b12d07c3d66bcb41644d4e0e95a376",
+        "144": "9c2f4999f09393a57c9d5ee16aeb3297c1c877755f58809b7eae7759cb96086a",
+        "168": "1bf29c3a235511c1a9a227cfc84f8b0d07244c28939095e9653293075a1f015a",
+        "191": "0df32e02d0437dc859895d05cd2d2ceb2da0cacb337620d3a05216ef62d2890a",
+        "192": "228d8ad6cc102cca833212d29310f4419f95e5a44520efe91a3a5d0a4a7abd6a",
+        "215": "b75bb62124b70ebc7177db9b0a6be850c3ec1e7d23a517e050a5193d3548b9a5"
+      },
+      "rawPixelsVerifiedAgainstCapturedRGB8": true
+    },
+    {
+      "directory": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud60/Baseline/RawPreviews",
+      "filenamePattern": "raw-frame-{index:06d}.png",
+      "visuallyInspectedIndices": [
+        48,
+        96,
+        120,
+        144,
+        168,
+        192,
+        215
+      ],
+      "pngSHA256ByIndex": {
+        "48": "d221c328b082445d0e408f36fb0dd1a06b9c63783cd92d4b69789005aa7df166",
+        "96": "0ef09dd0639a182de03d59df5b5f449fca3a9930bb0b359961262f40faf7e29d",
+        "120": "6cf5f8fac03b2c5ecf52ee0b18302e2d7e83d175a64e40d0b040c9be93e145aa",
+        "144": "ed4d9333bf81a70ad216437748f81ffdf7426127bd2538b2e286a5e6b2b59e26",
+        "168": "fd21dffde022508494859395280ea8457e2d315d734684ba2a486cfa3758e269",
+        "192": "c57eeedd67f903b0c2a57c431ce9df86d9da6b47fe2a5448edcaa489d6157f72",
+        "215": "8f18cec4eb1c93afe92a7e6ef9c60c5cfa088bb2819551360853f9d4d07153bf"
+      },
+      "rawPixelsVerifiedAgainstCapturedRGB8": false
+    }
+  ],
+  "observations": {
+    "blurAndDetail": "Cloud63 retains a much clearer sailboat outline and shoreline than the severely blurred late Cloud60 full-history baseline. Relative to Cloud62, no meaningful visible improvement is apparent at 120,168,192,215. Later sails become very dark and lose tonal detail; shoreline detail is increasingly flattened/repetitive.",
+    "reflectionGeometry": "Cloud63 avoids the baseline final frame’s severe sideways-bending reflection, but the reflection remains a broad, dark, tapered shape with some lateral lean/shear. This is materially similar to Cloud62 rather than a new improvement from the FP32 encoder.",
+    "skyAndWater": "Repeated scalloped/block-like marks and horizontal bands in the sky are visible by 120 and conspicuous at 168,192,215. Bright yellow/orange areas look flattened/posterized, with stronger saturation and lost highlight texture. Vertical light/dark streaks over the water persist. These defects are already visible in raw previews and remain visible in ExactReview PNGs.",
+    "motionContinuity": "No gross position, pose, horizon, or camera jump is visible across any of the four inspected joins. Small contrast/detail changes occur, but persistent within-segment sky/water artifacts dominate the rejection. Full-speed playback smoothness was not assessed."
+  },
+  "joins": [
+    {
+      "boundary": 48,
+      "rawIndices": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "exactReviewPair": [
+        47,
+        48
+      ],
+      "observation": "Boat pose and reflection remain continuous; slight contrast/softness change, no gross cut or displacement."
+    },
+    {
+      "boundary": 96,
+      "rawIndices": [
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "exactReviewPair": [
+        95,
+        96
+      ],
+      "observation": "Boat position and horizon remain aligned; small tonal/detail change, no gross jump. Background flattening is already present."
+    },
+    {
+      "boundary": 144,
+      "rawIndices": [
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147
+      ],
+      "exactReviewPair": [
+        143,
+        144
+      ],
+      "observation": "No gross pose/camera discontinuity. Sky banding and water streaks persist on both sides; slight contrast change does not explain their growth."
+    },
+    {
+      "boundary": 192,
+      "rawIndices": [
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195
+      ],
+      "exactReviewPair": [
+        191,
+        192
+      ],
+      "observation": "No gross position or exposure jump. Strong patterned sky, dark sail, and vertical water streaks are visible before and after the boundary."
+    }
+  ],
+  "comparativeConclusion": "The continuation approach retains more recognizable late geometry than Cloud60, but Cloud63 still has the same conspicuous artifacts that made Cloud62 unacceptable. Improving encoder numerical parity alone has not produced an acceptable visible correction in this sample.",
+  "limitations": [
+    "One prompt, seed 42, one nine-second 512x320 sample; no general quality claim.",
+    "Motion assessment uses adjacent still frames rather than real-time continuous playback; subtle flicker/timing defects may be missed.",
+    "Cloud60 has only selected raw preview indices; no equivalent seven-frame raw join windows were available for that baseline.",
+    "Visual highlight/shadow flattening is observed in clamped RGB8 previews; this review does not quantify out-of-range floating-point clipping.",
+    "No external upload, model inference, conversion, device interaction, or production-source edit was performed."
+  ]
+}

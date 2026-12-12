@@ -105,7 +105,8 @@ enum NeodragonEncoderPrecisionReplay {
                 evidence.report.basePredictionSeconds = baseline.modelPredictionSeconds
                 evidence.report.fp32LoadSeconds = fp32.modelLoadSeconds
                 evidence.report.fp32PredictionSeconds = fp32.modelPredictionSeconds
-                evidence.report.peakSampledMemoryBytes = max(baseline.peakMemory, fp32.peakMemory)
+                evidence.report.peakSampledMemoryBytes = max(max(baseline.peakMemory, fp32.peakMemory),
+                    benchmark?.peakSampledMemoryBytes ?? 0)
                 evidence.report.thermalStates = baseline.thermalStates.union(fp32.thermalStates).sorted()
                 try? evidence.flush()
             }
@@ -145,7 +146,8 @@ enum NeodragonEncoderPrecisionReplay {
             evidence.report.basePredictionSeconds = baseline.modelPredictionSeconds
             evidence.report.fp32LoadSeconds = fp32.modelLoadSeconds
             evidence.report.fp32PredictionSeconds = fp32.modelPredictionSeconds
-            evidence.report.peakSampledMemoryBytes = max(baseline.peakMemory, fp32.peakMemory)
+            evidence.report.peakSampledMemoryBytes = max(max(baseline.peakMemory, fp32.peakMemory),
+                benchmark?.peakSampledMemoryBytes ?? 0)
             evidence.report.thermalStates = baseline.thermalStates.union(fp32.thermalStates).sorted()
             evidence.report.phase = "diagnostic-gate"
             try evidence.flush()
@@ -412,6 +414,7 @@ enum NeodragonEncoderPrecisionReplay {
         let weightsRevision = NeodragonEncoderPrecisionReplay.weightsRevision
         let relativeL2Gate = NeodragonEncoderPrecisionReplay.diagnosticLimit
         let computeUnits = "cpuOnly for both independent runners"
+        let memoryMeasurementScope = "Whole-preflight sampled app-process footprint including preparation when a benchmark is supplied; otherwise runner checkpoints only. Excludes separate Core ML service and GPU memory; not a process-lifetime peak."
         let normalizedMean = "(mu - 0.1490) * 0.5430; no posterior sampling"
         let tensorFormat = "little-endian-float32-contiguous-NCTHW"
         let operatingSystem = ProcessInfo.processInfo.operatingSystemVersionString

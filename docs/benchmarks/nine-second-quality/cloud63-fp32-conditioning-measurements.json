@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "status": "measured-evidence-audit-passed-with-memory-scope-caveat",
+  "scope": "Read-only audit of restored Cloud63/Cloud62 artifacts; no model execution, media regeneration, physical device validation or visual-quality rating. Only this summary was written.",
+  "createdAtUTC": "2026-12-12T09:49:59.385347+00:00",
+  "sourceEvidence": [
+    {
+      "path": "Cloud63/Pilot/manifest.json",
+      "sha256": "95fc0f008e155fb209a41d670f9db4e83bee5d08ed6199e82f89c40a3620bc85"
+    },
+    {
+      "path": "Cloud63/Pilot/media-evidence.json",
+      "sha256": "847f68181d2a0af21ab51edb71b47713a872dbec90bda950bae6812bf18ebe74"
+    },
+    {
+      "path": "Cloud63/Pilot/ExactReview/inspection.json",
+      "sha256": "a7a694f99b642185a62e84e9eaa111f1821d13b3d88b4740907f91fa70552d4d"
+    },
+    {
+      "path": "Cloud63/Pilot/generation.jsonl",
+      "sha256": "fa2b6ec24796764aecae4963bd51e9bbb0225b24d16e4b2c64dff88170c16675"
+    },
+    {
+      "path": "Cloud63/Pilot/environment.json",
+      "sha256": "a3a9f8fb8255acf1c3f239da1982ef374e43a02cc119eb96bb6874c29061663b"
+    },
+    {
+      "path": "Cloud62/Pilot/manifest.json",
+      "sha256": "3ab753f6d7288ed718bae2e56bd1507cf55e75a9d3f24a752899d0e9ecf38f82"
+    },
+    {
+      "path": "Cloud62/Pilot/media-evidence.json",
+      "sha256": "f3c77f1dc44c14262ee35ce9cf2fa4a99213dd942648f49bcfe9684d593356e3"
+    },
+    {
+      "path": "Cloud62/Pilot/ExactReview/inspection.json",
+      "sha256": "f42982619c3fbb13567a404c87ca3455922082dfe9f89977eac77df19e9bda0e"
+    },
+    {
+      "path": "Cloud62/Pilot/generation.jsonl",
+      "sha256": "fdf517a88acd5eda89c4dab19c1306d03b5a1776bb46cd265fc16b7b2d5a21d6"
+    },
+    {
+      "path": "Cloud62/Pilot/environment.json",
+      "sha256": "dd34c2d14a0c06d58a5f940bea3b5d4de27842c744a9a0d37a881d7ff6bb5e89"
+    },
+    {
+      "path": "Cloud63/Pilot/encoder-parity.json",
+      "sha256": "4c34dfa498d9f58e718d4c9a507f04649287dc49157e6f1456074a9b45df85ec"
+    },
+    {
+      "path": "Cloud63/Pilot/encoder-precision.jsonl",
+      "sha256": "e532a75ba4279638d0312d95061d12d340058aa8cc2d6c97cad419fa715103e6"
+    },
+    {
+      "path": "Cloud62/EncoderFP32/report.json",
+      "sha256": "2a269a6ce814b47a41db5fcdd88caf97d26583b7ce35c9bcbe39c3e026409f17"
+    }
+  ],
+  "configuration": {
+    "Cloud63Commit": "0334008291069fa893c5ee78fa56e103f58c5de9",
+    "Cloud62Commit": "73254a1e8b3440152c44802713772c0dcaf80386",
+    "prompt": "A small sailboat glides across a calm lake at sunrise.",
+    "seed": 42,
+    "sameSourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+    "sameWeightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+    "Cloud63Override": "FP32 image encoder for continuation segments 1...4 only; first-image, initial segment, motion and decoder remain their original precision.",
+    "profileID": "neodragon-hybrid-motion-head8-cpu-v1+continuation-5x2s-trim9s-bank28-v1+conditioning-fp32-v1",
+    "segmentsExportedFrames": [
+      48,
+      48,
+      48,
+      48,
+      24
+    ],
+    "rawDecodedFramesAfterWarmup": 245,
+    "omittedConditioningOrInitialFrames": 5,
+    "finalTailTrimmedFrames": 24,
+    "diffusionEvaluations": 94
+  },
+  "mediaAndIntegrity": {
+    "Cloud63": {
+      "captureFileCount": 87,
+      "allCapturedFileSizesAndSHA256Verified": true,
+      "movieSHA256": "d4ab7feb55c13d02fa0716b64e6c245e3683919af69615d92d23b183279cf851",
+      "uniqueFrameHashes": {
+        "rawFloat32SHA256": 216,
+        "rgb8SHA256": 216,
+        "decodedRGB8SHA256": 216
+      },
+      "firstPTSSeconds": 0,
+      "lastPTSSeconds": 8.958333333333334,
+      "allPTSAtExact24FPS": true,
+      "trackHandlers": [
+        "vide"
+      ],
+      "media": {
+        "codec": "avc1",
+        "decodedFrames": 216,
+        "durationSeconds": 9,
+        "nominalFramesPerSecond": 24,
+        "width": 512,
+        "height": 320,
+        "inputBytes": 1844823,
+        "estimatedDataRateBitsPerSecond": 1636669.4,
+        "referenceComparedFrames": 34
+      }
+    },
+    "Cloud62": {
+      "captureFileCount": 87,
+      "allCapturedFileSizesAndSHA256Verified": true,
+      "movieSHA256": "15ef2ae1dc848017f604c7190f3f7cea73ffcbafd50a0c6cadb550544d35694d",
+      "uniqueFrameHashes": {
+        "rawFloat32SHA256": 216,
+        "rgb8SHA256": 216,
+        "decodedRGB8SHA256": 216
+      },
+      "firstPTSSeconds": 0,
+      "lastPTSSeconds": 8.958333333333334,
+      "allPTSAtExact24FPS": true,
+      "trackHandlers": [
+        "vide"
+      ],
+      "media": {
+        "codec": "avc1",
+        "decodedFrames": 216,
+        "durationSeconds": 9,
+        "nominalFramesPerSecond": 24,
+        "width": 512,
+        "height": 320,
+        "inputBytes": 1833550,
+        "estimatedDataRateBitsPerSecond": 1626648.9,
+        "referenceComparedFrames": 34
+      }
+    }
+  },
+  "controlPrefix": {
+    "firstSevenLatentsSHA256": "85beb9b7749d491f9fe8d98ac95d8fde98d8874eca8eb89ef38300874f3ed9b6",
+    "firstSevenLatentsMatch": true,
+    "rawFrameHashComparison": {
+      "rawFloat32SHA256": {
+        "matchingCount": 48,
+        "matchingInclusiveRange": [
+          0,
+          47
+        ],
+        "firstDifferentIndex": 48
+      },
+      "rgb8SHA256": {
+        "matchingCount": 48,
+        "matchingInclusiveRange": [
+          0,
+          47
+        ],
+        "firstDifferentIndex": 48
+      }
+    },
+    "rawIdentityEvidence": "All 48 identities are checked against recorded per-frame Float32 and RGB8 hashes; the saved raw files are a selected subset, not all 48 tensors. Every saved capture file in both manifests was rehashed.",
+    "firstSegmentSavedRawFrameIndices": [
+      0,
+      24,
+      45,
+      46,
+      47
+    ],
+    "decodedHashMatchingCount": 41,
+    "decodedHashMatchingInclusiveRange": [
+      0,
+      40
+    ],
+    "decodedFirstDifferenceIndex": 41,
+    "decodedDifferenceInterpretation": "Decoded frames 41...47 differ despite identical pre-encode Float32 and RGB8 hashes. This is codec-inclusive evidence and does not contradict the raw first-segment control. No exact codec cause was established.",
+    "distinctFrameLimit": "216 distinct recorded raw and decoded hashes rule out exact repeated frame bytes; this does not rule out near-frozen motion, visually repetitive motion or loops."
+  },
+  "encoderParity": {
+    "status": "completed-diagnostic-gate-passed",
+    "inputScope": "Four captured Cloud62 continuation anchors, not every future generated anchor. Cloud63 segment 1 input and FP32 moments match the first replay case; Cloud63 segments 2...4 use newly generated, different inputs.",
+    "relativeL2Units": "dimensionless fraction; multiply by 100 for percent",
+    "relativeL2Gate": 0.001,
+    "relativeL2GatePercent": 0.1,
+    "normalization": "(mu - 0.1490) * 0.5430; no posterior sampling",
+    "referenceIdentityCheckedAgainst": "Cloud62/EncoderFP32/report.json; all four input/capture/reference hashes and prior mixed-precision discrepancies agree (relativeL2 tolerance 1e-12).",
+    "cases": [
+      {
+        "segment": 1,
+        "baseBitwiseIdenticalToCloud62CapturedMoments": true,
+        "allFullMomentsMeanNormalizedMeanFinite": true,
+        "baseVersusReferenceRelativeL2": {
+          "fullMoments": 0.01038826902513079,
+          "mean": 0.01652105065712494,
+          "normalizedMean": 0.01639015591107009
+        },
+        "fp32VersusReferenceRelativeL2": {
+          "fullMoments": 4.896001332614586e-06,
+          "mean": 3.696627310608402e-06,
+          "normalizedMean": 3.666977999264922e-06
+        },
+        "passed": true
+      },
+      {
+        "segment": 2,
+        "baseBitwiseIdenticalToCloud62CapturedMoments": true,
+        "allFullMomentsMeanNormalizedMeanFinite": true,
+        "baseVersusReferenceRelativeL2": {
+          "fullMoments": 0.01083026591234894,
+          "mean": 0.01704614039957055,
+          "normalizedMean": 0.01690512900706708
+        },
+        "fp32VersusReferenceRelativeL2": {
+          "fullMoments": 4.919254640944583e-06,
+          "mean": 3.746316853060961e-06,
+          "normalizedMean": 3.715434756977607e-06
+        },
+        "passed": true
+      },
+      {
+        "segment": 3,
+        "baseBitwiseIdenticalToCloud62CapturedMoments": true,
+        "allFullMomentsMeanNormalizedMeanFinite": true,
+        "baseVersusReferenceRelativeL2": {
+          "fullMoments": 0.010677597467092915,
+          "mean": 0.0172344187832879,
+          "normalizedMean": 0.01707657030907731
+        },
+        "fp32VersusReferenceRelativeL2": {
+          "fullMoments": 4.517897587154016e-06,
+          "mean": 3.5417833566374447e-06,
+          "normalizedMean": 3.5093136938704903e-06
+        },
+        "passed": true
+      },
+      {
+        "segment": 4,
+        "baseBitwiseIdenticalToCloud62CapturedMoments": true,
+        "allFullMomentsMeanNormalizedMeanFinite": true,
+        "baseVersusReferenceRelativeL2": {
+          "fullMoments": 0.01031843901759915,
+          "mean": 0.017535052128785436,
+          "normalizedMean": 0.017336341420628728
+        },
+        "fp32VersusReferenceRelativeL2": {
+          "fullMoments": 4.213073340448858e-06,
+          "mean": 4.1566383724316395e-06,
+          "normalizedMean": 4.1094724849415524e-06
+        },
+        "passed": true
+      }
+    ],
+    "assetSHA256": "c37fbe5c3efbacd0e70b26a69acf87115e697688ed7924d0f8b25381ed80c225",
+    "downloadedBytes": 70102446,
+    "expandedBytes": 149704676,
+    "qualityMeaning": "Numerical gate only; passing it does not establish a visual-quality improvement."
+  },
+  "preflightSeparateFromGeneration": {
+    "Cloud63": {
+      "helperElapsedSeconds": 11.007667749999996,
+      "baseLoadSeconds": 0.19246854166658522,
+      "basePredictionSeconds": 3.0301732083333945,
+      "fp32LoadSeconds": 0.1858004166667797,
+      "fp32PredictionSeconds": 3.329477666666662,
+      "stageTimesSeconds": {
+        "download": 3.1150389583333435,
+        "archive-verification": 0.03541450000000168,
+        "extract-and-index": 0.5066259999999829,
+        "compile-private-encoder": 0.16915224999991096,
+        "segment-1-replay": 2.0722150000000283,
+        "segment-2-replay": 1.6679617500000177,
+        "segment-3-replay": 1.68376191666664,
+        "segment-4-replay": 1.6598670416667574
+      },
+      "originalReportRunnerCheckpointPeakBytes": 44718592,
+      "journal": {
+        "journalWallSeconds": 11.014171416666613,
+        "periodicAndEventPeakFootprintBytes": 641294208,
+        "processLifetimePeakAtStartBytes": 48175680,
+        "processLifetimePeakMaximumBytes": 641310656,
+        "processCPUSecondsDelta": 46.057252999999974,
+        "records": 90,
+        "contiguousSequence": true,
+        "status": "succeeded",
+        "requestedComputeUnits": [
+          "cpuOnly"
+        ],
+        "thermalStates": [
+          "nominal"
+        ],
+        "diffusionStepCompletedEvents": 0
+      }
+    },
+    "memoryScopeCaveat": "The immutable Cloud63 encoder-parity report records only the max of runner checkpoint samples (44,718,592 bytes). The preflight journal sampled 641,294,208 bytes across preparation/replay. Neither includes separately hosted Core ML service/GPU memory; process-lifetime peak is not an operation-scoped peak. Use the journal maximum for the sampled whole-preflight footprint.",
+    "Cloud62": "No matching Cloud preflight phase; its prior local conversion/replay report is a separate workflow and not a timing baseline."
+  },
+  "generationObservations": {
+    "Cloud63": {
+      "metrics": {
+        "decoderExecutionPolicy": "neodragon-streaming-owned-readback-v2",
+        "diffusionEvaluations": 94,
+        "elapsedSeconds": 1366.3054809583334,
+        "environment": "simulator-cpu",
+        "modelLoadSeconds": 275.31295750000777,
+        "modelPredictionSeconds": 683.2688516666648,
+        "modelRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+        "pausedSeconds": 0,
+        "peakSampledMemoryBytes": 1715088384,
+        "precision": "FP32 continuation image encoder only; original mixed first-image, motion and decoder",
+        "profileID": "neodragon-hybrid-motion-head8-cpu-v1+continuation-5x2s-trim9s-bank28-v1+conditioning-fp32-v1",
+        "thermalStates": [
+          "nominal"
+        ]
+      },
+      "journal": {
+        "journalWallSeconds": 1367.0555516666666,
+        "periodicAndEventPeakFootprintBytes": 1715088384,
+        "processLifetimePeakAtStartBytes": 641310656,
+        "processLifetimePeakMaximumBytes": 1715252864,
+        "processCPUSecondsDelta": 1847.551031,
+        "records": 16884,
+        "contiguousSequence": true,
+        "status": "succeeded",
+        "requestedComputeUnits": [
+          "cpuOnly"
+        ],
+        "thermalStates": [
+          "nominal"
+        ],
+        "diffusionStepCompletedEvents": 94
+      },
+      "timingScope": "Stage durations include in-stage captures; subsequent manifest checkpoint is outside that stage. Total is through final evidence validation, before final manifest commit."
+    },
+    "Cloud62": {
+      "metrics": {
+        "decoderExecutionPolicy": "neodragon-streaming-owned-readback-v2",
+        "diffusionEvaluations": 94,
+        "elapsedSeconds": 1333.8933299583334,
+        "environment": "simulator-cpu",
+        "modelLoadSeconds": 251.0100409999984,
+        "modelPredictionSeconds": 677.160277750009,
+        "modelRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+        "pausedSeconds": 0,
+        "peakSampledMemoryBytes": 1714678848,
+        "precision": "Production mixed FP16/FP32; no precision override",
+        "profileID": "neodragon-hybrid-motion-head8-cpu-v1+continuation-5x2s-trim9s-bank28-v1",
+        "thermalStates": [
+          "nominal"
+        ]
+      },
+      "journal": {
+        "journalWallSeconds": 1334.6962661666666,
+        "periodicAndEventPeakFootprintBytes": 1714678848,
+        "processLifetimePeakAtStartBytes": 2777920000,
+        "processLifetimePeakMaximumBytes": 2777920000,
+        "processCPUSecondsDelta": 1819.33608,
+        "records": 16754,
+        "contiguousSequence": true,
+        "status": "succeeded",
+        "requestedComputeUnits": [
+          "cpuOnly"
+        ],
+        "thermalStates": [
+          "nominal"
+        ],
+        "diffusionStepCompletedEvents": 94
+      },
+      "timingScope": "Stage durations include in-stage captures; subsequent manifest checkpoint is outside that stage. Total is through final evidence validation, before final manifest commit."
+    }
+  },
+  "singleRunDifferenceCloud63MinusCloud62": {
+    "elapsedSeconds": 32.412150999999994,
+    "modelLoadSeconds": 24.30291650000936,
+    "modelPredictionSeconds": 6.108573916655814,
+    "peakSampledMemoryBytes": 409536
+  },
+  "limitations": [
+    "Cloud simulator, CPU-only, arm64 host with 12 logical processors and 68,719,476,736 bytes host RAM. These are not iPhone performance, memory-pressure or thermal measurements.",
+    "One run per variant; timings include capture/validation and different loading/cache histories. The differences are observations, not benchmark or speed claims.",
+    "Generation metrics exclude the separately logged encoder download/verification/compilation/replay. Preflight and generation have separate journals; process lifetime peaks can carry earlier activity.",
+    "Both outputs are silent H.264 video with one video track and no audio track; this trial does not retest audio generation.",
+    "Visual quality and causal explanations are outside this measured audit; raw/decoded distinction and numerical parity do not establish a quality fix."
+  ]
+}
