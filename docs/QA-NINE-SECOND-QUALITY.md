@@ -538,3 +538,20 @@ After this run, the account showed 5h 6m used and 19h 54m available from the
 25 included hours: 35 additional displayed minutes for this check. No capacity
 upgrade or paid inference service was used. Blur/reflection quality remains an
 open acceptance failure; passing Cloud tests is not a release-quality claim.
+
+## Remaining targeted investigation
+
+Whole-motion FP32 is an unproven diagnostic, not a confirmed fix. The current
+head8 packages total about 3.00 GB; a separate FP32 set would add about 6.00 GB
+before compiled caches, with unmeasured phone memory and speed. The first-block
+error cannot be assigned a percentage contribution to the final-flow error:
+later blocks may amplify or cancel it, and the published model uses BF16.
+
+The next bounded numerical experiment would convert only block 0 to FP32
+(approximately 340 MB) and replay the same captured step with auxiliaries and
+the other 17 blocks unchanged. Both first-block outputs and final flow would
+need comparison before deciding whether a complete generated-video test is
+justified. This experiment has not been executed. Even a numerical improvement
+would require fresh nine-second raw/encoded visual acceptance and physical
+iPhone testing before any production update. No replacement weights, trained
+adapters, or new download requirement are being advertised as a solution.
