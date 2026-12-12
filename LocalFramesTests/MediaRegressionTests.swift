@@ -7,6 +7,53 @@ import XCTest
 /// Disposable media fixtures exercise the real writer/library, never AI inference.
 @MainActor
 final class MediaRegressionTests: XCTestCase {
+    func testAnchoredContextKeepsInitialImageAndRecentMotionWithoutDroppingOutputs() {
+        for count in 1...28 {
+            let original = NeodragonHistoryPolicy.fullHistory.historyIndices(count: count)
+            XCTAssertEqual(original, Array(0..<count))
+            let candidate = NeodragonHistoryPolicy.anchoredRecentSix.historyIndices(count: count)
+            XCTAssertEqual(candidate.first, 0)
+            XCTAssertEqual(candidate.last, count - 1)
+            XCTAssertEqual(Set(candidate).count, candidate.count)
+            XCTAssertEqual(candidate.count, min(count, 6))
+            XCTAssertEqual(candidate, count <= 6 ? original : [0] + Array((count - 5)..<count))
+        }
+    }
+
+    func testQualityCaptureRejectsOverwriteAndIncompleteEvidence() throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let target = root.appendingPathComponent("capture")
+        let capture = try NeodragonQualityCapture(directory: target)
+        XCTAssertThrowsError(try NeodragonQualityCapture(directory: target))
+        XCTAssertThrowsError(try capture.finish(), "Incomplete evidence cannot be reported as completed")
+        XCTAssertThrowsError(try capture.latents(.init(scalars: [0], shape: [1])))
+    }
+
+    func testQualityCaptureRecordsExactEncoderPixels() async throws {
+        let root = try directory(); defer { try? FileManager.default.removeItem(at: root) }
+        let captureRoot = root.appendingPathComponent("capture")
+        let capture = try NeodragonQualityCapture(directory: captureRoot)
+        let plane = 512 * 320
+        let values = Array(repeating: Float32(-1), count: plane)
+            + Array(repeating: Float32(0), count: plane) + Array(repeating: Float32(1), count: plane)
+        let frame = MLShapedArray<Float32>(scalars: values, shape: [1, 3, 1, 320, 512])
+        try capture.decoded(frame, index: 0)
+        let encoder = try VideoEncoder(output: root.appendingPathComponent("fixture.mp4"), width: 512, height: 320,
+                                       fps: 24, qualityCapture: capture)
+        do {
+            try await encoder.append(frame, limit: 1)
+            try await encoder.finish(expectedFrames: 1)
+        } catch { encoder.cancel(); throw error }
+        let bytes = try Data(contentsOf: captureRoot.appendingPathComponent("frame-000000.rgb8"))
+        XCTAssertEqual(bytes.count, plane * 3)
+        XCTAssertTrue(stride(from: 0, to: bytes.count, by: 3).allSatisfy {
+            bytes[$0] == 0 && bytes[$0 + 1] == 127 && bytes[$0 + 2] == 255
+        })
+        let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: captureRoot.appendingPathComponent("manifest.json"))) as? [String: Any])
+        XCTAssertEqual(manifest["status"] as? String, "incomplete")
+        XCTAssertThrowsError(try capture.finish())
+    }
+
     private func directory() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("LocalFrames-Media-QA-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)

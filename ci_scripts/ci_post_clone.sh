@@ -15,5 +15,5 @@ printf '%s\n' 'Local Frames: build and app tests only; real-model and iPhone inf
 if [ "${CI_WORKFLOW:-}" = "LOCAL FRAMES — Real Model 9s AV" ]; then
     cp LocalFrames.xcodeproj/xcshareddata/xcschemes/LocalFramesRealModel.xcscheme \
        LocalFrames.xcodeproj/xcshareddata/xcschemes/LocalFrames.xcscheme
-    printf '%s\n' 'EXPLICIT REAL-MODEL TRIAL: one 9-second audiovisual job, 90-minute test limit; production downloads required.'
+    printf '%s\n' 'EXPLICIT REAL-MODEL TRIAL: staged installation, then one 9-second audiovisual job; 30-minute limit per case; production downloads required.'
 fi

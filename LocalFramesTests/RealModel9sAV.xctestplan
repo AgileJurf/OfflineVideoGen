@@ -2,7 +2,7 @@
   "configurations": [
     {
       "id": "A5F73766-EFBC-4AE7-844E-A40EF2265601",
-      "name": "Staged installation, then one uninterrupted 9-second audio/video job",
+      "name": "Install once, baseline evidence, then anchored-context comparison",
       "options": {}
     }
   ],
@@ -17,6 +17,16 @@
         "key": "LOCALFRAMES_REAL_NINE_SECOND_AV",
         "value": "download-and-run-once",
         "isEnabled": true
+      },
+      {
+        "key": "LOCALFRAMES_NINE_SECOND_QUALITY_CAPTURE",
+        "value": "1",
+        "isEnabled": true
+      },
+      {
+        "key": "LOCALFRAMES_NINE_SECOND_CONTEXT_COMPARISON",
+        "value": "1",
+        "isEnabled": true
       }
     ],
     "testExecutionOrdering": "lexical"
@@ -26,7 +36,11 @@
       "parallelizable": false,
       "selectedTests": [
         "FullModelCloudTests/test01InstallRealModels()",
-        "FullModelCloudTests/test02NineSecondVideoWithRealAudio()"
+        "FullModelCloudTests/test02NineSecondVideoWithRealAudio()",
+        "MediaRegressionTests/testQualityCaptureRejectsOverwriteAndIncompleteEvidence()",
+        "MediaRegressionTests/testQualityCaptureRecordsExactEncoderPixels()",
+        "FullModelCloudTests/test04NineSecondAnchoredContextComparison()",
+        "MediaRegressionTests/testAnchoredContextKeepsInitialImageAndRecentMotionWithoutDroppingOutputs()"
       ],
       "target": {
         "containerPath": "container:LocalFrames.xcodeproj",

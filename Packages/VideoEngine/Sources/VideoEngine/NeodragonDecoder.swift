@@ -7,14 +7,16 @@ import Foundation
 final class NeodragonDecoder {
     static let executionPolicy = "neodragon-streaming-owned-readback-v2"
     private let runner: ModelRunner
+    private let qualityCapture: NeodragonQualityCapture?
     private var memories: [[[Float32]]]
     private var producedFrames = 0
     private static let memoryShapes = [[1, 256, 40, 64], [1, 128, 80, 128], [1, 64, 160, 256]]
     private static let outputShapes = [[1, 256, 40, 64], [2, 128, 80, 128], [2, 64, 160, 256], [2, 3, 320, 512]]
     private static let inputShapes = [[1, 16, 40, 64], [1, 256, 40, 64], [1, 128, 80, 128], [1, 64, 160, 256]]
 
-    init(runner: ModelRunner) {
+    init(runner: ModelRunner, qualityCapture: NeodragonQualityCapture? = nil) {
         self.runner = runner
+        self.qualityCapture = qualityCapture
         memories = Self.memoryShapes.map { shape in
             (0..<3).map { _ in [Float32](repeating: 0, count: shape.reduce(1, *)) }
         }
@@ -29,7 +31,7 @@ final class NeodragonDecoder {
         guard exportFrames > 0, exportFrames <= nativeFrames, nativeFrames - exportFrames < 8 else {
             throw GenerationError.invalidTensor
         }
-        let encoder = try VideoEncoder(output: output, width: 512, height: 320, fps: 24)
+        let encoder = try VideoEncoder(output: output, width: 512, height: 320, fps: 24, qualityCapture: qualityCapture)
         do {
             try await frames(latents, progress: progress) { frame in
                 try await encoder.append(frame, limit: exportFrames)
@@ -113,6 +115,7 @@ final class NeodragonDecoder {
             } else {
                 if producedFrames >= 7 {
                     let tensor = autoreleasepool { MLShapedArray<Float32>(scalars: frame, shape: [1, 3, 1, 320, 512]) }
+                    try qualityCapture?.decoded(tensor, index: producedFrames - 7)
                     try await receive(tensor)
                 }
                 producedFrames += 1

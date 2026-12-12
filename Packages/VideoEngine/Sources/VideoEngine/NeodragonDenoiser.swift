@@ -7,6 +7,8 @@ struct NeodragonDenoiser {
     let runner: ModelRunner
     let maximumLatentFrames: Int
     var motionComputePolicy: NeodragonMotionComputePolicy = .originalCPUAndGPU
+    var qualityCapture: NeodragonQualityCapture? = nil
+    var historyPolicy: NeodragonHistoryPolicy = .fullHistory
 
     func generate(firstFrame: MLShapedArray<Float32>, encoding: NeodragonTextEncoding,
                   latentFrames: Int, seed: UInt64,
@@ -39,11 +41,12 @@ struct NeodragonDenoiser {
             }
             var latent = NeodragonGrid(values: initial, height: 40, width: 64)
                 .downsample(variancePreserving: true).downsample(variancePreserving: true)
-            let pastPyramids = history.map(\.pyramid)
+            let selectedHistoryIndices = historyPolicy.historyIndices(count: history.count)
+            let pastPyramids = selectedHistoryIndices.map { history[$0].pyramid }
             for stage in 0..<3 {
                 if stage > 0 { latent = upsample(latent, stage: scheduler.stages[stage], random: &random) }
-                var inputs: [(grid: NeodragonGrid, scale: Int)] = history.indices.map { index in
-                    let scale = max(stage - (history.count - 1 - index), 0)
+                var inputs: [(grid: NeodragonGrid, scale: Int)] = pastPyramids.indices.map { index in
+                    let scale = max(stage - (pastPyramids.count - 1 - index), 0)
                     return (pastPyramids[index][scale], scale)
                 }
                 inputs.append((latent, stage))
@@ -67,6 +70,8 @@ struct NeodragonDenoiser {
                 runner.benchmark?.record("neodragon_motion_stage_started", fields: [
                     "latentUnit": String(unit), "pyramidStage": String(stage + 1),
                     "imageTokens": String(layout.imageTokens), "totalTokens": String(layout.totalTokens),
+                    "historyPolicyID": historyPolicy.rawValue,
+                    "historyIndices": selectedHistoryIndices.map { String($0) }.joined(separator: ","),
                     "motionComputePolicy": motionComputePolicy.rawValue])
                 for block in 0..<18 {
                     // Report the operation about to run, with the count of
@@ -98,6 +103,10 @@ struct NeodragonDenoiser {
                     "hidden": feature(.init(scalars: tail, shape: [1, currentTokens, 1536])), "time_embedding": timeEmbeddings[stage]])
                 let flow = try tensor(result, "predicted_flow")
                 guard flow.shape == [1, 16, 1, latent.height, latent.width] else { throw GenerationError.invalidTensor }
+                if unit == 27, stage == 2 {
+                    try qualityCapture?.motion(unit: unit, stage: stage, grids: inputs, encoding: encoding,
+                                               timestep: scheduler.stages[stage].timestep, flow: flow)
+                }
                 latent = .init(values: try scheduler.step(sample: latent.values, predictedFlow: flow.scalars), height: latent.height, width: latent.width)
                 runner.benchmark?.record("diffusion_step_completed", fields: ["completedSteps": String(4 + (unit - 1) * 3 + stage + 1), "stage": "motion"])
             }

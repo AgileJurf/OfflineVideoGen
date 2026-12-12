@@ -66,7 +66,12 @@ final class FullModelCloudTests: XCTestCase {
         try requireOptIn()
         executionTimeAllowance = 1_800
         let root = Self.trialRoot
-        defer { try? FileManager.default.removeItem(at: root) }
+        // The explicitly selected comparison reuses this verified installation.
+        defer {
+            if ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_CONTEXT_COMPARISON"] != "1" {
+                try? FileManager.default.removeItem(at: root)
+            }
+        }
         let base = try NeodragonManifest.bundled()
         let attention = try NeodragonManifest.bundled(attentionTrial: true)
         let audio = try SceneAudioManifest.bundled()
@@ -87,6 +92,31 @@ final class FullModelCloudTests: XCTestCase {
         let environment = try environment(root: root, base: base, attention: attention, audio: audio, stage: "one-uninterrupted-production-av-job")
         try await runAVJob(duration: 9, root: root, baseDirectory: baseDirectory, variantDirectory: variantDirectory,
                            audioDirectory: audioDirectory, installed: installed, environment: environment, physical: false)
+    }
+
+    func test04NineSecondAnchoredContextComparison() async throws {
+        try requireOptIn()
+        guard ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_CONTEXT_COMPARISON"] == "1" else {
+            throw XCTSkip("Experimental nine-second context comparison is opt-in")
+        }
+        executionTimeAllowance = 1_800
+        let root = Self.trialRoot
+        defer { try? FileManager.default.removeItem(at: root) }
+        let base = try NeodragonManifest.bundled(), attention = try NeodragonManifest.bundled(attentionTrial: true)
+        let audio = try SceneAudioManifest.bundled()
+        let receipt = try JSONDecoder().decode(InstallationReceipt.self,
+            from: Data(contentsOf: root.appendingPathComponent("installation-receipt.json")))
+        try receipt.validate(expected: Self.identity(base: base, attention: attention, audio: audio),
+                             journalSHA256: FileIntegrity.sha256(root.appendingPathComponent("installation.jsonl")))
+        let installed = try Self.validateInstalled(root: root, base: base, attention: attention, audio: audio)
+        let outputRoot = root.appendingPathComponent("AnchoredContextComparison")
+        try FileManager.default.createDirectory(at: outputRoot, withIntermediateDirectories: true)
+        var metadata = try environment(root: root, base: base, attention: attention, audio: audio,
+                                       stage: "experimental-anchored-context-comparison")
+        metadata["qualityStatus"] = "unvalidated conditioning experiment; review actual output"
+        try await runAVJob(duration: 9, root: outputRoot, baseDirectory: root.appendingPathComponent("Video/Installed"),
+            variantDirectory: root.appendingPathComponent("Attention/Installed"), audioDirectory: root.appendingPathComponent("Audio/Installed"),
+            installed: installed, environment: metadata, physical: false, historyPolicy: .anchoredRecentSix)
     }
 
     func test03InstalledPhysicalDeviceVideoWithRealAudio() async throws {
@@ -126,12 +156,14 @@ final class FullModelCloudTests: XCTestCase {
     }
 
     private func runAVJob(duration: Int, root: URL, baseDirectory: URL, variantDirectory: URL, audioDirectory: URL,
-                          installed: NeodragonEngine.Installation, environment: [String: String], physical: Bool) async throws {
+                          installed: NeodragonEngine.Installation, environment: [String: String], physical: Bool,
+                          historyPolicy: NeodragonHistoryPolicy = .fullHistory) async throws {
         let request = try NeodragonGenerationRequest(prompt: Self.prompt, duration: duration, seed: 42)
         let audioRequest = try SceneAudioRequest(prompt: Self.prompt, duration: duration, seed: 42)
         var metadata = environment
         metadata["modelRevision"] = NeodragonModel.weightsRevision
-        metadata["profileID"] = NeodragonAttentionVariant.profileID
+        metadata["profileID"] = NeodragonAttentionVariant.profileID + (historyPolicy == .fullHistory ? "" : "+" + historyPolicy.rawValue)
+        metadata["historyPolicy"] = historyPolicy.rawValue
         metadata["requestedSceneAudio"] = "true"
         metadata["expectedPartitions"] = installed.modelNames.joined(separator: ",")
         metadata["expectedEvaluations"] = String(4 + (try NeodragonModel.geometry(seconds: duration).latentFrames - 1) * 3)
@@ -143,7 +175,8 @@ final class FullModelCloudTests: XCTestCase {
         metadata["audioPrecision"] = "Production FP32 text/diffusion; FP16 duration/decoder"
         metadata["computePlacement"] = "Production compute requests; actual GPU/ANE placement not measured"
         metadata["width"] = "512"; metadata["height"] = "320"; metadata["fps"] = "24"
-        let artifactPrefix = duration == 9 ? "nine-second" : "two-second"
+        let artifactPrefix = (duration == 9 ? "nine-second" : "two-second")
+            + (historyPolicy == .fullHistory ? "" : "-anchored-context")
         let expectedFrames = duration * 24
         let generationURL = root.appendingPathComponent("generation.jsonl")
         defer { attach(generationURL, name: artifactPrefix + "-generation.jsonl") }
@@ -155,6 +188,16 @@ final class FullModelCloudTests: XCTestCase {
         let reporter = Reporter(checkpoint: { name in self.attachJournalSnapshot(generationURL, name: artifactPrefix + "-" + name) })
         let report: @Sendable (GenerationProgress) -> Void = { reporter.report($0) }
         let control = GenerationControl()
+        let captureQuality = !physical && ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_QUALITY_CAPTURE"] == "1"
+        let capture = try captureQuality ? NeodragonQualityCapture(directory: root.appendingPathComponent("QualityEvidence"), historyPolicy: historyPolicy) : nil
+        defer {
+            if let capture {
+                for file in (try? FileManager.default.contentsOfDirectory(at: capture.directory, includingPropertiesForKeys: nil)) ?? [] {
+                    attach(file, name: artifactPrefix + "-quality-" + file.lastPathComponent)
+                }
+            }
+        }
+        let engine = capture.map { NeodragonEngine(qualityCapture: $0, historyPolicy: historyPolicy) } ?? NeodragonEngine(historyPolicy: historyPolicy)
         try await monitored(log: log, reporter: reporter, stage: "AV_\(duration)S", control: physical ? control : nil) { [self] in
             let libraryRoot = root.appendingPathComponent("Library")
             let library = VideoLibrary(root: libraryRoot)
@@ -165,7 +208,7 @@ final class FullModelCloudTests: XCTestCase {
                     self.attach(library.videoURL(original.id), name: artifactPrefix + "-original.mp4")
                     self.attach(library.metadataURL(original.id), name: artifactPrefix + "-original.json")
                 }, progress: report) {
-                    let metrics = try await NeodragonEngine().generate(request, modelsAt: baseDirectory,
+                    let metrics = try await engine.generate(request, modelsAt: baseDirectory,
                         output: output, benchmark: log, control: control,
                         motionComputePolicy: .cpuCompatibility, attentionVariantAt: variantDirectory,
                         progress: report)

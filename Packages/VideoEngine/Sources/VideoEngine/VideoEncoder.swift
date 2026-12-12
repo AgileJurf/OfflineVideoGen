@@ -11,16 +11,19 @@ final class VideoEncoder {
     private let width: Int
     private let height: Int
     private let fps: Int
+    private let qualityCapture: NeodragonQualityCapture?
     private var fallbackPool: CVPixelBufferPool?
     private let poolProvider: (AVAssetWriterInputPixelBufferAdaptor) -> CVPixelBufferPool?
     private(set) var frameCount = 0
 
     init(output: URL, width: Int, height: Int, fps: Int,
+         qualityCapture: NeodragonQualityCapture? = nil,
          poolProvider: @escaping (AVAssetWriterInputPixelBufferAdaptor) -> CVPixelBufferPool? = { $0.pixelBufferPool }) throws {
         self.output = output
         self.width = width
         self.height = height
         self.fps = fps
+        self.qualityCapture = qualityCapture
         self.poolProvider = poolProvider
         writer = try AVAssetWriter(outputURL: output, fileType: .mp4)
         input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264,
@@ -80,6 +83,7 @@ final class VideoEncoder {
                         base[y * stride + x * 4 + 3] = 255
                     }
                 }
+                try qualityCapture?.encoderPixels(buffer, index: frameCount)
             }
             guard adaptor.append(buffer, withPresentationTime: CMTime(value: Int64(frameCount), timescale: Int32(fps))) else {
                 throw GenerationError.encodingFailed(writer.error?.localizedDescription ?? "Frame rejected")

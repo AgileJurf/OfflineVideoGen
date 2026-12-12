@@ -41,7 +41,15 @@ public struct NeodragonGenerationRequest: Codable, Sendable, Equatable {
 
 /// Genuine local video diffusion. New checkpoints and sampler changes require device validation.
 public actor NeodragonEngine {
-    public init() {}
+    private let qualityCapture: NeodragonQualityCapture?
+    private let historyPolicy: NeodragonHistoryPolicy
+    public init() { qualityCapture = nil; historyPolicy = .fullHistory }
+    /// Only @testable development harnesses can request generated intermediates.
+    init(qualityCapture: NeodragonQualityCapture, historyPolicy: NeodragonHistoryPolicy = .fullHistory) {
+        self.qualityCapture = qualityCapture; self.historyPolicy = historyPolicy
+    }
+    /// Experimental conditioning is not exposed as a validated app preset.
+    init(historyPolicy: NeodragonHistoryPolicy) { qualityCapture = nil; self.historyPolicy = historyPolicy }
 
     public static func promptTokenCount(_ prompt: String, modelsAt directory: URL) throws -> Int {
         for name in ["tokenizer", "tokenizer_2", "ssd_1b_tokenizer", "ssd_1b_tokenizer_2"] {
@@ -117,7 +125,8 @@ public actor NeodragonEngine {
             }
             overrides = Dictionary(uniqueKeysWithValues: variant.modelNames.map { ($0, variantDirectory.appendingPathComponent($0 + ".mlmodelc")) })
         }
-        let profileID = variantDirectory == nil ? motionComputePolicy.profileID : NeodragonAttentionVariant.profileID
+        let profileID = (variantDirectory == nil ? motionComputePolicy.profileID : NeodragonAttentionVariant.profileID)
+            + (historyPolicy == .fullHistory ? "" : "+" + historyPolicy.rawValue)
         guard request.duration <= installed.maximumSeconds else {
             throw GenerationError.incompatibleModel("This Neodragon package supports up to \(installed.maximumSeconds) seconds. Install the verified longer-duration package first.")
         }
@@ -130,6 +139,7 @@ public actor NeodragonEngine {
             "forceAllComponentsCPUOnly": String(computeOnCPUOnly), "profileID": profileID,
             "motionTensorTransfer": "independent-float32-v1",
             "decoderExecutionPolicy": NeodragonDecoder.executionPolicy,
+            "historyPolicy": historyPolicy.rawValue,
             "attentionVariant": variantDirectory == nil ? "original-24-heads" : NeodragonAttentionVariant.identifier])
         try await runner.checkpoint()
         // Validate every tokenizer before expensive work, with no truncation.
@@ -139,10 +149,12 @@ public actor NeodragonEngine {
         let encoding = try await NeodragonTextEncoder(runner: runner).video(request.effectivePrompt)
         let maximum = try NeodragonModel.geometry(seconds: installed.maximumSeconds).latentFrames
         let latents = try await NeodragonDenoiser(runner: runner, maximumLatentFrames: maximum,
-            motionComputePolicy: motionComputePolicy).generate(
+            motionComputePolicy: motionComputePolicy, qualityCapture: qualityCapture, historyPolicy: historyPolicy).generate(
             firstFrame: first, encoding: encoding, latentFrames: geometry.latentFrames,
             seed: request.seed &+ 0x4E454F445241474F, progress: progress)
-        try await NeodragonDecoder(runner: runner).decode(latents, output: output, exportFrames: geometry.exportFrames, progress: progress)
+        try qualityCapture?.latents(latents)
+        try await NeodragonDecoder(runner: runner, qualityCapture: qualityCapture).decode(latents, output: output, exportFrames: geometry.exportFrames, progress: progress)
+        try qualityCapture?.finish()
         #if targetEnvironment(simulator)
         let environment = "simulator-cpu"
         #elseif os(macOS)
