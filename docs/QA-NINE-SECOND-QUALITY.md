@@ -1,10 +1,11 @@
 # Nine-second quality investigation — December 11, 2026
 
-Status: Cloud Build 60 passed all six integration tests, but the anchored-context
-candidate failed visual acceptance and is rejected as a quality fix. Upstream
-decoder replay passed the diagnostic tolerance; the last motion stage exceeded
-it. A native Intel replay found a cross-runtime difference, not a confirmed
-conversion defect. Release 59 and its working model remain the rollback baseline.
+Status: Cloud Builds 60 and 62 completed real nine-second generation, but both
+quality candidates failed visual acceptance. The four-second continuation pilot
+in Build 61 did not remain acceptable over nine seconds. No rejected candidate
+has been exposed in the app. A targeted higher-precision continuation-encoder
+experiment is being prepared from measured actual-input discrepancies; it is not
+yet a quality fix. Release 59 and its working model remain the rollback baseline.
 Work is isolated on `codex/nine-second-quality`, starting at
 `1f50c159926e3e3e6e3f90acf8025de9bdfe3075`.
 
@@ -290,3 +291,114 @@ the full video and physical-device behavior have been reviewed.
 Before the next bounded run, App Store Connect showed 3h 20m used and
 21h 40m available from the included 25-hour allowance. No plan change or
 additional compute purchase was made.
+
+Cloud Build 62 started December 11 at 11:53 PM PST on exact revision
+`73254a1e8b3440152c44802713772c0dcaf80386`, Xcode 27.2 (27B52),
+macOS 27.2.1 (26B131). Build ID `fa968198-be71-418e-9ba9-43d5bbe61ec4`;
+test action `5b25f1d6-ccef-4421-b23d-4e0d9ee41af7`. The committed plan selects
+installation, captured-motion replay, nine-second continuation and four small
+routing/noise/quantization checks. Full build-for-testing passed in 31.3 seconds; all seven selected tests subsequently passed without failures or skips.
+A completed head8 replay report and flow are attached before the original24
+chain starts, preserving evidence even if the latter terminates.
+
+Build 62 installation passed in 6m 51.7s. The captured-motion replay passed in
+1m 42s, and the nine-second continuation test passed in 22m 15.9s. These test
+passes establish completed inference and engineering checks, not visual quality.
+
+## Cloud 62 result: nine-second continuation rejected
+
+The result contains 216 distinct raw and decoded frames, 512 × 320 at 24 FPS,
+exactly nine seconds, with no audio in this focused experiment. All 87 saved
+capture files and the movie passed their recorded SHA-256/size checks. The first
+96 raw frame hashes match the earlier four-second pilot exactly. The original
+first seven latent units also reproduce the long baseline. Library save,
+reopen and export checks passed. No LocalFrames process crash appears in the
+simulator crash artifact; unrelated Apple service entries are retained separately.
+
+The five segments retain the boat outline and a more vertical reflection, but
+both reviews rejected the complete result. By roughly five seconds, repeated
+cloud textures and hard water bands develop. At seven to nine seconds, patterned
+sky marks, red/orange saturation and crushed sail/shoreline detail are severe.
+These defects are already in pre-encode RGB8 captures. Join positions are fairly
+continuous; a subtle detail/tonal change remains. Pixel differences across the
+four joins are 2.3655, 2.0997, 2.1744 and 1.9542 on the 0–255 raw RGB scale;
+these are descriptive measurements, not quality or motion scores.
+
+Video execution took 1333.893 seconds, including test capture work. Summed model
+loading was 251.010 seconds, prediction 677.160 seconds, and sampled process
+peak memory 1,714,678,848 bytes. The run performed 94 diffusion evaluations.
+These are single CPU-only simulator observations, exclude separate Core ML
+service memory, and do not establish phone speed or memory improvements. Thermal
+samples were nominal; GPU, Neural Engine and battery use were not measured.
+
+The prepared app continuation engine, Frame Lab controls and associated test08
+prototype were archived locally with hashes, then removed from the active diff.
+The default Create path and installed-model manifests remain unchanged. No new
+TestFlight quality build is justified by this rejected output.
+
+Detailed evidence is in
+[cloud62-nine-second-continuation.json](benchmarks/nine-second-quality/cloud62-nine-second-continuation.json).
+The original movie/captures are retained under ignored
+`build/QA-NineSecondQuality/Cloud62/Pilot`.
+
+## Cloud 62 motion precision isolation
+
+The existing head8 and original24 attention models returned **bit-identical**
+outputs for the captured late motion input on the same Cloud runtime. Both also
+matched the original Cloud60 flow exactly. Both retain the same 1.3514%
+relative-L2 difference from the pinned upstream FP32 reference. Thus attention
+head grouping is excluded as the cause of this particular discrepancy; reverting
+it would not fix the captured output. This remains one evaluated input, not a
+claim of all-model equivalence or a proven explanation of the visual defects.
+The complete per-block hashes and comparisons are saved in
+[cloud62-motion-replay.json](benchmarks/nine-second-quality/cloud62-motion-replay.json).
+
+## Measured continuation-encoder discrepancy and next gate
+
+A source/capture audit verified all four anchor inputs against the writer's exact
+RGB8 clamp/truncation and the next segment's first latent against the saved
+conditioning tensor. Upstream explicitly samples the image-encoder posterior;
+this is implemented as specified. Posterior standard-deviation RMS is only
+4.5–8.4 × 10⁻⁶ versus mean RMS about 2.1, so replacing sampling with its mean is
+not supported as a useful fix by these measurements. Export clipping is much
+larger than byte quantization on the bright red channel. Neither observation
+justifies bypassing the encoder's valid input range.
+
+A new offline replay used the original pinned FP32 encoder on the actual four
+captured inputs. Mean relative-L2 differences from Cloud were 1.652%, 1.705%,
+1.723% and 1.754%; all exceed the project's 1% diagnostic screen. Full-moment
+errors are lower (1.032–1.083%) because large log-variance values dominate that
+aggregate. Mean and normalized mean therefore require separate comparison.
+This is a numerical lead, **not proof that precision causes the artifacts**.
+
+The next bounded test changes only continuation image encoding to FP32 using the
+same pretrained weights and the already-supported T=1 spatial specialization.
+It must first reproduce the old encoder's actual captured output and match all
+four upstream references within 0.1% relative L2 for full moments, mean and
+normalized mean. Only then may it generate another nine-second trial. The
+original first-image encoder, first segment, video diffusion, causal decoder,
+seeds, text and frame routing remain unchanged. The original control-prefix
+assertions remain enabled. The new component is a test-only download and must
+not be put in the app manifest or exposed as an improvement without complete
+raw/encoded visual review and later physical-device validation.
+
+After Build 62, App Store Connect showed 3h 55m used and 21h 5m available from
+25 included hours. The displayed account delta since the preceding check was
+35 minutes (rounded account usage, not an exact isolated invoice). No paid
+capacity or inference service was provisioned. iPhone Mirroring, the reserved
+phone and local simulators were not used for these Cloud experiments.
+
+
+The isolated FP32 export now exists: 149,682,100 package bytes versus
+74,993,918 for the original mixed package. All four actual-input T=1
+specialization comparisons passed (maximum mean relative L2 4.20 × 10⁻⁷),
+and the traced outputs matched those references exactly. This does not validate
+Core ML execution. Conversion took 283.211 seconds on the Intel development Mac;
+that is conversion time, not generation performance. The test-only archive is
+70,102,446 bytes, SHA-256
+`c37fbe5c3efbacd0e70b26a69acf87115e697688ed7924d0f8b25381ed80c225`.
+It includes the existing licensing notices and changes no app download manifest.
+The next Cloud plan selects installation, one gated encoder/nine-second trial,
+and the four existing routing/RNG/quantization checks. Numerical preparation
+has a separate journal so its memory/time does not contaminate generation-only
+metrics. App-source integration remains withheld.

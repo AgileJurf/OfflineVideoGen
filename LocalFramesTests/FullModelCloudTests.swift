@@ -10,7 +10,7 @@ import XCTest
 /// in lexical order without parallelization or retries. Installation alone is
 /// not generation acceptance. Ordinary tests skip expensive Cloud cases before
 /// downloading models. test02 is the production nine-second AV case; test04,
-/// test05 and test07 are gated quality experiments, not validated app settings.
+/// test05, test07 and test08 are gated quality experiments, not validated app settings.
 /// test06 replays one captured prediction; it is not video-quality acceptance.
 /// test03 uses installed physical-device models and never downloads.
 @MainActor
@@ -175,7 +175,17 @@ final class FullModelCloudTests: XCTestCase {
         try await runContinuationTrial(duration: 9)
     }
 
-    private func runContinuationTrial(duration: Int) async throws {
+    /// Only the continuation image encoder uses higher precision. The same
+    /// pinned weights, first image, motion, decoder and routing are preserved.
+    func test08NineSecondFP32ConditioningTrial() async throws {
+        try requireOptIn()
+        guard ProcessInfo.processInfo.environment["LOCALFRAMES_FP32_CONDITIONING_TRIAL"] == "1" else {
+            throw XCTSkip("FP32 continuation conditioning is an explicit Cloud-only experiment")
+        }
+        try await runContinuationTrial(duration: 9, fp32Conditioning: true)
+    }
+
+    private func runContinuationTrial(duration: Int, fp32Conditioning: Bool = false) async throws {
         executionTimeAllowance = 1_800
         guard [4, 9].contains(duration) else { throw Self.handoffError("Unsupported continuation trial duration") }
         let expectedFrames = duration * 24
@@ -193,28 +203,54 @@ final class FullModelCloudTests: XCTestCase {
         let jobRoot = root.appendingPathComponent("ContinuationPilot")
         try FileManager.default.createDirectory(at: jobRoot, withIntermediateDirectories: true)
         let evidence = jobRoot.appendingPathComponent("Evidence")
+        let precisionDirectory = jobRoot.appendingPathComponent("EncoderPrecision")
         let journal = jobRoot.appendingPathComponent("generation.jsonl")
-        let prefix = duration == 4 ? "four-second-continuation-pilot" : "nine-second-continuation-trial"
+        let prefix = fp32Conditioning ? "nine-second-fp32-conditioning" :
+            (duration == 4 ? "four-second-continuation-pilot" : "nine-second-continuation-trial")
         defer {
             attach(journal, name: prefix + "-generation.jsonl")
+            if fp32Conditioning {
+                attach(precisionDirectory.appendingPathComponent("report.json"), name: prefix + "-encoder-parity.json")
+                attach(jobRoot.appendingPathComponent("encoder-precision.jsonl"), name: prefix + "-encoder-precision.jsonl")
+            }
             for file in (try? FileManager.default.contentsOfDirectory(at: evidence, includingPropertiesForKeys: nil)) ?? [] {
                 attach(file, name: prefix + "-" + file.lastPathComponent)
             }
         }
         var metadata = try environment(root: root, base: base, attention: attention, audio: audio,
             stage: "experimental-single-frame-continuation-trial", duration: duration)
-        metadata["workflow"] = "One \(duration)-second video-only trial; existing models, no production setting changes"
+        metadata["workflow"] = "One \(duration)-second video-only trial; no production setting changes"
         metadata["qualityStatus"] = "Unvalidated; successful encoding is not visual acceptance"
         metadata["control"] = "First segment uses noise bank 28 to match the Cloud60 nine-second prefix"
         metadata["secondSegmentPosteriorSeed"] = "43"
         metadata["requestedSceneAudio"] = "false"
-        metadata["downloadPolicy"] = "Only installation test downloads; pilot uses installed models only"
+        metadata["downloadPolicy"] = fp32Conditioning ?
+            "Pinned test-only FP32 encoder downloads during preflight; all predictions use local files" :
+            "Only installation test downloads; pilot uses installed models only"
+        metadata["conditioningPrecision"] = fp32Conditioning ? "FP32 continuation encoder only; numerical gate precedes generation" : "unchanged mixed precision"
+        metadata["generationMetricScope"] = "Video execution only; encoder download, compilation and numerical replay are recorded separately"
         attach(try JSONEncoder().encode(metadata), name: prefix + "-environment.json")
         attach(receiptURL, name: prefix + "-installation-receipt.json")
+        let control = GenerationControl()
+        var precision: NeodragonEncoderPrecisionReplay.Result?
+        if fp32Conditioning {
+            let precisionLog = try BenchmarkLog(url: jobRoot.appendingPathComponent("encoder-precision.jsonl"), kind: "diagnostic", metadata: metadata)
+            let precisionReporter = Reporter()
+            try await monitored(log: precisionLog, reporter: precisionReporter, stage: "ENCODER_PRECISION") {
+                guard duration == 9, let fixture = Bundle(for: Self.self).url(forResource: "Cloud62Conditioning", withExtension: nil) else {
+                    throw Self.handoffError("The bounded conditioning fixture is missing")
+                }
+                precision = try await NeodragonEncoderPrecisionReplay.prepare(fixtureAt: fixture, destination: precisionDirectory,
+                    baseModelsAt: root.appendingPathComponent("Video/Installed"), benchmark: precisionLog, control: control,
+                    progress: { precisionReporter.report($0) })
+                // Attach the numerical result before the long video job begins.
+                if let precision { self.attach(try Data(contentsOf: precision.reportURL), name: prefix + "-encoder-parity-checkpoint.json") }
+                try precisionLog.finish(status: "succeeded", fields: ["scope": "Encoder numerical gate only; video quality not assessed"])
+            }
+        }
         let log = try BenchmarkLog(url: journal, kind: "generation", metadata: metadata)
         let reporter = Reporter(checkpoint: { name in self.attachJournalSnapshot(journal, name: prefix + "-" + name) })
         let progress: @Sendable (GenerationProgress) -> Void = { reporter.report($0) }
-        let control = GenerationControl()
         try await monitored(log: log, reporter: reporter, stage: "CONTINUATION_PILOT") { [self] in
             let request = try NeodragonGenerationRequest(prompt: Self.prompt, duration: duration, seed: 42)
             let result = try await NeodragonContinuationPilot.generate(request,
@@ -222,7 +258,8 @@ final class FullModelCloudTests: XCTestCase {
                 attentionVariantAt: root.appendingPathComponent("Attention/Installed"),
                 output: jobRoot.appendingPathComponent("generated.mp4"), evidenceDirectory: evidence,
                 firstNoiseBankLatentFrames: 28, benchmark: log, control: control,
-                computeOnCPUOnly: true, progress: progress)
+                computeOnCPUOnly: true, conditioningModelAt: precision?.compiledModelURL,
+                conditioningAssetSHA256: precision?.assetSHA256, progress: progress)
             let libraryRoot = jobRoot.appendingPathComponent("Library")
             let library = VideoLibrary(root: libraryRoot)
             let saved = try await library.addNeodragon(temporaryURL: result.videoURL, request: request, metrics: result.metrics)
@@ -250,10 +287,11 @@ final class FullModelCloudTests: XCTestCase {
             // The pilot explicitly preserves that run's first noise allocation.
             guard result.firstSevenLatentsSHA256 == "85beb9b7749d491f9fe8d98ac95d8fde98d8874eca8eb89ef38300874f3ed9b6",
                   result.rawFrameHashes[0] == "67bec3c61ec4d3233322822fe3c8d427365ec5263d25fd1e8077cf37a36f773a",
-                  result.rawFrameHashes[24] == "446ccbb1fe290f0357e14d832473f078217b76e53b78dac1bf577c2139dbaaa4" else {
+                  result.rawFrameHashes[24] == "446ccbb1fe290f0357e14d832473f078217b76e53b78dac1bf577c2139dbaaa4",
+                  result.rawFrameHashes[47] == "ec272bbff21c56a6c68d69c7bee16445426af789ba2aa2357d076fbb63999305" else {
                 throw Self.handoffError("The continuation pilot did not reproduce the Cloud60 control prefix. Evidence is retained; do not attribute differences solely to continuation.")
             }
-            if duration == 9 {
+            if duration == 9 && !fp32Conditioning {
                 let manifest = try JSONSerialization.jsonObject(with: Data(contentsOf: evidence.appendingPathComponent("manifest.json"))) as? [String: Any]
                 let files = manifest?["files"] as? [String: [String: Any]]
                 guard result.rawFrameHashes[47] == "ec272bbff21c56a6c68d69c7bee16445426af789ba2aa2357d076fbb63999305",
@@ -266,7 +304,9 @@ final class FullModelCloudTests: XCTestCase {
             let fields = ["scope": "\(duration)-second video-only trial; visual quality and physical device not validated",
                           "videoSHA256": try FileIntegrity.sha256(videoURL), "decodedFrames": String(decoded.count),
                           "controlPrefix": "bit-identical to Cloud60 at first seven latents and raw frames 0,24",
-                          "continuationControl": duration == 9 ? "Cloud61 second-segment latents and raw frames 47,48,95 match exactly" : "not applicable to initial pilot",
+                          "continuationControl": fp32Conditioning ? "Cloud62 first segment preserved; only continuation encoder precision changed after actual-input parity passed" :
+                            (duration == 9 ? "Cloud61 second-segment latents and raw frames 47,48,95 match exactly" : "not applicable to initial pilot"),
+                          "conditioningAssetSHA256": precision?.assetSHA256 ?? "unchanged installed encoder",
                           "qualityReview": "Human review of reflection, detail, motion and the join remains required"]
             attach(try JSONEncoder().encode(fields), name: prefix + "-media-evidence.json")
             try log.finish(status: "succeeded", fields: fields)

@@ -1,0 +1,658 @@
+{
+  "schemaVersion": 1,
+  "status": "completed-read-only-capture-audit",
+  "scope": "Saved Cloud62 anchor arithmetic and source-path review only. No model inference, conversion, generation or perceptual acceptance.",
+  "provenance": {
+    "cloudBuild": 62,
+    "appCommit": "73254a1e8b3440152c44802713772c0dcaf80386",
+    "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+    "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+    "captureManifest": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud62/Pilot/manifest.json",
+    "captureManifestSHA256": "3ab753f6d7288ed718bae2e56bd1507cf55e75a9d3f24a752899d0e9ecf38f82",
+    "allPinnedSourceFilesVerified": 20,
+    "weightVerificationScope": "Capture manifest revision matches source-lock revision; this audit does not rehash model weights. The independent upstream encoder replay verifies weight files."
+  },
+  "units": {
+    "rawPixelValues": "Float32 [-1,1] convention, possibly outside range before export clipping",
+    "channelOrder": [
+      "red",
+      "green",
+      "blue"
+    ],
+    "tensorOrder": "NCTHW",
+    "meanDelta": "destination minus source",
+    "fractions": "0..1"
+  },
+  "segments": [
+    {
+      "segment": 1,
+      "anchorGlobalFrame": 47,
+      "inputBitwiseWriterRGB8": true,
+      "upstreamQuantizerDifferentBytes": 0,
+      "conditioningFirstLatentBitwise": true,
+      "rawRange": [
+        -1.19921875,
+        1.2333984375
+      ],
+      "rawOutsideMinusOneToOneFractionRGB": [
+        0.604864501953125,
+        0.001641845703125,
+        0.000946044921875
+      ],
+      "clipChannelMeanDeltaRGB": [
+        -0.0334467351436615,
+        4.206299781799317e-05,
+        3.4737586975097654e-05
+      ],
+      "quantizationChannelMeanDeltaRGB": [
+        -0.0015444419350387761,
+        -0.0039454383269912794,
+        -0.003934584827220533
+      ],
+      "reconstructionMinusEncoderInputMAE": 0.015953144593853115,
+      "reconstructionMinusEncoderInputChannelMeanRGB": [
+        -0.0016352009955880932,
+        -0.0032606507225864333,
+        0.008842968092358206
+      ],
+      "reconstructionMinusRawAnchorMAE": 0.025783765067656835,
+      "reconstructionMinusRawAnchorChannelMeanRGB": [
+        -0.03662637807428837,
+        -0.00716402605175972,
+        0.00494312085211277
+      ],
+      "posteriorStdRMS": 4.544927610849077e-06,
+      "posteriorMeanRMS": 2.0680660107195705,
+      "logVarianceRange": [
+        -51.4375,
+        -16.9375
+      ],
+      "sampleMinusMeanMaxAbsAfterInverseNormalization": 0.0003559589385986328,
+      "momentsExactlyFloat16RepresentableFraction": 1.0
+    },
+    {
+      "segment": 2,
+      "anchorGlobalFrame": 95,
+      "inputBitwiseWriterRGB8": true,
+      "upstreamQuantizerDifferentBytes": 0,
+      "conditioningFirstLatentBitwise": true,
+      "rawRange": [
+        -1.201171875,
+        1.22265625
+      ],
+      "rawOutsideMinusOneToOneFractionRGB": [
+        0.6179931640625,
+        0.009527587890625,
+        0.009112548828125
+      ],
+      "clipChannelMeanDeltaRGB": [
+        -0.028568792343139648,
+        0.00029035806655883787,
+        0.00022782087326049804
+      ],
+      "quantizationChannelMeanDeltaRGB": [
+        -0.0015000534043792869,
+        -0.003935120422465843,
+        -0.003916293090151157
+      ],
+      "reconstructionMinusEncoderInputMAE": 0.015419506648565099,
+      "reconstructionMinusEncoderInputChannelMeanRGB": [
+        -0.0009751989706273889,
+        -0.002344813030140358,
+        0.007398905685113278
+      ],
+      "reconstructionMinusRawAnchorMAE": 0.023670564343531927,
+      "reconstructionMinusRawAnchorChannelMeanRGB": [
+        -0.031044044718146323,
+        -0.005989575386047363,
+        0.003710433468222618
+      ],
+      "posteriorStdRMS": 6.0447415955753625e-06,
+      "posteriorMeanRMS": 2.084656606683211,
+      "logVarianceRange": [
+        -54.5,
+        -16.125
+      ],
+      "sampleMinusMeanMaxAbsAfterInverseNormalization": 0.0003467649221420288,
+      "momentsExactlyFloat16RepresentableFraction": 1.0
+    },
+    {
+      "segment": 3,
+      "anchorGlobalFrame": 143,
+      "inputBitwiseWriterRGB8": true,
+      "upstreamQuantizerDifferentBytes": 0,
+      "conditioningFirstLatentBitwise": true,
+      "rawRange": [
+        -1.185546875,
+        1.2138671875
+      ],
+      "rawOutsideMinusOneToOneFractionRGB": [
+        0.630047607421875,
+        0.07894287109375,
+        0.041278076171875
+      ],
+      "clipChannelMeanDeltaRGB": [
+        -0.021424371004104614,
+        0.00204160213470459,
+        0.001160573959350586
+      ],
+      "quantizationChannelMeanDeltaRGB": [
+        -0.001446815090457676,
+        -0.0036369808956806084,
+        -0.0038032102915167344
+      ],
+      "reconstructionMinusEncoderInputMAE": 0.016781661143371214,
+      "reconstructionMinusEncoderInputChannelMeanRGB": [
+        0.002007767068425892,
+        -0.0025101988569076637,
+        0.0045826125475286975
+      ],
+      "reconstructionMinusRawAnchorMAE": 0.023523340870936712,
+      "reconstructionMinusRawAnchorChannelMeanRGB": [
+        -0.0208634190261364,
+        -0.004105577617883683,
+        0.001939976215362549
+      ],
+      "posteriorStdRMS": 7.2825376086490485e-06,
+      "posteriorMeanRMS": 2.1101947920775053,
+      "logVarianceRange": [
+        -52.8125,
+        -15.890625
+      ],
+      "sampleMinusMeanMaxAbsAfterInverseNormalization": 0.0004819631576538086,
+      "momentsExactlyFloat16RepresentableFraction": 1.0
+    },
+    {
+      "segment": 4,
+      "anchorGlobalFrame": 191,
+      "inputBitwiseWriterRGB8": true,
+      "upstreamQuantizerDifferentBytes": 0,
+      "conditioningFirstLatentBitwise": true,
+      "rawRange": [
+        -1.1650390625,
+        1.134765625
+      ],
+      "rawOutsideMinusOneToOneFractionRGB": [
+        0.66756591796875,
+        0.122637939453125,
+        0.11473388671875
+      ],
+      "clipChannelMeanDeltaRGB": [
+        -0.025470131635665895,
+        0.0037225067615509035,
+        0.0027611136436462404
+      ],
+      "quantizationChannelMeanDeltaRGB": [
+        -0.0013028449367993745,
+        -0.0034588693790283285,
+        -0.0035004864395887124
+      ],
+      "reconstructionMinusEncoderInputMAE": 0.016709162564317617,
+      "reconstructionMinusEncoderInputChannelMeanRGB": [
+        0.0017661540758126648,
+        -0.002473955307141296,
+        0.0044974829019338355
+      ],
+      "reconstructionMinusRawAnchorMAE": 0.025351649398605028,
+      "reconstructionMinusRawAnchorChannelMeanRGB": [
+        -0.025006822496652602,
+        -0.002210317924618721,
+        0.0037581101059913635
+      ],
+      "posteriorStdRMS": 8.411878049952186e-06,
+      "posteriorMeanRMS": 2.144951403488102,
+      "logVarianceRange": [
+        -50.0,
+        -15.6875
+      ],
+      "sampleMinusMeanMaxAbsAfterInverseNormalization": 0.0006766319274902344,
+      "momentsExactlyFloat16RepresentableFraction": 1.0
+    }
+  ],
+  "interpretation": {
+    "confirmed": [
+      "The pinned upstream I2V path samples the Gaussian posterior, then applies (z-0.1490)*0.5430; mean replacement would not repair a source mismatch.",
+      "All four encoder inputs match the writer RGB8 round trip bitwise. The upstream export quantizer gives identical bytes for these four captured anchors.",
+      "Every continuation segment first latent is bit-identical to its saved conditioning latent. No handoff/normalization mismatch was found.",
+      "Observed raw-anchor red loss is dominated by clipping before encoding. Encoder-input-to-reconstruction error is materially smaller. These are descriptive measurements, not a proved cause of the final sky artifacts.",
+      "The encoder conversion specializes the T=1 causal convolutions and uses mixed FP16 conv/linear/matmul; actual captured-input parity is the remaining targeted check."
+    ],
+    "notEstablished": [
+      "Repeated re-encoding as the sole cause of visible saturation/posterization/vertical smears.",
+      "A useful quality improvement from posterior-mean substitution, unclipped encoder input or changed normalization.",
+      "An encoder conversion defect; the independent original-source replay is pending."
+    ]
+  },
+  "nativeLatentCompatibility": {
+    "verdict": "A direct last-video-latent-as-new-image-anchor handoff is not source-equivalent.",
+    "reasons": [
+      "The decoder uses image affine factors only at t=0 and different video factors for t>0; copying a normalized motion latent directly changes its physical scale/shift.",
+      "The affine change z_image=(z_video/0.3031-0.2343-0.1490)*0.5430 only preserves a physical tensor. It does not turn an 8-frame causal video latent into the single-image posterior from the image encoder.",
+      "The encoder has three temporal downsampling stages and causal context. A later video latent depends on prior video context; the single-frame encoder uses zero causal padding.",
+      "The causal decoder must restart for a newly image-encoded anchor under this I2V segmentation contract. Reusing old decoder history or putting an image-normalized anchor at t>0 changes the decoding contract.",
+      "Segment0 emits local0..47 and omits48, while its last motion latent also contributes local48; it does not exactly identify the last emitted image.",
+      "Keeping the original image anchor, complete motion history, positions and continuous decoder is the existing full-history path. Cropping/reindexing history is a separate conditioning experiment, and the anchored-recent6 trial was already rejected visually."
+    ]
+  },
+  "bestNextExperiment": {
+    "name": "Pinned original image encoder replay on the four exact saved conditioning-input tensors",
+    "inputs": [
+      "conditioning-input.f32",
+      "segment-2-conditioning-input.f32",
+      "segment-3-conditioning-input.f32",
+      "segment-4-conditioning-input.f32"
+    ],
+    "reference": "Original unspecialized pinned CausalVaeEncoder plus quant_conv, same verified weights, Float32 CPU, four threads, no diffusion or new models.",
+    "comparisons": [
+      "Mean separately from logVariance and combined moments.",
+      "Normalized mean using (mean-0.1490)*0.5430, to expose the actual denoiser conditioning error.",
+      "Per-channel/spatial error and output ranges; preserve source outputs and hashes."
+    ],
+    "interpretation": "A discrepancy localizes an actual-input encoder precision/conversion question; close parity redirects attention to lossy recursive I2V/model behavior. The project Float32 screening threshold is not upstream official precision or a perceptual quality standard; official CLI defaults to bfloat16."
+  },
+  "sourceCitations": [
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/utils/generation_utils.py",
+      "line": 137,
+      "claim": "Source export clips and truncates to RGB8."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/utils/generation_utils.py",
+      "line": 151,
+      "claim": "Image RGB8 normalization to Float32 [-1,1]."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/utils/generation_utils.py",
+      "line": 231,
+      "claim": "First latent image affine normalization; later latent video affine normalization."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/utils/generation_utils.py",
+      "line": 525,
+      "claim": "I2V resize, image encode, posterior sample and image normalization."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/asymmetric_causal_video_vae/__init__.py",
+      "line": 262,
+      "claim": "Original encode default uses initial-image semantics without temporal chunk cache."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/asymmetric_causal_video_vae/modeling_causal_ops.py",
+      "line": 105,
+      "claim": "Causal padding and separate temporal-chunk cache contract."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/tools/neodragon/convert_image_encoder.py",
+      "line": 35,
+      "claim": "Single-frame specialization copies only the final causal temporal tap."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/tools/neodragon/convert_image_encoder.py",
+      "line": 115,
+      "claim": "Encoder mixed precision selects conv/linear/matmul."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/LocalFramesTests/NeodragonContinuationPilot.swift",
+      "line": 125,
+      "claim": "Captured anchor image conditioning and posterior sampling."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/LocalFramesTests/NeodragonContinuationPilot.swift",
+      "line": 219,
+      "claim": "Writer-compatible RGB8 conditioning."
+    },
+    {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/Packages/VideoEngine/Sources/VideoEngine/NeodragonDecoder.swift",
+      "line": 66,
+      "claim": "Native first-image versus video latent scale/shift."
+    }
+  ],
+  "verifiedSourceFiles": {
+    "neodragon/__init__.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/__init__.py",
+      "sha256": "052bf34a7e4237b5895ee3271ca96d509dbbe275928091d99d5879c6fe26e825"
+    },
+    "neodragon/asymmetric_causal_video_vae/__init__.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/asymmetric_causal_video_vae/__init__.py",
+      "sha256": "70a8f520de51f667faef43dfaf90f44794fac2c7a6ea016625df53acd4327d17"
+    },
+    "neodragon/asymmetric_causal_video_vae/decoder.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/asymmetric_causal_video_vae/decoder.py",
+      "sha256": "929e0025127961a902547e2e37119e18d5593c554a7fa3e8276f91db9dd1e771"
+    },
+    "neodragon/asymmetric_causal_video_vae/encoder.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/asymmetric_causal_video_vae/encoder.py",
+      "sha256": "20e73496ee5abd4a5afdff9dcca2c2b9723054285f35e179b9009cfeb0f4ddf9"
+    },
+    "neodragon/asymmetric_causal_video_vae/modeling_block.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/asymmetric_causal_video_vae/modeling_block.py",
+      "sha256": "16ef72515e09006b838a3cd2bb842296a2f9ac387fb71af728d8466c06e2bf7e"
+    },
+    "neodragon/asymmetric_causal_video_vae/modeling_causal_ops.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/asymmetric_causal_video_vae/modeling_causal_ops.py",
+      "sha256": "bcfdbbeda0efd16e49a9f6cbb7841a45f0627929e6a9d53358bac99bc6fa0fbe"
+    },
+    "neodragon/asymmetric_causal_video_vae/modeling_resnet.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/asymmetric_causal_video_vae/modeling_resnet.py",
+      "sha256": "65bd735d2a3da58b6c53d47855f08cf6644c00225271ce1ddced24f7448ce642"
+    },
+    "neodragon/context_adapter.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/context_adapter.py",
+      "sha256": "afedc38545aad917c726634c31691b27de7d4622787c7421494cff0039393f29"
+    },
+    "neodragon/distil_t5.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/distil_t5.py",
+      "sha256": "dede249d3b74b029b3482cc9f914f1aa470ca32246cf115dd86dd0ffb3f2eddd"
+    },
+    "neodragon/first_frame_gen.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/first_frame_gen.py",
+      "sha256": "fafe85c57796b4c9cd5b90c4f993ff5a76a638c5c62ed5824b752ce49b9d108b"
+    },
+    "neodragon/pyramid_mmdit/__init__.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/pyramid_mmdit/__init__.py",
+      "sha256": "25d9df32ec5d36187756e63318b0a7268aae8d0998a6aad9d42b91208ac3a23b"
+    },
+    "neodragon/pyramid_mmdit/modeling_block.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/pyramid_mmdit/modeling_block.py",
+      "sha256": "70ae2a60c563680d30c362a6812362f533388573c5ac1be61f4abaa64f9af6a5"
+    },
+    "neodragon/pyramid_mmdit/modeling_embedding.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/pyramid_mmdit/modeling_embedding.py",
+      "sha256": "696baf990c3def2b86a58069e6930f068507a89d60492dd43842946fd6aa6a03"
+    },
+    "neodragon/pyramid_mmdit/modeling_normalization.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/pyramid_mmdit/modeling_normalization.py",
+      "sha256": "be4a1eea80504c883b2b5bd58375043c42261e46f2a6f64f12d35e1db69ff7c9"
+    },
+    "neodragon/pyramid_scheduler.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/pyramid_scheduler.py",
+      "sha256": "f0edb68b3b01947d243360bae3debd0653d9bfe5ae96c9bb8a2b22f3ebfc9de2"
+    },
+    "neodragon/safety_checker.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/safety_checker.py",
+      "sha256": "08bf37e7aced71f1d5b08cf7c8c4db5a566347ac1f82384a23349bbabb1e18a6"
+    },
+    "neodragon/text_encoder_bundle.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/text_encoder_bundle.py",
+      "sha256": "d00de072e68266c46ef9b59529434e4b79cbd1d13c26cf378f4cab545873e760"
+    },
+    "neodragon/utils/__init__.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/utils/__init__.py",
+      "sha256": "67d0781eddfe39012a39b95a9bcec559884ad31925825e0e498080b5939895b9"
+    },
+    "neodragon/utils/generation_utils.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/utils/generation_utils.py",
+      "sha256": "950fb20a916fd1781679480974de3d189311d7f1ae9936a47d539f190fe6dcbf"
+    },
+    "neodragon/utils/visualisation_utils.py": {
+      "path": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/upstream/neodragon/utils/visualisation_utils.py",
+      "sha256": "9477bfd506df59d4c2bdb2f0dd0ad230698aa88de5803b87f64ab81af5c3271a"
+    }
+  },
+  "verifiedCaptureFiles": {
+    "frame-000047.f32": {
+      "sha256": "ec272bbff21c56a6c68d69c7bee16445426af789ba2aa2357d076fbb63999305",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "conditioning-input.f32": {
+      "sha256": "29cedbeb3a21ca43c01ae4700e98b9d1578ff599b77c8e435cf6809285fa5f6f",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "conditioning-moments.f32": {
+      "sha256": "9e2d6d0203a17ca40eaca92420bbc4ff4b9bea05ce628480258486717d0f296b",
+      "shape": [
+        1,
+        32,
+        1,
+        40,
+        64
+      ],
+      "bytes": 327680
+    },
+    "conditioning-latent.f32": {
+      "sha256": "799f36f5471a6b73a068a81823d0e1b0d01fc3fbda785219ae79c2a93b6b7390",
+      "shape": [
+        1,
+        16,
+        1,
+        40,
+        64
+      ],
+      "bytes": 163840
+    },
+    "segment-1-latents.f32": {
+      "sha256": "7abf18cc5817b443ac4af4c35eab205ae49560ae68174118ddfda8b6952827ce",
+      "shape": [
+        1,
+        16,
+        7,
+        40,
+        64
+      ],
+      "bytes": 1146880
+    },
+    "omitted-conditioning-reconstruction.f32": {
+      "sha256": "c3f8b4d38dbdff529f2f3a4866b87fdcda3576d82365a25d264155478d9b207e",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "frame-000095.f32": {
+      "sha256": "de9c496ac9f3f7eadeeb4169701710ead59ae4dcde12ea98ec9720d8e6010747",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "segment-2-conditioning-input.f32": {
+      "sha256": "ef5788be3336d27785cd8c1bc6461f6ea98bf5adae4d279f595d79b5c3630b2d",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "segment-2-conditioning-moments.f32": {
+      "sha256": "919f9dcc2758d2e095e2250f2aeba07a56d15110070cd9cab4af8fcde33b72d6",
+      "shape": [
+        1,
+        32,
+        1,
+        40,
+        64
+      ],
+      "bytes": 327680
+    },
+    "segment-2-conditioning-latent.f32": {
+      "sha256": "ebdcecedfc9fbf3fa145efe9ede440c6cd10afb81519231495cb5733751ca308",
+      "shape": [
+        1,
+        16,
+        1,
+        40,
+        64
+      ],
+      "bytes": 163840
+    },
+    "segment-2-latents.f32": {
+      "sha256": "1289a49dfba96af72e52e7d6a972da5b955bbfd5bdc5dc7d2d1a2ed1887b6601",
+      "shape": [
+        1,
+        16,
+        7,
+        40,
+        64
+      ],
+      "bytes": 1146880
+    },
+    "segment-2-omitted-conditioning-reconstruction.f32": {
+      "sha256": "23efebde81c320a5550ccee0621c5e7ef0064cd30251d86b4e72af283c17baa8",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "frame-000143.f32": {
+      "sha256": "7dbf0b0fa2b2d5d5ad9b0944c89c1c1b075df5de532d8ecd58ab91b17d844f01",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "segment-3-conditioning-input.f32": {
+      "sha256": "599cd3c8562e93c4c4e337cc0f1547fb6b4d101971361a301f9137a6045f3f7e",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "segment-3-conditioning-moments.f32": {
+      "sha256": "c651e01bd36dc99bd538a40a05bc077ead3bdb49bcf6c55564a5bd269746ac77",
+      "shape": [
+        1,
+        32,
+        1,
+        40,
+        64
+      ],
+      "bytes": 327680
+    },
+    "segment-3-conditioning-latent.f32": {
+      "sha256": "21e4e65b68a9786b91787f79cd514a148f897f8f34875235037805871770218b",
+      "shape": [
+        1,
+        16,
+        1,
+        40,
+        64
+      ],
+      "bytes": 163840
+    },
+    "segment-3-latents.f32": {
+      "sha256": "d2495e75bd50571674d2b0fdfbab33afab5413906b5f31e2f0a054edc351de4a",
+      "shape": [
+        1,
+        16,
+        7,
+        40,
+        64
+      ],
+      "bytes": 1146880
+    },
+    "segment-3-omitted-conditioning-reconstruction.f32": {
+      "sha256": "949ce9d67de40e7f36a1320d6f1e2cd0e83f998d626f0ffec489939125ddab56",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "frame-000191.f32": {
+      "sha256": "23df1ecc9c102f1c922d1e43f7112a984f90ba2a3fbd9bfb21bede9af66a68de",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "segment-4-conditioning-input.f32": {
+      "sha256": "233b01ef0ea9153147013af6dca1c22b163376a2750b54897017b3f62a7e7998",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    },
+    "segment-4-conditioning-moments.f32": {
+      "sha256": "f8d8d8ab0b4afd7668bb5a91b1adfe0650d0f06270206b6e394beebc7462c193",
+      "shape": [
+        1,
+        32,
+        1,
+        40,
+        64
+      ],
+      "bytes": 327680
+    },
+    "segment-4-conditioning-latent.f32": {
+      "sha256": "bbf625795f32d3fd94aaef2d6d027a55ab6d8f1e11338751abadf22420f06656",
+      "shape": [
+        1,
+        16,
+        1,
+        40,
+        64
+      ],
+      "bytes": 163840
+    },
+    "segment-4-latents.f32": {
+      "sha256": "13a3fb6d6c95cb6f315e0f8b77d7e70fd790a131048bf1eec8a131ad9f29d376",
+      "shape": [
+        1,
+        16,
+        7,
+        40,
+        64
+      ],
+      "bytes": 1146880
+    },
+    "segment-4-omitted-conditioning-reconstruction.f32": {
+      "sha256": "8fcf87aeb319bd3019894c32e8e16e6865b17a286aa54a36e543cee90c7acb39",
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bytes": 1966080
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "status": "component-mismatch",
+  "scope": "Actual captured four-anchor encoder parity; not full generation or visual quality",
+  "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+  "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+  "torch": "2.2.2",
+  "device": "Intel CPU",
+  "dtype": "float32",
+  "threads": 4,
+  "cases": [
+    {
+      "segment": 1,
+      "seconds": 10.25686092604883,
+      "moments": {
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.01038826902513106,
+        "rmse": 0.22590648250257878,
+        "maxAbsoluteError": 1.3168354034423828,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "104df94c5e2ea8880de2c4d6b279017fd088a728ffae1ce2de4a067a545f6a55"
+      },
+      "mean": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.016521050657126123,
+        "rmse": 0.03401553474120518,
+        "maxAbsoluteError": 0.16584014892578125,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "c7441e089c9e2693d573494d51fbf22a1e84b6103742f2ce306a70ef76bb3a63"
+      },
+      "logVariance": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.010352445717209476,
+        "rmse": 0.3176640065692771,
+        "maxAbsoluteError": 1.3168354034423828,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "ff059908aa8163ebaf354cd487320fbbf20d39afdd71e8ff0443faa70849fb3f"
+      },
+      "posteriorStdRMS": 4.544927378447028e-06
+    },
+    {
+      "segment": 2,
+      "seconds": 11.123649275046773,
+      "moments": {
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.010830265912349245,
+        "rmse": 0.23728356200029474,
+        "maxAbsoluteError": 1.2837905883789062,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "c493aa7eb0c5d9a16144260f91c0d91c7c691c21d65b28661c72c864331c2c2e"
+      },
+      "mean": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.01704614039957175,
+        "rmse": 0.03536817492403365,
+        "maxAbsoluteError": 0.1643533706665039,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "f6c1c8cab22aaee3a69b0e2b4a304978a20434bbbdd03767065c2d9be5a25702"
+      },
+      "logVariance": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.01079417214997272,
+        "rmse": 0.3337005690640014,
+        "maxAbsoluteError": 1.2837905883789062,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "5686de061d42483c8ca14bf461c65e1eb2f72a4ba1ab89ef706fc07557929d4e"
+      },
+      "posteriorStdRMS": 6.044741439836798e-06
+    },
+    {
+      "segment": 3,
+      "seconds": 10.397600416094065,
+      "moments": {
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.010677597467093215,
+        "rmse": 0.237162274068466,
+        "maxAbsoluteError": 1.3239555358886719,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "8ebc8f598aa4a091abde3a3cbee04f67e24c5547e788ba0edc01edb22cd492f4"
+      },
+      "mean": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.017234418783289164,
+        "rmse": 0.03619197553650479,
+        "maxAbsoluteError": 0.1707305908203125,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "7e7731cb6b842fa0854bb815f6bfaa90ae246f8b5b8c30bbff303facdc6a4bd0"
+      },
+      "logVariance": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.010639052453415669,
+        "rmse": 0.3334396937819752,
+        "maxAbsoluteError": 1.3239555358886719,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "f0cf2a66c617375473059d39d6dabb44a6984c45ab3d5b0b53c633efc4a1d017"
+      },
+      "posteriorStdRMS": 7.282536898856051e-06
+    },
+    {
+      "segment": 4,
+      "seconds": 9.88391723902896,
+      "moments": {
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.010318439017599414,
+        "rmse": 0.23303677836607092,
+        "maxAbsoluteError": 1.2569732666015625,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "5314fb5ec46108b9ca12859bfb56bbc395338f0bb5896309a6b2406801a488ef"
+      },
+      "mean": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.01753505212878701,
+        "rmse": 0.0374137752150319,
+        "maxAbsoluteError": 0.17411565780639648,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "2ed005bf7ef05accadf19ea42950707144971bfb3c34ec4859f2c71c6a93686b"
+      },
+      "logVariance": {
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "relativeL2": 0.010274683650289442,
+        "rmse": 0.3274331833620923,
+        "maxAbsoluteError": 1.2569732666015625,
+        "withinThreshold": false,
+        "referenceFloat32SHA256": "00341b9b128af32006dd7cba37badb1e203f4f664411980fc3de1219f043b5e3"
+      },
+      "posteriorStdRMS": 8.411878297920339e-06
+    }
+  ],
+  "verifiedWeights": [
+    {
+      "path": "causal_video_vae/config.json",
+      "bytes": 1026,
+      "sha256": "295b75f9de0fb4277455b62f6ffdec8caafd188686be1ba500c5c7524af82cd4"
+    },
+    {
+      "path": "causal_video_vae/diffusion_pytorch_model.safetensors",
+      "bytes": 239107038,
+      "sha256": "413f1e98fe0611bf78853acad28ca653ce2768577cfe9822420f4eafd3cb1cf1"
+    }
+  ],
+  "manifestSHA256": "3ab753f6d7288ed718bae2e56bd1507cf55e75a9d3f24a752899d0e9ecf38f82"
+}

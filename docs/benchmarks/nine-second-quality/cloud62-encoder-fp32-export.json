@@ -1,0 +1,1095 @@
+{
+  "schemaVersion": 1,
+  "status": "exported-actual-input-specialization-passed-runtime-untested",
+  "experimentID": "neodragon-image-encoder-2d-fp32-cloud62-trial-v1",
+  "scope": "Actual-input specialization parity and FP32 export only; Core ML runtime and visual quality untested",
+  "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+  "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+  "precision": "float32",
+  "threads": 4,
+  "singleFrame2DSpecialization": true,
+  "host": "macOS-15.8.3-x86_64-i386-64bit",
+  "cases": [
+    {
+      "segment": 1,
+      "captureInput": {
+        "bytes": 1966080,
+        "path": "conditioning-input.f32",
+        "sha256": "29cedbeb3a21ca43c01ae4700e98b9d1578ff599b77c8e435cf6809285fa5f6f",
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ]
+      },
+      "captureMoments": {
+        "bytes": 327680,
+        "path": "conditioning-moments.f32",
+        "sha256": "9e2d6d0203a17ca40eaca92420bbc4ff4b9bea05ce628480258486717d0f296b",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ]
+      },
+      "originalMoments": {
+        "path": "segment-1-original-moments.f32",
+        "bytes": 327680,
+        "sha256": "104df94c5e2ea8880de2c4d6b279017fd088a728ffae1ce2de4a067a545f6a55",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "originalNormalizedMean": {
+        "path": "segment-1-original-normalized-mean.f32",
+        "bytes": 163840,
+        "sha256": "1520754c2cbcf0856cca797bf6c13d7971cc3cf4cc9e384f0959e2f4b3cca36b",
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "cloudMixedVsOriginal": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.01038826902513106,
+          "rmse": 0.22590648250257878,
+          "maxAbsoluteError": 1.3168354034423828,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "104df94c5e2ea8880de2c4d6b279017fd088a728ffae1ce2de4a067a545f6a55"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.016521050657126123,
+          "rmse": 0.03401553474120518,
+          "maxAbsoluteError": 0.16584014892578125,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "c7441e089c9e2693d573494d51fbf22a1e84b6103742f2ce306a70ef76bb3a63"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.016390155911071333,
+          "rmse": 0.01847043587178317,
+          "maxAbsoluteError": 0.09005117416381836,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "1520754c2cbcf0856cca797bf6c13d7971cc3cf4cc9e384f0959e2f4b3cca36b"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.010352445717209476,
+          "rmse": 0.3176640065692771,
+          "maxAbsoluteError": 1.3168354034423828,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "ff059908aa8163ebaf354cd487320fbbf20d39afdd71e8ff0443faa70849fb3f"
+        }
+      },
+      "specializedMoments": {
+        "path": "segment-1-specialized-moments.f32",
+        "bytes": 327680,
+        "sha256": "01e955d903acff9ed0fb7abb6a6fbb0aaccfd198c5fa3fbc2811aa2d2ea8d32b",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "specializedVsOriginal": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.826773075283147e-07,
+          "rmse": 1.0496448683004857e-05,
+          "maxAbsoluteError": 7.2479248046875e-05,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "104df94c5e2ea8880de2c4d6b279017fd088a728ffae1ce2de4a067a545f6a55"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.1002694509140667e-07,
+          "rmse": 8.442130034611936e-07,
+          "maxAbsoluteError": 4.0531158447265625e-06,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "c7441e089c9e2693d573494d51fbf22a1e84b6103742f2ce306a70ef76bb3a63"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.08341726241989e-07,
+          "rmse": 4.6016948888394693e-07,
+          "maxAbsoluteError": 2.2649765014648438e-06,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "1520754c2cbcf0856cca797bf6c13d7971cc3cf4cc9e384f0959e2f4b3cca36b"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.829796865682249e-07,
+          "rmse": 1.4820194813655312e-05,
+          "maxAbsoluteError": 7.2479248046875e-05,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "ff059908aa8163ebaf354cd487320fbbf20d39afdd71e8ff0443faa70849fb3f"
+        }
+      },
+      "traceVsSpecialized": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "01e955d903acff9ed0fb7abb6a6fbb0aaccfd198c5fa3fbc2811aa2d2ea8d32b"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "c52d7d708890d13db0f51a1ee36ac10768a1003de1822f9ef924bbeacb916829"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "4f027bca6bfb7da96ff37be06d40c10641f4663f315306d2194958bfeeb7f672"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "01b1165ecde9491945811b6ad8729db1c2fdb135e8dbe80e2b811fbc4b502259"
+        }
+      }
+    },
+    {
+      "segment": 2,
+      "captureInput": {
+        "bytes": 1966080,
+        "path": "segment-2-conditioning-input.f32",
+        "sha256": "ef5788be3336d27785cd8c1bc6461f6ea98bf5adae4d279f595d79b5c3630b2d",
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ]
+      },
+      "captureMoments": {
+        "bytes": 327680,
+        "path": "segment-2-conditioning-moments.f32",
+        "sha256": "919f9dcc2758d2e095e2250f2aeba07a56d15110070cd9cab4af8fcde33b72d6",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ]
+      },
+      "originalMoments": {
+        "path": "segment-2-original-moments.f32",
+        "bytes": 327680,
+        "sha256": "c493aa7eb0c5d9a16144260f91c0d91c7c691c21d65b28661c72c864331c2c2e",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "originalNormalizedMean": {
+        "path": "segment-2-original-normalized-mean.f32",
+        "bytes": 163840,
+        "sha256": "721f457966e9769e4f44f9f066ab73404a46a2d19bc0cdb900fca0791791f92f",
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "cloudMixedVsOriginal": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.010830265912349245,
+          "rmse": 0.23728356200029474,
+          "maxAbsoluteError": 1.2837905883789062,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "c493aa7eb0c5d9a16144260f91c0d91c7c691c21d65b28661c72c864331c2c2e"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.01704614039957175,
+          "rmse": 0.03536817492403365,
+          "maxAbsoluteError": 0.1643533706665039,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "f6c1c8cab22aaee3a69b0e2b4a304978a20434bbbdd03767065c2d9be5a25702"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.016905129007068528,
+          "rmse": 0.019204919326401875,
+          "maxAbsoluteError": 0.08924388885498047,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "721f457966e9769e4f44f9f066ab73404a46a2d19bc0cdb900fca0791791f92f"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.01079417214997272,
+          "rmse": 0.3337005690640014,
+          "maxAbsoluteError": 1.2837905883789062,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "5686de061d42483c8ca14bf461c65e1eb2f72a4ba1ab89ef706fc07557929d4e"
+        }
+      },
+      "specializedMoments": {
+        "path": "segment-2-specialized-moments.f32",
+        "bytes": 327680,
+        "sha256": "a65f16ac600d46deffa5e9f244b7142718013d9b5ddd1ae53e8616f89367dd4f",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "specializedVsOriginal": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.832905337546329e-07,
+          "rmse": 1.0588558051890701e-05,
+          "maxAbsoluteError": 6.29425048828125e-05,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "c493aa7eb0c5d9a16144260f91c0d91c7c691c21d65b28661c72c864331c2c2e"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.195069362251211e-07,
+          "rmse": 8.70413733224224e-07,
+          "maxAbsoluteError": 4.649162292480469e-06,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "f6c1c8cab22aaee3a69b0e2b4a304978a20434bbbdd03767065c2d9be5a25702"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.1770579695169027e-07,
+          "rmse": 4.745309029746758e-07,
+          "maxAbsoluteError": 2.6226043701171875e-06,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "721f457966e9769e4f44f9f066ab73404a46a2d19bc0cdb900fca0791791f92f"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.83558807703122e-07,
+          "rmse": 1.4949163962226566e-05,
+          "maxAbsoluteError": 6.29425048828125e-05,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "5686de061d42483c8ca14bf461c65e1eb2f72a4ba1ab89ef706fc07557929d4e"
+        }
+      },
+      "traceVsSpecialized": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "a65f16ac600d46deffa5e9f244b7142718013d9b5ddd1ae53e8616f89367dd4f"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "bff1f80585605bfff5c3393f56adf837595ab74f662ab0cfe1bcd2fbe8aab8fb"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "3c83335e8c157fe46181827d28dc03b2b5d11da68f88adab65f6508d0085f9e5"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "adb010fd4ae3d10ac9bfcc4d310604d1d617323cb2c28e5411f07cc071754f73"
+        }
+      }
+    },
+    {
+      "segment": 3,
+      "captureInput": {
+        "bytes": 1966080,
+        "path": "segment-3-conditioning-input.f32",
+        "sha256": "599cd3c8562e93c4c4e337cc0f1547fb6b4d101971361a301f9137a6045f3f7e",
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ]
+      },
+      "captureMoments": {
+        "bytes": 327680,
+        "path": "segment-3-conditioning-moments.f32",
+        "sha256": "c651e01bd36dc99bd538a40a05bc077ead3bdb49bcf6c55564a5bd269746ac77",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ]
+      },
+      "originalMoments": {
+        "path": "segment-3-original-moments.f32",
+        "bytes": 327680,
+        "sha256": "8ebc8f598aa4a091abde3a3cbee04f67e24c5547e788ba0edc01edb22cd492f4",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "originalNormalizedMean": {
+        "path": "segment-3-original-normalized-mean.f32",
+        "bytes": 163840,
+        "sha256": "66d83d7c48f2998b6dc1a41a8581a64e88a2d313266a9363906b81e2f0a620c0",
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "cloudMixedVsOriginal": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.010677597467093215,
+          "rmse": 0.237162274068466,
+          "maxAbsoluteError": 1.3239555358886719,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "8ebc8f598aa4a091abde3a3cbee04f67e24c5547e788ba0edc01edb22cd492f4"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.017234418783289164,
+          "rmse": 0.03619197553650479,
+          "maxAbsoluteError": 0.1707305908203125,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "7e7731cb6b842fa0854bb815f6bfaa90ae246f8b5b8c30bbff303facdc6a4bd0"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.017076570309078703,
+          "rmse": 0.01965224255626734,
+          "maxAbsoluteError": 0.09270668029785156,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "66d83d7c48f2998b6dc1a41a8581a64e88a2d313266a9363906b81e2f0a620c0"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.010639052453415669,
+          "rmse": 0.3334396937819752,
+          "maxAbsoluteError": 1.3239555358886719,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "f0cf2a66c617375473059d39d6dabb44a6984c45ab3d5b0b53c633efc4a1d017"
+        }
+      },
+      "specializedMoments": {
+        "path": "segment-3-specialized-moments.f32",
+        "bytes": 327680,
+        "sha256": "f80715bbfca36770fee58bfee3262e36285560e2f1a5cda808145554f75a41d1",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "specializedVsOriginal": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.6083953207261035e-07,
+          "rmse": 1.0235799930069969e-05,
+          "maxAbsoluteError": 6.29425048828125e-05,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "8ebc8f598aa4a091abde3a3cbee04f67e24c5547e788ba0edc01edb22cd492f4"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.05556221970749e-07,
+          "rmse": 8.516609146387123e-07,
+          "maxAbsoluteError": 4.3138861656188965e-06,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "7e7731cb6b842fa0854bb815f6bfaa90ae246f8b5b8c30bbff303facdc6a4bd0"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.028564796498581e-07,
+          "rmse": 4.636196326398119e-07,
+          "maxAbsoluteError": 2.384185791015625e-06,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "66d83d7c48f2998b6dc1a41a8581a64e88a2d313266a9363906b81e2f0a620c0"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.61072782977175e-07,
+          "rmse": 1.445053196610137e-05,
+          "maxAbsoluteError": 6.29425048828125e-05,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "f0cf2a66c617375473059d39d6dabb44a6984c45ab3d5b0b53c633efc4a1d017"
+        }
+      },
+      "traceVsSpecialized": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "f80715bbfca36770fee58bfee3262e36285560e2f1a5cda808145554f75a41d1"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "3edaaf5a81f7534d3891fd52778769de322c4f898f1c7bb5f633087496462949"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "40e21cb1b166dfb0b26697c4fb55fffb95ac8d60a404e383d2e866dbb89ac62a"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "114a08ba1d8b1dc566eeb4cb045d607d579c258ee73745e96b27c078a461a70f"
+        }
+      }
+    },
+    {
+      "segment": 4,
+      "captureInput": {
+        "bytes": 1966080,
+        "path": "segment-4-conditioning-input.f32",
+        "sha256": "233b01ef0ea9153147013af6dca1c22b163376a2750b54897017b3f62a7e7998",
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ]
+      },
+      "captureMoments": {
+        "bytes": 327680,
+        "path": "segment-4-conditioning-moments.f32",
+        "sha256": "f8d8d8ab0b4afd7668bb5a91b1adfe0650d0f06270206b6e394beebc7462c193",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ]
+      },
+      "originalMoments": {
+        "path": "segment-4-original-moments.f32",
+        "bytes": 327680,
+        "sha256": "5314fb5ec46108b9ca12859bfb56bbc395338f0bb5896309a6b2406801a488ef",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "originalNormalizedMean": {
+        "path": "segment-4-original-normalized-mean.f32",
+        "bytes": 163840,
+        "sha256": "be47a17f3fe2c8f664dd630908b3b440205ab7f056a1bc9951181a28a227e6ce",
+        "shape": [
+          1,
+          16,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "cloudMixedVsOriginal": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.010318439017599414,
+          "rmse": 0.23303677836607092,
+          "maxAbsoluteError": 1.2569732666015625,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "5314fb5ec46108b9ca12859bfb56bbc395338f0bb5896309a6b2406801a488ef"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.01753505212878701,
+          "rmse": 0.0374137752150319,
+          "maxAbsoluteError": 0.17411565780639648,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "2ed005bf7ef05accadf19ea42950707144971bfb3c34ec4859f2c71c6a93686b"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.01733634142063014,
+          "rmse": 0.020315679613667065,
+          "maxAbsoluteError": 0.09454488754272461,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "be47a17f3fe2c8f664dd630908b3b440205ab7f056a1bc9951181a28a227e6ce"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.010274683650289442,
+          "rmse": 0.3274331833620923,
+          "maxAbsoluteError": 1.2569732666015625,
+          "withinThreshold": false,
+          "referenceFloat32SHA256": "00341b9b128af32006dd7cba37badb1e203f4f664411980fc3de1219f043b5e3"
+        }
+      },
+      "specializedMoments": {
+        "path": "segment-4-specialized-moments.f32",
+        "bytes": 327680,
+        "sha256": "543541e0f090927baa02b3cfe98d041124911005ec40bf2bb3c391c692dd2675",
+        "shape": [
+          1,
+          32,
+          1,
+          40,
+          64
+        ],
+        "format": "little-endian-float32-contiguous-NCTHW"
+      },
+      "specializedVsOriginal": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.711246149169932e-07,
+          "rmse": 1.0640113517359758e-05,
+          "maxAbsoluteError": 6.67572021484375e-05,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "5314fb5ec46108b9ca12859bfb56bbc395338f0bb5896309a6b2406801a488ef"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 3.994856351444411e-07,
+          "rmse": 8.523650597189458e-07,
+          "maxAbsoluteError": 4.410743713378906e-06,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "2ed005bf7ef05accadf19ea42950707144971bfb3c34ec4859f2c71c6a93686b"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 3.963579465541509e-07,
+          "rmse": 4.6447406976785413e-07,
+          "maxAbsoluteError": 2.384185791015625e-06,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "be47a17f3fe2c8f664dd630908b3b440205ab7f056a1bc9951181a28a227e6ce"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 4.714212422449331e-07,
+          "rmse": 1.5023232179846451e-05,
+          "maxAbsoluteError": 6.67572021484375e-05,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "00341b9b128af32006dd7cba37badb1e203f4f664411980fc3de1219f043b5e3"
+        }
+      },
+      "traceVsSpecialized": {
+        "moments": {
+          "shape": [
+            1,
+            32,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "543541e0f090927baa02b3cfe98d041124911005ec40bf2bb3c391c692dd2675"
+        },
+        "mean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "239733951ca387e019e7bf227bb24ad339777fd88b44907def0f97edfa1a1115"
+        },
+        "normalizedMean": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "2725ed716c94f2b4ad6eddb6f6491484155ef2368a51326e087c0ba1da7b95f6"
+        },
+        "logVariance": {
+          "shape": [
+            1,
+            16,
+            1,
+            40,
+            64
+          ],
+          "relativeL2": 0.0,
+          "rmse": 0.0,
+          "maxAbsoluteError": 0.0,
+          "withinThreshold": true,
+          "referenceFloat32SHA256": "5c818177bea47ab26d1c3100c6ac8adb566a90caa4ae220111c77270472b193e"
+        }
+      }
+    }
+  ],
+  "deviceValidated": false,
+  "specializationRelativeL2Limit": 1e-05,
+  "phase": "completed",
+  "elapsedSeconds": 283.21107064408716,
+  "verifiedWeights": [
+    {
+      "path": "causal_video_vae/config.json",
+      "bytes": 1026,
+      "sha256": "295b75f9de0fb4277455b62f6ffdec8caafd188686be1ba500c5c7524af82cd4"
+    },
+    {
+      "path": "causal_video_vae/diffusion_pytorch_model.safetensors",
+      "bytes": 239107038,
+      "sha256": "413f1e98fe0611bf78853acad28ca653ce2768577cfe9822420f4eafd3cb1cf1"
+    }
+  ],
+  "captureManifestSHA256": "3ab753f6d7288ed718bae2e56bd1507cf55e75a9d3f24a752899d0e9ecf38f82",
+  "captureAppCommit": "73254a1e8b3440152c44802713772c0dcaf80386",
+  "originalEncoder": {
+    "name": "image_encoder",
+    "packagePath": "build/Neodragon/image-encoder-2d-mixed-v1/image_encoder.mlpackage",
+    "bytes": 74993918,
+    "fingerprint": "a1875c5520dc35e3deccb816d547b010ee31ad096ba585f8200160b50b839460",
+    "files": [
+      {
+        "path": "Data/com.apple.CoreML/model.mlmodel",
+        "bytes": 200725,
+        "sha256": "08bd06a2b671461bc26873b5e2624a0c9785d69f41c5ae8873de89c9bbf67c07"
+      },
+      {
+        "path": "Data/com.apple.CoreML/weights/weight.bin",
+        "bytes": 74792576,
+        "sha256": "c66e54d89fdd9455aef53981c9e6a8679a42ade9d00180008d2c19ec184fcf97"
+      },
+      {
+        "path": "Manifest.json",
+        "bytes": 617,
+        "sha256": "acd11e19d9ff938d835d92e2ca625e18ec03d79abdac124090c2f8ed2e333b72"
+      }
+    ]
+  },
+  "baselineIndexSHA256": "7369090b87d1524d331b2f199182b5959424e38f482ab8b56d127d1312bae79b",
+  "torch": "2.2.2",
+  "coremltools": "8.3.0",
+  "numpy": "1.26.4",
+  "originalParameterCount": 109633088,
+  "specializedCausalConvolutions": 31,
+  "specializedParameterCount": 37372736,
+  "package": {
+    "name": "image_encoder",
+    "packagePath": "image_encoder.mlpackage",
+    "bytes": 149682100,
+    "fingerprint": "0c07af8931ed6163212c98c7d64fefb6992b1a191195e09262cda54e62bc6994",
+    "files": [
+      {
+        "path": "Data/com.apple.CoreML/model.mlmodel",
+        "bytes": 177739,
+        "sha256": "0cd79756b8923e6d5506724db0fd2259079390d54feb470b6f6e002e1225d39e"
+      },
+      {
+        "path": "Data/com.apple.CoreML/weights/weight.bin",
+        "bytes": 149503744,
+        "sha256": "061a452e7f3cb0423ef863affccf3b06d90de6c48652dbdee98cd910704e1aae"
+      },
+      {
+        "path": "Manifest.json",
+        "bytes": 617,
+        "sha256": "3fc26aeb22b4efe2396b01b6c2a8054202ed8e5be44c0dad0acbe43ef0271f3d"
+      }
+    ]
+  },
+  "packageIndexSHA256": "2a0f040394f8fee2a9c6ac61fcbed03ffa7f4d7b300fd5d8c133f0d306c79409",
+  "licenseProvenance": [
+    {
+      "path": "LICENSE.txt",
+      "bytes": 1695,
+      "sha256": "a985895d4b68c0ea694c287516d6b2171e3feae63706f354678261f542534789",
+      "copiedFrom": "build/Neodragon/upstream/LICENSE.txt"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES.txt",
+      "bytes": 22576,
+      "sha256": "6a62bd1e75fcc8a8c0fcb37eab9f9df82cdb03fc3fa0e8a951f5368acf586151",
+      "copiedFrom": "tools/neodragon/THIRD-PARTY-NOTICES.txt"
+    },
+    {
+      "path": "source-lock.json",
+      "bytes": 16438,
+      "sha256": "01723f915b2e3f22a9f885d1709a49767869111a065c0bac1a27be0287943e9f",
+      "copiedFrom": "tools/neodragon/source-lock.json"
+    }
+  ],
+  "processLifetimeMaxRSSBytes": 1629573120,
+  "asset": {
+    "url": "https://github.com/AgileJurf/OfflineVideoGen/releases/download/neodragon-conditioning-fp32-trial-v1/neodragon-conditioning-fp32-trial-v1.zip",
+    "bytes": 70102446,
+    "sha256": "c37fbe5c3efbacd0e70b26a69acf87115e697688ed7924d0f8b25381ed80c225",
+    "expandedBytes": 149704676,
+    "files": [
+      {
+        "path": "image_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+        "bytes": 177739,
+        "sha256": "0cd79756b8923e6d5506724db0fd2259079390d54feb470b6f6e002e1225d39e"
+      },
+      {
+        "path": "image_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+        "bytes": 149503744,
+        "sha256": "061a452e7f3cb0423ef863affccf3b06d90de6c48652dbdee98cd910704e1aae"
+      },
+      {
+        "path": "image_encoder.mlpackage/Manifest.json",
+        "bytes": 617,
+        "sha256": "3fc26aeb22b4efe2396b01b6c2a8054202ed8e5be44c0dad0acbe43ef0271f3d"
+      },
+      {
+        "path": "THIRD-PARTY-NOTICES.txt",
+        "bytes": 22576,
+        "sha256": "6a62bd1e75fcc8a8c0fcb37eab9f9df82cdb03fc3fa0e8a951f5368acf586151"
+      }
+    ]
+  }
+}

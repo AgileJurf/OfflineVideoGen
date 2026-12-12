@@ -2,7 +2,7 @@
   "configurations": [
     {
       "id": "A5F73766-EFBC-4AE7-844E-A40EF2265601",
-      "name": "Install once, captured motion replay and nine-second continuation trial",
+      "name": "Install once, actual-input encoder parity and nine-second FP32 conditioning trial",
       "options": {}
     }
   ],
@@ -19,12 +19,7 @@
         "isEnabled": true
       },
       {
-        "key": "LOCALFRAMES_CAPTURED_MOTION_REPLAY",
-        "value": "1",
-        "isEnabled": true
-      },
-      {
-        "key": "LOCALFRAMES_NINE_SECOND_CONTINUATION_TRIAL",
+        "key": "LOCALFRAMES_FP32_CONDITIONING_TRIAL",
         "value": "1",
         "isEnabled": true
       }
@@ -36,8 +31,7 @@
       "parallelizable": false,
       "selectedTests": [
         "FullModelCloudTests/test01InstallRealModels()",
-        "FullModelCloudTests/test06CapturedMotionReproduction()",
-        "FullModelCloudTests/test07NineSecondContinuationTrial()",
+        "FullModelCloudTests/test08NineSecondFP32ConditioningTrial()",
         "NeodragonContinuationPilotTests/testRoutingPreservesLastEmittedAnchorAndAppendsOnlyNewFrames()",
         "NeodragonContinuationPilotTests/testNineSecondRoutingUsesFiveSegmentsAndTrimsOnlyFinalTail()",
         "NeodragonContinuationPilotTests/testNoiseBankPreservesLongRunPrefixAndSubsequentRNGState()",

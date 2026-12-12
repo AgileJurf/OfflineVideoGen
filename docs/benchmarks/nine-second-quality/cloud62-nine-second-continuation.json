@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 1,
+  "cloudBuild": 62,
+  "commit": "73254a1e8b3440152c44802713772c0dcaf80386",
+  "buildID": "fa968198-be71-418e-9ba9-43d5bbe61ec4",
+  "testActionID": "5b25f1d6-ccef-4421-b23d-4e0d9ee41af7",
+  "environment": "iPhone 17 Pro Max iOS 27.2 arm64 simulator, CPU-only; not physical-device performance",
+  "xcode": "27.2 (27B52)",
+  "tests": {
+    "passedTests": 7,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "expectedFailures": 0,
+    "totalTestCount": 7
+  },
+  "testSuiteElapsedSeconds": 1900.5920000076294,
+  "video": {
+    "sha256": "15ef2ae1dc848017f604c7190f3f7cea73ffcbafd50a0c6cadb550544d35694d",
+    "bytes": 1833550,
+    "width": 512,
+    "height": 320,
+    "fps": 24,
+    "seconds": 9,
+    "decodedFrames": 216,
+    "distinctDecodedFrames": 216,
+    "distinctRawFrames": 216,
+    "audio": false
+  },
+  "control": {
+    "firstSevenLatentsSHA256": "85beb9b7749d491f9fe8d98ac95d8fde98d8874eca8eb89ef38300874f3ed9b6",
+    "first96RawFrameHashesMatchCloud61": true,
+    "allSavedFilesVerified": 87
+  },
+  "metrics": {
+    "decoderExecutionPolicy": "neodragon-streaming-owned-readback-v2",
+    "diffusionEvaluations": 94,
+    "elapsedSeconds": 1333.8933299583334,
+    "environment": "simulator-cpu",
+    "modelLoadSeconds": 251.0100409999984,
+    "modelPredictionSeconds": 677.160277750009,
+    "modelRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+    "pausedSeconds": 0,
+    "peakSampledMemoryBytes": 1714678848,
+    "precision": "Production mixed FP16/FP32; no precision override",
+    "profileID": "neodragon-hybrid-motion-head8-cpu-v1+continuation-5x2s-trim9s-bank28-v1",
+    "thermalStates": [
+      "nominal"
+    ]
+  },
+  "policy": {
+    "anchorGlobalFrames": "47,95,143,191",
+    "appCommit": "73254a1e8b3440152c44802713772c0dcaf80386",
+    "attentionVariant": "neodragon-attention-head8-v1",
+    "baseSeed": "42",
+    "conditioning": "writer RGB8 clamp/truncate, then Float32 byte/255*2-1; no resize",
+    "continuationOmittedConditioningLocalFrame": "0",
+    "decoder": "neodragon-streaming-owned-readback-v2",
+    "decoderState": "new causal decoder for each of five segments; normal warmup removal per segment",
+    "diffusionEvaluations": "94",
+    "durationSeconds": "9",
+    "effectivePrompt": "A small sailboat glides across a calm lake at sunrise.",
+    "environment": "simulator-cpu",
+    "exportFrames": "216",
+    "exportFramesPerSegment": "48,48,48,48,24",
+    "firstNoiseBankLatentFrames": "28",
+    "forceAllComponentsCPUOnly": "true",
+    "historyPolicy": "full-history-v1",
+    "initialSegmentOmittedLocalFrame": "48",
+    "motionComputePolicy": "motion-cpu-compatibility-v1",
+    "motionSeedSegment0": "5640001263207794553",
+    "motionSeedSegment1": "5640001263207794554",
+    "motionSeedSegment2": "5640001263207794555",
+    "motionSeedSegment3": "5640001263207794556",
+    "motionSeedSegment4": "5640001263207794557",
+    "nativeFramesAfterWarmup": "49,49,49,49,49",
+    "originalPrompt": "A small sailboat glides across a calm lake at sunrise.",
+    "plannedFinalTailTrimmedFrames": "24",
+    "posterior": "sample with logvar clamped[-30,20]; (sample-0.1490)*0.5430",
+    "posteriorSeedSegment1": "43",
+    "posteriorSeedSegment2": "44",
+    "posteriorSeedSegment3": "45",
+    "posteriorSeedSegment4": "46",
+    "precision": "Production mixed FP16/FP32; no precision override",
+    "profileID": "neodragon-hybrid-motion-head8-cpu-v1+continuation-5x2s-trim9s-bank28-v1",
+    "qualityStatus": "unvalidated",
+    "rawTensorFormat": "little-endian-float32-contiguous-NCTHW",
+    "routing": "s0 local0...47 -> global0...47; s1...s3 local1...48 -> global48...191; s4 local1...24 -> global192...215; s4 local25...48 discarded",
+    "scope": "Genuine segmented I2V trial; generation completion is not control, visual-quality or phone acceptance",
+    "secondNoiseBankLatentFrames": "7",
+    "segmentCount": "5",
+    "segmentLatentFrames": "7,7,7,7,7",
+    "segmentSeeds": "42,43,44,45,46",
+    "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+    "subsequentNoiseBankLatentFrames": "7,7,7,7",
+    "timingBoundary": "Stage durations include in-stage captures; subsequent manifest checkpoint is outside that stage. Total is through final evidence validation, before final manifest commit.",
+    "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040"
+  },
+  "segments": [
+    {
+      "exportedFrames": 48,
+      "firstGlobalFrame": 0,
+      "lastGlobalFrame": 47,
+      "motionSeed": 5640001263207794553,
+      "nativeFramesAfterWarmup": 49,
+      "noiseBankLatentFrames": 28,
+      "omittedLocalIndices": [
+        48
+      ],
+      "segment": 0,
+      "tailTrimmedLocalIndices": []
+    },
+    {
+      "conditioningGlobalFrame": 47,
+      "exportedFrames": 48,
+      "firstGlobalFrame": 48,
+      "lastGlobalFrame": 95,
+      "motionSeed": 5640001263207794554,
+      "nativeFramesAfterWarmup": 49,
+      "noiseBankLatentFrames": 7,
+      "omittedLocalIndices": [
+        0
+      ],
+      "posteriorSeed": 43,
+      "segment": 1,
+      "tailTrimmedLocalIndices": []
+    },
+    {
+      "conditioningGlobalFrame": 95,
+      "exportedFrames": 48,
+      "firstGlobalFrame": 96,
+      "lastGlobalFrame": 143,
+      "motionSeed": 5640001263207794555,
+      "nativeFramesAfterWarmup": 49,
+      "noiseBankLatentFrames": 7,
+      "omittedLocalIndices": [
+        0
+      ],
+      "posteriorSeed": 44,
+      "segment": 2,
+      "tailTrimmedLocalIndices": []
+    },
+    {
+      "conditioningGlobalFrame": 143,
+      "exportedFrames": 48,
+      "firstGlobalFrame": 144,
+      "lastGlobalFrame": 191,
+      "motionSeed": 5640001263207794556,
+      "nativeFramesAfterWarmup": 49,
+      "noiseBankLatentFrames": 7,
+      "omittedLocalIndices": [
+        0
+      ],
+      "posteriorSeed": 45,
+      "segment": 3,
+      "tailTrimmedLocalIndices": []
+    },
+    {
+      "conditioningGlobalFrame": 191,
+      "exportedFrames": 24,
+      "firstGlobalFrame": 192,
+      "lastGlobalFrame": 215,
+      "motionSeed": 5640001263207794557,
+      "nativeFramesAfterWarmup": 49,
+      "noiseBankLatentFrames": 7,
+      "omittedLocalIndices": [
+        0,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "posteriorSeed": 46,
+      "segment": 4,
+      "tailTrimmedLocalIndices": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ]
+    }
+  ],
+  "stageTimings": [
+    {
+      "completed": true,
+      "modelLoadSeconds": 0,
+      "modelPredictionSeconds": 0,
+      "pausedSeconds": 0,
+      "stage": "preflight",
+      "wallSecondsIncludingPauses": 0.3178266250000661
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 15.184052666666844,
+      "modelPredictionSeconds": 55.949719249999475,
+      "pausedSeconds": 0,
+      "stage": "first-image",
+      "wallSecondsIncludingPauses": 72.75712266666676
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 7.417475124999783,
+      "modelPredictionSeconds": 1.3388947083332141,
+      "pausedSeconds": 0,
+      "stage": "motion-text",
+      "wallSecondsIncludingPauses": 9.037000166666758
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 47.55120825000188,
+      "modelPredictionSeconds": 121.07692350000059,
+      "pausedSeconds": 0,
+      "stage": "segment-0-motion",
+      "wallSecondsIncludingPauses": 217.1419032916666
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 0.1642067083330403,
+      "modelPredictionSeconds": 2.7290545833341184,
+      "pausedSeconds": 0,
+      "stage": "segment-0-decode-and-encode",
+      "wallSecondsIncludingPauses": 35.013012249999974
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 0.0011722083334007039,
+      "modelPredictionSeconds": 0.7622475416667385,
+      "pausedSeconds": 0,
+      "stage": "continuation-image-conditioning",
+      "wallSecondsIncludingPauses": 0.8104830416666573
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 45.36296595833301,
+      "modelPredictionSeconds": 120.72338774999912,
+      "pausedSeconds": 0,
+      "stage": "segment-1-motion",
+      "wallSecondsIncludingPauses": 214.54802329166682
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 7.124999228835804e-06,
+      "modelPredictionSeconds": 2.709317874999897,
+      "pausedSeconds": 0,
+      "stage": "segment-1-decode-and-encode",
+      "wallSecondsIncludingPauses": 35.19242637499997
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 0.0011365416667104,
+      "modelPredictionSeconds": 0.7534979583331278,
+      "pausedSeconds": 0,
+      "stage": "segment-2-image-conditioning",
+      "wallSecondsIncludingPauses": 0.8012957083333276
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 44.81955841666536,
+      "modelPredictionSeconds": 120.46410833333266,
+      "pausedSeconds": 0,
+      "stage": "segment-2-motion",
+      "wallSecondsIncludingPauses": 213.60061366666673
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 6.916667416589917e-06,
+      "modelPredictionSeconds": 2.7037671666664664,
+      "pausedSeconds": 0,
+      "stage": "segment-2-decode-and-encode",
+      "wallSecondsIncludingPauses": 34.94950883333331
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 0.001143458333444869,
+      "modelPredictionSeconds": 0.7572883749999164,
+      "pausedSeconds": 0,
+      "stage": "segment-3-image-conditioning",
+      "wallSecondsIncludingPauses": 0.8049806666667791
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 45.01406725000015,
+      "modelPredictionSeconds": 120.51427670833982,
+      "pausedSeconds": 0,
+      "stage": "segment-3-motion",
+      "wallSecondsIncludingPauses": 213.76106191666668
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 6.666666877208627e-06,
+      "modelPredictionSeconds": 2.717798333332439,
+      "pausedSeconds": 0,
+      "stage": "segment-3-decode-and-encode",
+      "wallSecondsIncludingPauses": 35.1238885416667
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 0.0011728750000656873,
+      "modelPredictionSeconds": 0.7572061249998114,
+      "pausedSeconds": 0,
+      "stage": "segment-4-image-conditioning",
+      "wallSecondsIncludingPauses": 0.8063656666665793
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 45.491853499997205,
+      "modelPredictionSeconds": 120.49027554167037,
+      "pausedSeconds": 0,
+      "stage": "segment-4-motion",
+      "wallSecondsIncludingPauses": 214.24615004166685
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 7.333333996939473e-06,
+      "modelPredictionSeconds": 2.7125140000011925,
+      "pausedSeconds": 0,
+      "stage": "segment-4-decode-and-encode",
+      "wallSecondsIncludingPauses": 34.437393749999956
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 0,
+      "modelPredictionSeconds": 0,
+      "pausedSeconds": 0,
+      "stage": "finish-and-media-metadata",
+      "wallSecondsIncludingPauses": 0.04332166666699777
+    },
+    {
+      "completed": true,
+      "modelLoadSeconds": 0,
+      "modelPredictionSeconds": 0,
+      "pausedSeconds": 0,
+      "stage": "evidence-validation",
+      "wallSecondsIncludingPauses": 0.05483249999997497
+    }
+  ],
+  "boundaryMeasures": {
+    "meaning": "RGB differences and hash uniqueness are code-value checks, not perceptual-quality or realism scores.",
+    "joins": [
+      {
+        "lastFrame": 47,
+        "firstFrame": 48,
+        "seconds": 2.0,
+        "rawRGBMeanAbsoluteDifference0to255": 2.3655029296875,
+        "decodedRGBMeanAbsoluteDifference0to255": 2.517413330078125
+      },
+      {
+        "lastFrame": 95,
+        "firstFrame": 96,
+        "seconds": 4.0,
+        "rawRGBMeanAbsoluteDifference0to255": 2.09967041015625,
+        "decodedRGBMeanAbsoluteDifference0to255": 2.196213785807292
+      },
+      {
+        "lastFrame": 143,
+        "firstFrame": 144,
+        "seconds": 6.0,
+        "rawRGBMeanAbsoluteDifference0to255": 2.174363199869792,
+        "decodedRGBMeanAbsoluteDifference0to255": 2.2889607747395835
+      },
+      {
+        "lastFrame": 191,
+        "firstFrame": 192,
+        "seconds": 8.0,
+        "rawRGBMeanAbsoluteDifference0to255": 1.9542256673177083,
+        "decodedRGBMeanAbsoluteDifference0to255": 2.0008809407552084
+      }
+    ]
+  },
+  "crashBundle": {
+    "file": "crash_log_bundle_LocalFrames_62_SimulatorTestsTask.zip",
+    "sha256": "8ab32269e30c0fc6874ce85fb282f382746124354c1d6e6b73d2d9df446a6c23",
+    "entries": 49,
+    "processes": {
+      "AppIntentsLiveEntityService": 2,
+      "KonaSynthesizer": 27,
+      "SettingsSearchReindexService": 1,
+      "intelligencetasksd": 18
+    },
+    "localFramesEntries": []
+  },
+  "visualReview": {
+    "schemaVersion": 1,
+    "decision": "reject_as_whole_nine_second_quality_fix",
+    "appPromotionRecommended": false,
+    "summary": "The boat silhouette and reflection geometry are more coherent than the late Cloud60 baseline, but severe color/tonal drift and repeated patterned sky/water artifacts make the complete nine-second result unsuitable as a quality fix. Engineering completion does not override the visual rejection.",
+    "scope": "Independent local exact-frame visual review; no external upload, source edit, model run, simulator or phone use. This is one fixed-prompt seed42 trial, not an assessment of all prompts or devices.",
+    "video": {
+      "path": "Pilot/generated.mp4",
+      "sha256": "15ef2ae1dc848017f604c7190f3f7cea73ffcbafd50a0c6cadb550544d35694d",
+      "seconds": 9,
+      "decodedFrames": 216,
+      "uniqueDecodedFrames": 216,
+      "uniqueRawFrameHashes": 216,
+      "rawSnapshotsComparedByInspector": 34
+    },
+    "reviewedRawIndices": [
+      95,
+      96,
+      120,
+      141,
+      143,
+      144,
+      147,
+      168,
+      189,
+      191,
+      192,
+      193,
+      195,
+      215
+    ],
+    "reviewedEncodedIndices": [
+      144,
+      192,
+      215
+    ],
+    "comparisonEvidence": {
+      "baseline": "Cloud60/Baseline/RawPreviews at120,144,168,192,215",
+      "shortPilot": "Cloud61/Pilot/RawPreviews/frame-000095.png",
+      "recordedFirst96RawHashesMatchCloud61": true,
+      "hashCaveat": "First96 identity uses the per-frame raw Float32 hashes recorded in the manifests; raw tensor files for all96 frames were not independently available."
+    },
+    "observations": [
+      {
+        "region": "subject and reflection",
+        "finding": "The mast/sail/hull remain recognizable and the reflection is more vertical and less severely bent than Cloud60 late frames. The improvement is local: sail shading becomes largely black, fine detail is lost, and the lower reflection remains unnaturally stretched."
+      },
+      {
+        "region": "onset and progression",
+        "finding": "Frame95 reproduces the previously acceptable four-second pilot. By frame120(5s), cloud texture and horizontal water bands look more artificial. At143/144(~6s), flattened red/orange bands and repeated cloud marks are conspicuous. By168(7s), repetitive scalloped marks spread across the sky."
+      },
+      {
+        "region": "late output",
+        "finding": "At191/192(~8s) and final215(8.958s), repeated grid/scallop patterns dominate the sky; hard red/orange horizontal bands and vertical streaking affect the water; the shoreline and sails lose tonal separation. These are unacceptable scene distortions, even though the subject outline is retained."
+      },
+      {
+        "region": "joins",
+        "finding": "Inspected95\u219296,143\u2192144 and191\u2192192 pairs preserve subject position and overall silhouette without an obvious hard spatial cut. Subtle texture/contrast steps remain. Progressive degradation within and across segments is the principal failure, not a single obvious jump at one join."
+      },
+      {
+        "region": "motion",
+        "finding": "Sampled boat position changes across the clip, with a leftward phase followed by a rightward phase. All216 recorded raw and decoded hashes are distinct; no exact repeated/frozen-frame sequence was found. Sparse-frame review does not certify natural velocity, near-loop absence or smooth24fps cadence."
+      },
+      {
+        "region": "raw versus codec",
+        "finding": "The saturation, banding and repeated patterns are plainly present in pre-encodeRGB8 and also visible in exact decodedPNG frames. H264 may alter color/detail but cannot be their sole source."
+      }
+    ],
+    "measurements": {
+      "meaning": "RGB differences and hash uniqueness are code-value checks, not perceptual-quality or realism scores.",
+      "joins": [
+        {
+          "lastFrame": 47,
+          "firstFrame": 48,
+          "seconds": 2.0,
+          "rawRGBMeanAbsoluteDifference0to255": 2.3655029296875,
+          "decodedRGBMeanAbsoluteDifference0to255": 2.517413330078125
+        },
+        {
+          "lastFrame": 95,
+          "firstFrame": 96,
+          "seconds": 4.0,
+          "rawRGBMeanAbsoluteDifference0to255": 2.09967041015625,
+          "decodedRGBMeanAbsoluteDifference0to255": 2.196213785807292
+        },
+        {
+          "lastFrame": 143,
+          "firstFrame": 144,
+          "seconds": 6.0,
+          "rawRGBMeanAbsoluteDifference0to255": 2.174363199869792,
+          "decodedRGBMeanAbsoluteDifference0to255": 2.2889607747395835
+        },
+        {
+          "lastFrame": 191,
+          "firstFrame": 192,
+          "seconds": 8.0,
+          "rawRGBMeanAbsoluteDifference0to255": 1.9542256673177083,
+          "decodedRGBMeanAbsoluteDifference0to255": 2.0008809407552084
+        }
+      ]
+    },
+    "inferenceLimits": [
+      "Accumulation during repeated single-frame conditioning is consistent with this progression, but the exact cause among re-encoding, posterior sampling, normalization, decoder reset or model dynamics is not established by this review.",
+      "The earlier motion parity mismatch is not proven to cause these artifacts.",
+      "No physical-device quality, memory, thermal or performance acceptance is claimed."
+    ],
+    "nextDecision": "Keep the prepared app integration unpromoted. Retain this failed-quality trial as evidence; any revised continuation recipe needs another controlled raw/encoded comparison and complete nine-second visual review."
+  },
+  "decision": "REJECTED: full-length visual quality failed; app integration not promoted",
+  "limitations": [
+    "One fixed prompt and seed, CPU-only Cloud simulator.",
+    "Process memory excludes separate Core ML services. GPU/ANE utilization and battery are unmeasured.",
+    "Pixel statistics and 216 unique hashes do not establish perceived quality or natural motion.",
+    "No phone acceptance or production performance improvement claimed."
+  ],
+  "cloudAllowance": {
+    "includedHours": 25,
+    "usedAfterBuild": "3h 55m",
+    "availableAfterBuild": "21h 5m",
+    "usedBeforeBuild": "3h 20m",
+    "availableBeforeBuild": "21h 40m",
+    "displayedAccountDeltaMinutes": 35,
+    "additionalPurchase": false,
+    "note": "Rounded account usage delta, not isolated billing per action."
+  },
+  "archive": {
+    "file": "LocalFrames Build 62 XCResult for LocalFrames test-without-building on iPhone 17 Pro Max (default runtime).xcresult.zip",
+    "bytes": 105080381,
+    "sha256": "b2a78de7ecb8e35e71ed7b85cf384f6cf1e012001eebe972c3da26df42b5e181",
+    "members": 2055,
+    "crc": "passed",
+    "paths": "safe"
+  }
+}

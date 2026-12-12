@@ -29,6 +29,7 @@ enum NeodragonContinuationPilot {
                          attentionVariantAt variantDirectory: URL, output: URL, evidenceDirectory: URL,
                          firstNoiseBankLatentFrames: Int = 28, benchmark: BenchmarkLog? = nil,
                          control: GenerationControl = GenerationControl(), computeOnCPUOnly: Bool = true,
+                         conditioningModelAt: URL? = nil, conditioningAssetSHA256: String? = nil,
                          progress: @escaping @Sendable (GenerationProgress) -> Void) async throws -> Result {
         let started = ProcessInfo.processInfo.systemUptime
         let pausedAtStart = control.totalPausedSeconds
@@ -42,9 +43,19 @@ enum NeodragonContinuationPilot {
         let segmentProgressSpan = 0.78 / Double(segmentCount)
         let firstMotionEnd = request.duration == 4 ? 0.45 : 0.20 + segmentProgressSpan * 0.8
         let firstDecodeEnd = request.duration == 4 ? 0.50 : 0.20 + segmentProgressSpan
-        try validatePaths(output: output, evidence: evidenceDirectory, protected: [baseDirectory, variantDirectory])
+        try require((conditioningModelAt == nil) == (conditioningAssetSHA256 == nil), "Conditioning override requires its verified asset identity")
+        if let conditioningModelAt, let conditioningAssetSHA256 {
+            try require(conditioningModelAt.isFileURL && conditioningModelAt.pathExtension == "mlmodelc"
+                && FileManager.default.fileExists(atPath: conditioningModelAt.path)
+                && conditioningAssetSHA256.count == 64
+                && conditioningAssetSHA256.allSatisfy({ $0.isHexDigit && !$0.isUppercase }), "Invalid conditioning precision override")
+            try require(computeOnCPUOnly && request.duration == 9, "The conditioning precision trial requires CPU-only nine-second execution")
+        }
+        try validatePaths(output: output, evidence: evidenceDirectory,
+                          protected: [baseDirectory, variantDirectory] + [conditioningModelAt].compactMap { $0 })
         let evidence = try Evidence(directory: evidenceDirectory, request: request,
-                                    firstNoiseBank: firstNoiseBankLatentFrames, forceCPU: computeOnCPUOnly)
+                                    firstNoiseBank: firstNoiseBankLatentFrames, forceCPU: computeOnCPUOnly,
+                                    conditioningAssetSHA256: conditioningAssetSHA256)
         var encoder: VideoEncoder?
         var attemptedWriter = false
         do {
@@ -61,6 +72,13 @@ enum NeodragonContinuationPilot {
             let runner = ModelRunner(directory: baseDirectory, benchmark: benchmark, control: control,
                                      retainingSmallModels: Set(NeodragonModel.decoderNames),
                                      forceCPUOnly: computeOnCPUOnly, modelOverrides: overrides)
+            // Only continuation image encoding changes. The original first image,
+            // motion model, causal decoder, seeds and frame routing remain fixed.
+            let precisionRunner = conditioningModelAt.map {
+                ModelRunner(directory: baseDirectory, benchmark: benchmark, control: control,
+                            forceCPUOnly: true, modelOverrides: ["image_encoder": $0])
+            }
+            let conditioningRunner = precisionRunner ?? runner
             try await runner.checkpoint()
             _ = try NeodragonEngine.promptTokenCount(request.effectivePrompt, modelsAt: baseDirectory)
             try evidence.recordPreflight(seconds: ProcessInfo.processInfo.systemUptime - started,
@@ -125,10 +143,10 @@ enum NeodragonContinuationPilot {
                 let input = try conditioningPixels(lastEmittedAnchor)
                 _ = try evidence.tensor(.init(scalars: input, shape: frameShape), shape: frameShape,
                                         name: conditioningStem + "-input.f32")
-                let conditionedFirst = try await evidence.measure(conditioningStage, runner: runner) {
-                    try await runner.checkpoint()
+                let conditionedFirst = try await evidence.measure(conditioningStage, runner: conditioningRunner) {
+                    try await conditioningRunner.checkpoint()
                     progress(.init(conditioningProgress, "Encoding the last emitted frame for continuation"))
-                    let result = try await runner.predict("image_encoder", ["image": feature(.init(scalars: input, shape: frameShape))])
+                    let result = try await conditioningRunner.predict("image_encoder", ["image": feature(.init(scalars: input, shape: frameShape))])
                     let moments = try tensor(result, "moments")
                     let values = try validated(moments, shape: [1, 32, 1, 40, 64])
                     _ = try evidence.tensor(moments, shape: [1, 32, 1, 40, 64], name: conditioningStem + "-moments.f32")
@@ -183,12 +201,12 @@ enum NeodragonContinuationPilot {
                 try Task.checkCancellation()
             }
             var metrics = GenerationMetrics(elapsedSeconds: ProcessInfo.processInfo.systemUptime - started,
-                peakSampledMemoryBytes: max(runner.peakMemory, benchmark?.peakSampledMemoryBytes ?? 0),
-                thermalStates: runner.thermalStates.sorted(), environment: environment(forceCPU: computeOnCPUOnly),
+                peakSampledMemoryBytes: max(runner.peakMemory, precisionRunner?.peakMemory ?? 0, benchmark?.peakSampledMemoryBytes ?? 0),
+                thermalStates: runner.thermalStates.union(precisionRunner?.thermalStates ?? []).sorted(), environment: environment(forceCPU: computeOnCPUOnly),
                 modelRevision: NeodragonModel.weightsRevision, pausedSeconds: control.totalPausedSeconds - pausedAtStart,
-                decoderExecutionPolicy: NeodragonDecoder.executionPolicy, modelLoadSeconds: runner.modelLoadSeconds,
-                modelPredictionSeconds: runner.modelPredictionSeconds, diffusionEvaluations: diffusionEvaluations,
-                profileID: evidence.policy["profileID"], precision: "Production mixed FP16/FP32; no precision override")
+                decoderExecutionPolicy: NeodragonDecoder.executionPolicy, modelLoadSeconds: runner.modelLoadSeconds + (precisionRunner?.modelLoadSeconds ?? 0),
+                modelPredictionSeconds: runner.modelPredictionSeconds + (precisionRunner?.modelPredictionSeconds ?? 0), diffusionEvaluations: diffusionEvaluations,
+                profileID: evidence.policy["profileID"], precision: evidence.policy["precision"])
             try evidence.complete(metrics: &metrics, output: output, started: started)
             benchmark?.record("continuation_pilot_completed", fields: ["exportFrames": String(frameCount), "diffusionEvaluations": String(diffusionEvaluations),
                 "firstSevenLatentsSHA256": firstRecord.sha256, "qualityStatus": "unvalidated"])
@@ -336,7 +354,8 @@ enum NeodragonContinuationPilot {
         private var rgbSnapshots: [[String: Any]] = []
         private var segments: [SegmentRecord] = []
 
-        init(directory: URL, request: NeodragonGenerationRequest, firstNoiseBank: Int, forceCPU: Bool) throws {
+        init(directory: URL, request: NeodragonGenerationRequest, firstNoiseBank: Int, forceCPU: Bool,
+             conditioningAssetSHA256: String? = nil) throws {
             self.directory = directory
             duration = request.duration
             let count = request.duration * 24, numberOfSegments = (count + 47) / 48
@@ -387,6 +406,12 @@ enum NeodragonContinuationPilot {
                 fields.removeValue(forKey: "anchorGlobalFrame")
                 fields["routing"] = "s0 local0...47 -> global0...47; s1...s3 local1...48 -> global48...191; s4 local1...24 -> global192...215; s4 local25...48 discarded"
                 fields["decoderState"] = "new causal decoder for each of five segments; normal warmup removal per segment"
+            }
+            if let conditioningAssetSHA256 {
+                fields["profileID"] = fields["profileID", default: ""] + "+conditioning-fp32-v1"
+                fields["precision"] = "FP32 continuation image encoder only; original mixed first-image, motion and decoder"
+                fields["conditioningAssetSHA256"] = conditioningAssetSHA256
+                fields["conditioningOverrideScope"] = "segments1...4 image_encoder only; segment0 unchanged"
             }
             policy = fields
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
