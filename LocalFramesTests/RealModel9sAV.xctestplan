@@ -2,7 +2,7 @@
   "configurations": [
     {
       "id": "A5F73766-EFBC-4AE7-844E-A40EF2265601",
-      "name": "Install once, controlled four-second single-frame continuation pilot",
+      "name": "Install once, captured motion replay and nine-second continuation trial",
       "options": {}
     }
   ],
@@ -19,7 +19,12 @@
         "isEnabled": true
       },
       {
-        "key": "LOCALFRAMES_FOUR_SECOND_CONTINUATION_PILOT",
+        "key": "LOCALFRAMES_CAPTURED_MOTION_REPLAY",
+        "value": "1",
+        "isEnabled": true
+      },
+      {
+        "key": "LOCALFRAMES_NINE_SECOND_CONTINUATION_TRIAL",
         "value": "1",
         "isEnabled": true
       }
@@ -31,8 +36,10 @@
       "parallelizable": false,
       "selectedTests": [
         "FullModelCloudTests/test01InstallRealModels()",
-        "FullModelCloudTests/test05FourSecondContinuationPilot()",
+        "FullModelCloudTests/test06CapturedMotionReproduction()",
+        "FullModelCloudTests/test07NineSecondContinuationTrial()",
         "NeodragonContinuationPilotTests/testRoutingPreservesLastEmittedAnchorAndAppendsOnlyNewFrames()",
+        "NeodragonContinuationPilotTests/testNineSecondRoutingUsesFiveSegmentsAndTrimsOnlyFinalTail()",
         "NeodragonContinuationPilotTests/testNoiseBankPreservesLongRunPrefixAndSubsequentRNGState()",
         "NeodragonContinuationPilotTests/testConditioningUsesWriterTruncationAndRejectsNonfinitePixels()"
       ],

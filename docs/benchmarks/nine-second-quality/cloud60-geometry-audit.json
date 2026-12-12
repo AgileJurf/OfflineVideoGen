@@ -1,0 +1,110 @@
+{
+  "status": "completed-geometry-audit",
+  "scope": "Actual Swift layout against unmodified upstream geometry; no learned inference, no 18-block replay, no quality conclusion",
+  "captureManifestSHA256": "75c7d43b49b448c4a62d0f5c32973c5f738ea802a52906f23578eb9083c09a27",
+  "traceReportSHA256": "b140a5fc344d8ab2221e192909cb26e2f138ba1810304c309ca4e3feadbdf9e1",
+  "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+  "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+  "swiftSourceSHA256": "74e0b7ffdce92faa70d2823323f2806545bbdf95187cbfa09e37d013c0c1ad3a",
+  "nativeDescriptorSHA256": "6c90abfd51c39167ae1b69f2ff85af2a7476a3e26287f793f14a6d3ca7c3357a",
+  "lengths": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    160,
+    640,
+    640
+  ],
+  "tokenCount": 15,
+  "geometry": {
+    "mask": {
+      "shape": [
+        1,
+        1,
+        2568,
+        2568
+      ],
+      "nativeSHA256": "d618806e97ee5e95b82d9b3372bcf266913a60b1d75a16a3965d5f4344ec73cb",
+      "sourceSHA256": "d618806e97ee5e95b82d9b3372bcf266913a60b1d75a16a3965d5f4344ec73cb",
+      "matchesSavedUpstreamHash": true,
+      "bitwiseIdentical": true,
+      "unequalElements": 0,
+      "maxAbsoluteDelta": 0.0,
+      "rmse": 0.0
+    },
+    "cosine": {
+      "shape": [
+        1,
+        2568,
+        1,
+        32
+      ],
+      "nativeSHA256": "6768bbf313375a913cb71642efcab721a2b73680ce1b5520517b5bea6b64ed05",
+      "sourceSHA256": "6768bbf313375a913cb71642efcab721a2b73680ce1b5520517b5bea6b64ed05",
+      "matchesSavedUpstreamHash": true,
+      "bitwiseIdentical": true,
+      "unequalElements": 0,
+      "maxAbsoluteDelta": 0.0,
+      "rmse": 0.0
+    },
+    "sine": {
+      "shape": [
+        1,
+        2568,
+        1,
+        32
+      ],
+      "nativeSHA256": "ab9cf39f7f883e6066f9f31c329d5685d2360c7bb7f3855b24fbb58d6d0b8234",
+      "sourceSHA256": "ab9cf39f7f883e6066f9f31c329d5685d2360c7bb7f3855b24fbb58d6d0b8234",
+      "matchesSavedUpstreamHash": true,
+      "bitwiseIdentical": true,
+      "unequalElements": 0,
+      "maxAbsoluteDelta": 0.0,
+      "rmse": 0.0
+    }
+  },
+  "savedFlowQuantization": {
+    "cloud": {
+      "sha256": "4a1e7817e1585286146bc5cebb9fb9de9ab158db36e69192e0a7ad31a3a08f86",
+      "elements": 40960,
+      "exactlyRepresentableFloat16": 40960,
+      "maxFloat16RoundingDelta": 0.0
+    },
+    "intelCoreML": {
+      "sha256": "23969f032b87a451ea6c87b86b84549f379124587294af51b9df481e11813c24",
+      "elements": 40960,
+      "exactlyRepresentableFloat16": 40960,
+      "maxFloat16RoundingDelta": 0.0
+    },
+    "sourceFloat32": {
+      "sha256": "6c9efd4aa82a41ad0685cae8c136964b8575f7dee5e587285db8078cca2ca63b",
+      "elements": 40960,
+      "exactlyRepresentableFloat16": 7,
+      "maxFloat16RoundingDelta": 0.0009729862213134766
+    }
+  },
+  "elapsedSeconds": 48.587104891077615,
+  "precisionInterpretation": "A mixed-FP16 graph can produce backend-dependent numerical results. These outputs do not identify which operation/backend differs. Upstream CLI defaults to BF16; this project's 1% Float32 screening gate is not an upstream precision or perceptual quality standard."
+}

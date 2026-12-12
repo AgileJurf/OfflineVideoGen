@@ -180,8 +180,9 @@ matched the upstream Float32 reference much more closely: **0.08843%**, RMSE
 **0.000665921**. All 18 blocks produced finite outputs. Time embedding and patch
 preparation differed from the reference by only 0.0000117% and 0.01976%,
 respectively. The flow comparison therefore does not identify a conversion-graph
-defect by itself. Exact native versus upstream mask/RoPE preparation is being
-checked; platform-dependent reduced-precision execution is another hypothesis.
+defect by itself. An exact follow-up of the native Swift mask/RoPE preparation
+matched upstream bit for bit (zero unequal elements in mask, cosine and sine).
+Platform-dependent reduced-precision execution remains a hypothesis.
 No model precision update has been justified or activated by these results.
 
 Two earlier diagnostic attempts failed before transformer evaluation: one was
@@ -197,13 +198,14 @@ Full numerical reports, input identities and frame hashes are preserved in
 `docs/benchmarks/nine-second-quality/cloud60-upstream-*.json`; large tensors and
 rendered comparisons remain in the ignored Cloud60 evidence directory.
 The native replay report is `cloud60-native-motion-replay.json` alongside them.
+The geometry and FP16-representability audit is `cloud60-geometry-audit.json`.
 
 The next corrective change depends on the motion trace and generated evidence.
 Physical
 phone quality, memory and thermal validation remain pending; the phone is
 reserved for another job and iPhone Mirroring is untouched.
 
-## Prepared fallback: controlled continuation pilot
+## Controlled continuation pilot — Cloud 61
 
 A separate test-only helper prepares a four-second, two-segment experiment using
 the existing image encoder and video model. It is not exposed in the app. The
@@ -229,12 +231,62 @@ noise-bank/RNG preservation and image quantization. They do not establish real
 model quality. The manual Cloud plan selects installation, this pilot and its
 lightweight checks; it does not rerun the rejected anchored-history candidate.
 
-This candidate has not yet run. It must avoid new seams, exposure jumps, loss of
-motion and added reconstruction blur before proceeding to a nine-second trial.
+Cloud Build 61 passed on revision `2632d20f259553536d20da4435cf9f83a918c9e0`,
+using the same Xcode 27.2 (27B52) and one iPhone 17 Pro Max simulator. Build ID:
+`3c286b2d-cfec-401b-9601-68077a1c96f5`; test action:
+`f2a1162d-b72b-44d8-893f-1b83e7ce6860`. It started December 11 at 11:15 PM PST.
+Full target build-for-testing passed in 30.9 seconds. Verified model installation
+passed in 7m 44s. All five selected tests passed, with no failures or skips.
+The generated clip contains 96 distinct raw and decoded frames, 512×320 at
+24 FPS for exactly four seconds. Saving, reopening, export and the pinned
+Cloud60 prefix checks passed. The allowance was rechecked before starting:
+22h 1m available.
+The workflow description now accurately refers to the committed test plan and
+explicit quality experiments; its identity, signing, SDK and manual-only policy
+were retained.
+
+The four-second result merits a nine-second diagnostic trial, not production
+acceptance. Two reviews of the actual frames found no gross subject-position
+or exposure jump at the 47→48 join, and comparable boat detail with less
+smeared reflection detail near four seconds than the baseline. A small
+tonal/detail change remains at the join; its adjacent decoded RGB difference
+is 2.517/255 versus the run median of 1.397/255. These pixel measures are not
+perceptual quality scores. Shoreline softness and a bending/tapering reflection
+remain visible before video encoding. Sparse-frame review does not establish
+ideal playback cadence. Longer-run accumulation is still untested.
+
+The pilot took 597.971 seconds, with 127.649 seconds reported model loading,
+306.782 seconds model prediction and 1,715,121,216 bytes peak sampled process
+memory. These are CPU-only Cloud simulator observations, include capture
+overhead and do not measure iPhone performance or Core ML service memory.
+The Cloud artifact crash bundle contains Apple simulator services only; no
+LocalFrames process crash entry was present. The original video is retained.
+Measurements are in `docs/benchmarks/nine-second-quality/cloud61-continuation-pilot.json`.
 Local source parsing, project-file validation and test-selector checks passed.
 Focused native checks of the extracted routing, RNG, quantization and immutable
 capture-writing code passed. These are not full-target compilation or inference
-tests. The cached local module lacks test access, so authoritative target
-compilation and the selected XCTest cases remain assigned to Xcode Cloud.
+tests. The cached local module lacks test access; authoritative target
+compilation passed in Xcode Cloud, where the selected XCTest cases run.
 The existing app's duration, model selection, generation path and offline
 behavior remain unchanged.
+
+## Next bounded Cloud checks
+
+A test-only captured-motion fixture (1,760,133 bytes; no model weights) replays
+the same late-stage inputs through the installed head8 and original24 models.
+It records exact control reproduction, per-block hashes, finite outputs and
+Float32 differences; a pass is not visual-quality acceptance. This isolates
+head grouping without generating another full baseline or converting weights.
+The resource and helper are included only in the test target.
+
+The next continuation trial will generate five genuine two-second segments,
+using the last emitted frame as the next source. The final segment contributes
+24 new frames, yielding exactly 216 frames at 24 FPS. It preserves the first
+four seconds of Cloud61 as a control. No frames are repeated, crossfaded or
+animated deterministically. This is explicitly single-frame continuation;
+velocity context is not carried between segments. It remains test-only until
+the full video and physical-device behavior have been reviewed.
+
+Before the next bounded run, App Store Connect showed 3h 20m used and
+21h 40m available from the included 25-hour allowance. No plan change or
+additional compute purchase was made.

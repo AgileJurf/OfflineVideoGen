@@ -9,8 +9,9 @@ import XCTest
 /// Opt-in staged installation followed by explicitly selected real-model cases,
 /// in lexical order without parallelization or retries. Installation alone is
 /// not generation acceptance. Ordinary tests skip expensive Cloud cases before
-/// downloading models. test02 is the production nine-second AV case; test04 and
-/// test05 are separately gated quality experiments, not validated app settings.
+/// downloading models. test02 is the production nine-second AV case; test04,
+/// test05 and test07 are gated quality experiments, not validated app settings.
+/// test06 replays one captured prediction; it is not video-quality acceptance.
 /// test03 uses installed physical-device models and never downloads.
 @MainActor
 final class FullModelCloudTests: XCTestCase {
@@ -163,7 +164,21 @@ final class FullModelCloudTests: XCTestCase {
         guard ProcessInfo.processInfo.environment["LOCALFRAMES_FOUR_SECOND_CONTINUATION_PILOT"] == "1" else {
             throw XCTSkip("Genuine single-frame continuation pilot is opt-in")
         }
+        try await runContinuationTrial(duration: 4)
+    }
+
+    func test07NineSecondContinuationTrial() async throws {
+        try requireOptIn()
+        guard ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_CONTINUATION_TRIAL"] == "1" else {
+            throw XCTSkip("Genuine nine-second continuation trial is opt-in")
+        }
+        try await runContinuationTrial(duration: 9)
+    }
+
+    private func runContinuationTrial(duration: Int) async throws {
         executionTimeAllowance = 1_800
+        guard [4, 9].contains(duration) else { throw Self.handoffError("Unsupported continuation trial duration") }
+        let expectedFrames = duration * 24
         let root = Self.trialRoot
         defer { try? FileManager.default.removeItem(at: root) }
         let base = try NeodragonManifest.bundled(), attention = try NeodragonManifest.bundled(attentionTrial: true)
@@ -179,7 +194,7 @@ final class FullModelCloudTests: XCTestCase {
         try FileManager.default.createDirectory(at: jobRoot, withIntermediateDirectories: true)
         let evidence = jobRoot.appendingPathComponent("Evidence")
         let journal = jobRoot.appendingPathComponent("generation.jsonl")
-        let prefix = "four-second-continuation-pilot"
+        let prefix = duration == 4 ? "four-second-continuation-pilot" : "nine-second-continuation-trial"
         defer {
             attach(journal, name: prefix + "-generation.jsonl")
             for file in (try? FileManager.default.contentsOfDirectory(at: evidence, includingPropertiesForKeys: nil)) ?? [] {
@@ -187,8 +202,8 @@ final class FullModelCloudTests: XCTestCase {
             }
         }
         var metadata = try environment(root: root, base: base, attention: attention, audio: audio,
-            stage: "experimental-single-frame-continuation-pilot", duration: 4)
-        metadata["workflow"] = "One four-second video-only pilot; existing models, no production setting changes"
+            stage: "experimental-single-frame-continuation-trial", duration: duration)
+        metadata["workflow"] = "One \(duration)-second video-only trial; existing models, no production setting changes"
         metadata["qualityStatus"] = "Unvalidated; successful encoding is not visual acceptance"
         metadata["control"] = "First segment uses noise bank 28 to match the Cloud60 nine-second prefix"
         metadata["secondSegmentPosteriorSeed"] = "43"
@@ -201,7 +216,7 @@ final class FullModelCloudTests: XCTestCase {
         let progress: @Sendable (GenerationProgress) -> Void = { reporter.report($0) }
         let control = GenerationControl()
         try await monitored(log: log, reporter: reporter, stage: "CONTINUATION_PILOT") { [self] in
-            let request = try NeodragonGenerationRequest(prompt: Self.prompt, duration: 4, seed: 42)
+            let request = try NeodragonGenerationRequest(prompt: Self.prompt, duration: duration, seed: 42)
             let result = try await NeodragonContinuationPilot.generate(request,
                 modelsAt: root.appendingPathComponent("Video/Installed"),
                 attentionVariantAt: root.appendingPathComponent("Attention/Installed"),
@@ -215,10 +230,12 @@ final class FullModelCloudTests: XCTestCase {
             // Attach completed evidence before any control/quality assertion.
             self.attach(videoURL, name: prefix + ".mp4")
             self.attach(library.metadataURL(saved.id), name: prefix + "-metadata.json")
-            try await VideoMediaValidation.validate(videoURL, width: 512, height: 320, fps: 24, seconds: 4, hasAudio: false)
+            try await VideoMediaValidation.validate(videoURL, width: 512, height: 320, fps: 24, seconds: duration, hasAudio: false)
             let decoded = try await Self.pictureHashes(videoURL, decoded: true)
-            guard decoded.count == 96, Set(decoded).count == 96, result.rawFrameHashes.count == 96 else {
-                throw GenerationError.encodingFailed("Continuation pilot must contain 96 distinct real frames")
+            guard decoded.count == expectedFrames, Set(decoded).count == expectedFrames,
+                  result.rawFrameHashes.count == expectedFrames,
+                  Set(result.rawFrameHashes).count == expectedFrames else {
+                throw GenerationError.encodingFailed("Continuation trial must contain \(expectedFrames) distinct real frames")
             }
             let reopened = try await VideoLibrary(root: libraryRoot).list()
             guard reopened.count == 1, reopened.first?.id == saved.id else {
@@ -236,12 +253,90 @@ final class FullModelCloudTests: XCTestCase {
                   result.rawFrameHashes[24] == "446ccbb1fe290f0357e14d832473f078217b76e53b78dac1bf577c2139dbaaa4" else {
                 throw Self.handoffError("The continuation pilot did not reproduce the Cloud60 control prefix. Evidence is retained; do not attribute differences solely to continuation.")
             }
-            let fields = ["scope": "Four-second pilot only; nine-second quality and physical device not validated",
+            if duration == 9 {
+                let manifest = try JSONSerialization.jsonObject(with: Data(contentsOf: evidence.appendingPathComponent("manifest.json"))) as? [String: Any]
+                let files = manifest?["files"] as? [String: [String: Any]]
+                guard result.rawFrameHashes[47] == "ec272bbff21c56a6c68d69c7bee16445426af789ba2aa2357d076fbb63999305",
+                      result.rawFrameHashes[48] == "5a06958ab7ac0e4671cfb4daed3958507da4eba3c3c5e7a082ec7f5fc9b47525",
+                      result.rawFrameHashes[95] == "de9c496ac9f3f7eadeeb4169701710ead59ae4dcde12ea98ec9720d8e6010747",
+                      files?["segment-1-latents.f32"]?["sha256"] as? String == "7abf18cc5817b443ac4af4c35eab205ae49560ae68174118ddfda8b6952827ce" else {
+                    throw Self.handoffError("Nine-second continuation did not reproduce the completed Cloud61 four-second control. Evidence is retained; visual comparisons need investigation.")
+                }
+            }
+            let fields = ["scope": "\(duration)-second video-only trial; visual quality and physical device not validated",
                           "videoSHA256": try FileIntegrity.sha256(videoURL), "decodedFrames": String(decoded.count),
                           "controlPrefix": "bit-identical to Cloud60 at first seven latents and raw frames 0,24",
+                          "continuationControl": duration == 9 ? "Cloud61 second-segment latents and raw frames 47,48,95 match exactly" : "not applicable to initial pilot",
                           "qualityReview": "Human review of reflection, detail, motion and the join remains required"]
             attach(try JSONEncoder().encode(fields), name: prefix + "-media-evidence.json")
             try log.finish(status: "succeeded", fields: fields)
+        }
+    }
+
+    /// Compare identical late-stage inputs through both installed attention
+    /// implementations. This never changes production generation or its models.
+    func test06CapturedMotionReproduction() async throws {
+        try requireOptIn()
+        guard ProcessInfo.processInfo.environment["LOCALFRAMES_CAPTURED_MOTION_REPLAY"] == "1" else {
+            throw XCTSkip("Captured motion numerical diagnostic is opt-in")
+        }
+        executionTimeAllowance = 1_800
+        let root = Self.trialRoot
+        defer {
+            if ProcessInfo.processInfo.environment["LOCALFRAMES_NINE_SECOND_CONTINUATION_TRIAL"] != "1" {
+                try? FileManager.default.removeItem(at: root)
+            }
+        }
+        let base = try NeodragonManifest.bundled(), attention = try NeodragonManifest.bundled(attentionTrial: true)
+        let audio = try SceneAudioManifest.bundled()
+        let receiptURL = root.appendingPathComponent("installation-receipt.json")
+        let receiptData = try Data(contentsOf: receiptURL)
+        guard receiptData.count < 65_536 else { throw Self.handoffError("Installation receipt is oversized") }
+        let receipt = try JSONDecoder().decode(InstallationReceipt.self, from: receiptData)
+        try receipt.validate(expected: Self.identity(base: base, attention: attention, audio: audio),
+            journalSHA256: FileIntegrity.sha256(root.appendingPathComponent("installation.jsonl")))
+        _ = try Self.validateInstalled(root: root, base: base, attention: attention, audio: audio)
+        guard let fixture = Bundle(for: Self.self).url(forResource: "Cloud60Motion", withExtension: nil) else {
+            throw Self.handoffError("Captured motion fixture is missing from the test bundle")
+        }
+        let jobRoot = root.appendingPathComponent("CapturedMotionReplay")
+        try FileManager.default.createDirectory(at: jobRoot, withIntermediateDirectories: true)
+        let evidence = jobRoot.appendingPathComponent("Evidence")
+        let journal = jobRoot.appendingPathComponent("diagnostic.jsonl")
+        let prefix = "captured-motion-replay"
+        defer {
+            attach(journal, name: prefix + "-diagnostic.jsonl")
+            for file in (try? FileManager.default.contentsOfDirectory(at: evidence, includingPropertiesForKeys: nil)) ?? [] {
+                attach(file, name: prefix + "-" + file.lastPathComponent)
+            }
+        }
+        var metadata = try environment(root: root, base: base, attention: attention, audio: audio,
+            stage: "captured-unit27-stage2-numerical-diagnostic")
+        metadata["scope"] = "One motion prediction through head8 and original24; no complete video or quality acceptance"
+        metadata["requestedSceneAudio"] = "false"
+        metadata["downloadPolicy"] = "Only installation test downloads; diagnostic uses installed models only"
+        attach(try JSONEncoder().encode(metadata), name: prefix + "-environment.json")
+        attach(receiptURL, name: prefix + "-installation-receipt.json")
+        let log = try BenchmarkLog(url: journal, kind: "diagnostic", metadata: metadata)
+        let reporter = Reporter(checkpoint: { name in self.attachJournalSnapshot(journal, name: prefix + "-" + name) })
+        let progress: @Sendable (GenerationProgress) -> Void = { reporter.report($0) }
+        try await monitored(log: log, reporter: reporter, stage: "CAPTURED_MOTION_REPLAY") { [self] in
+            let result = try await NeodragonMotionReplay.replay(fixtureAt: fixture,
+                modelsAt: root.appendingPathComponent("Video/Installed"),
+                attentionVariantAt: root.appendingPathComponent("Attention/Installed"),
+                evidenceDirectory: evidence, benchmark: log,
+                head8Checkpoint: { report, flow in
+                    self.attach(try Data(contentsOf: report), name: prefix + "-head8-checkpoint.json")
+                    self.attach(try Data(contentsOf: flow), name: prefix + "-head8-checkpoint.f32", type: "public.data")
+                }, progress: progress)
+            // Evidence is attached by defer even if the exact control fails.
+            guard result.head8MatchesCapturedBitwise, result.bothFlowsFinite else {
+                throw Self.handoffError("Captured motion control was not reproduced or a flow was nonfinite. Diagnostic evidence is retained; no quality conclusion is justified.")
+            }
+            try log.finish(status: "succeeded", fields: [
+                "scope": "Captured control reproduction and finite outputs only",
+                "qualityAcceptance": "not assessed; no complete video generated",
+                "reportSHA256": try FileIntegrity.sha256(result.reportURL)])
         }
     }
 

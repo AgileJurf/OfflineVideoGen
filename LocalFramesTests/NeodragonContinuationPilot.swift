@@ -15,15 +15,15 @@ enum NeodragonContinuationPilot {
         let videoURL: URL
         let evidenceDirectory: URL
         let firstSevenLatentsSHA256: String
-        /// Little-endian Float32 N,C,T,H,W hashes, indexed by exported frame 0...95.
+        /// Little-endian Float32 N,C,T,H,W hashes in exported frame order.
         let rawFrameHashes: [String]
     }
 
-    private static let width = 512, height = 320, frameCount = 96
+    private static let width = 512, height = 320
     private static let frameShape = [1, 3, 1, 320, 512]
     private static let latentShape = [1, 16, 7, 40, 64]
     private static let motionSeedOffset: UInt64 = 0x4E454F445241474F
-    private static let snapshotIndices: Set<Int> = [0, 24, 45, 46, 47, 48, 49, 50, 72, 95]
+    private static let fourSecondSnapshots: Set<Int> = [0, 24, 45, 46, 47, 48, 49, 50, 51, 72, 95]
 
     static func generate(_ request: NeodragonGenerationRequest, modelsAt baseDirectory: URL,
                          attentionVariantAt variantDirectory: URL, output: URL, evidenceDirectory: URL,
@@ -33,8 +33,15 @@ enum NeodragonContinuationPilot {
         let started = ProcessInfo.processInfo.systemUptime
         let pausedAtStart = control.totalPausedSeconds
         try request.validate()
-        try require(request.duration == 4 && request.seed == 42, "The pilot requires duration 4 and seed 42")
+        try require([4, 9].contains(request.duration) && request.seed == 42, "The trial requires duration 4 or 9 and seed 42")
         try require((7...28).contains(firstNoiseBankLatentFrames), "First noise bank must contain 7...28 latent units")
+        try require(request.duration == 4 || firstNoiseBankLatentFrames == 28, "The nine-second control requires first noise bank 28")
+        let frameCount = request.duration * 24
+        let segmentCount = (frameCount + 47) / 48
+        let diffusionEvaluations = 4 + segmentCount * 18
+        let segmentProgressSpan = 0.78 / Double(segmentCount)
+        let firstMotionEnd = request.duration == 4 ? 0.45 : 0.20 + segmentProgressSpan * 0.8
+        let firstDecodeEnd = request.duration == 4 ? 0.50 : 0.20 + segmentProgressSpan
         try validatePaths(output: output, evidence: evidenceDirectory, protected: [baseDirectory, variantDirectory])
         let evidence = try Evidence(directory: evidenceDirectory, request: request,
                                     firstNoiseBank: firstNoiseBankLatentFrames, forceCPU: computeOnCPUOnly)
@@ -43,7 +50,7 @@ enum NeodragonContinuationPilot {
         do {
             let installed = try NeodragonEngine.validateInstallation(at: baseDirectory)
             let variant = try NeodragonAttentionVariant.validateInstallation(at: variantDirectory)
-            try variant.validateGeneration(seconds: 4, baseMaximumSeconds: installed.maximumSeconds,
+            try variant.validateGeneration(seconds: request.duration, baseMaximumSeconds: installed.maximumSeconds,
                                            motionComputePolicy: .cpuCompatibility)
             try require(Set(variant.modelNames).isSubset(of: Set(installed.modelNames)), "Attention partitions do not match the base package")
             let maximum = try NeodragonModel.geometry(seconds: installed.maximumSeconds).latentFrames
@@ -77,81 +84,102 @@ enum NeodragonContinuationPilot {
                 try await NeodragonDenoiser(runner: runner, maximumLatentFrames: maximum,
                     motionComputePolicy: .cpuCompatibility, noiseBankLatentFrames: firstNoiseBankLatentFrames).generate(
                         firstFrame: first, encoding: encoding, latentFrames: 7, seed: 42 &+ motionSeedOffset,
-                        progress: mapped(progress, from: 0.2...0.84, into: 0.20...0.45, label: "Pilot segment 1"))
+                        progress: mapped(progress, from: 0.2...0.84, into: 0.20...firstMotionEnd, label: "Pilot segment 1"))
             }
             let firstRecord = try evidence.tensor(firstLatents, shape: latentShape, name: "segment-0-latents.f32")
             evidence.firstSevenLatentsSHA256 = firstRecord.sha256
             try evidence.flush()
             try await evidence.measure("segment-0-decode-and-encode", runner: runner) {
                 var local = 0
+                var omitted: [Int] = []
                 try await NeodragonDecoder(runner: runner).frames(firstLatents,
-                    progress: mapped(progress, from: 0.85...0.99, into: 0.45...0.50, label: "Pilot segment 1")) { frame in
+                    progress: mapped(progress, from: 0.85...0.99, into: firstMotionEnd...firstDecodeEnd, label: "Pilot segment 1")) { frame in
                     let values = try validated(frame, shape: frameShape)
-                    if let global = try globalFrame(segment: 0, local: local) {
+                    if let global = try globalFrame(segment: 0, local: local, duration: request.duration) {
                         try require(writer.frameCount == global, "Segment 1 writer index differs from routing")
                         try await writer.append(frame, limit: frameCount)
                         try evidence.frame(values, global: global, segment: 0, local: local)
                         if local == 47 { anchor = values }
-                    }
+                    } else { omitted.append(local) }
                     local += 1
                 }
                 try require(local == 49 && writer.frameCount == 48 && anchor != nil, "Segment 1 did not produce the required anchor")
+                try evidence.segment(0, decodedFrames: local, omittedLocalIndices: omitted,
+                                     conditioningGlobalFrame: nil, noiseBank: firstNoiseBankLatentFrames)
             }
-            guard let anchor else { throw invalid("Missing last emitted frame 47") }
-            // The encoder's quantizer, followed by the upstream RGB8-to-image
-            // normalization. Do not pass this 512x320 image through the SSD resize.
-            let input = try conditioningPixels(anchor)
-            _ = try evidence.tensor(.init(scalars: input, shape: frameShape), shape: frameShape,
-                                    name: "conditioning-input.f32")
-            let secondFirst = try await evidence.measure("continuation-image-conditioning", runner: runner) {
-                try await runner.checkpoint()
-                progress(.init(0.52, "Encoding the last emitted frame for continuation"))
-                let result = try await runner.predict("image_encoder", ["image": feature(.init(scalars: input, shape: frameShape))])
-                let moments = try tensor(result, "moments")
-                let values = try validated(moments, shape: [1, 32, 1, 40, 64])
-                _ = try evidence.tensor(moments, shape: [1, 32, 1, 40, 64], name: "conditioning-moments.f32")
-                var random = NeodragonRandom(seed: 43)
-                let count = 16 * 40 * 64, noise = random.normals(count: 16 * 40 * 64)
-                var latent = [Float32](repeating: 0, count: count)
-                for index in 0..<count {
-                    let logVariance = min(max(values[count + index], -30), 20)
-                    let sample = values[index] + exp(0.5 * logVariance) * noise[index]
-                    latent[index] = (sample - 0.1490) * 0.5430
-                }
-                let value = MLShapedArray<Float32>(scalars: latent, shape: [1, 16, 1, 40, 64])
-                _ = try evidence.tensor(value, shape: [1, 16, 1, 40, 64], name: "conditioning-latent.f32")
-                return value
-            }
-            let secondLatents = try await evidence.measure("segment-1-motion", runner: runner) {
-                // Nil means the normal seven-unit bank; it must not inherit bank 28.
-                try await NeodragonDenoiser(runner: runner, maximumLatentFrames: maximum,
-                    motionComputePolicy: .cpuCompatibility).generate(firstFrame: secondFirst, encoding: encoding,
-                        latentFrames: 7, seed: 43 &+ motionSeedOffset,
-                        progress: mapped(progress, from: 0.2...0.84, into: 0.55...0.80, label: "Pilot segment 2"))
-            }
-            _ = try evidence.tensor(secondLatents, shape: latentShape, name: "segment-1-latents.f32")
-            try await evidence.measure("segment-1-decode-and-encode", runner: runner) {
-                var local = 0
-                // A new instance deliberately resets the causal decoder once at the boundary.
-                try await NeodragonDecoder(runner: runner).frames(secondLatents,
-                    progress: mapped(progress, from: 0.85...0.99, into: 0.80...0.98, label: "Pilot segment 2")) { frame in
-                    let values = try validated(frame, shape: frameShape)
-                    if local == 0 {
-                        _ = try evidence.tensor(frame, shape: frameShape, name: "omitted-conditioning-reconstruction.f32")
-                        try evidence.reconstruction(values)
+            for segment in 1..<segmentCount {
+                guard let lastEmittedAnchor = anchor else { throw invalid("Missing last emitted anchor frame") }
+                let conditioningGlobalFrame = writer.frameCount - 1
+                let seed = UInt64(42 + segment)
+                let conditioningStem = segment == 1 ? "conditioning" : "segment-\(segment)-conditioning"
+                let reconstructionStem = segment == 1 ? "omitted-conditioning-reconstruction" : "segment-\(segment)-omitted-conditioning-reconstruction"
+                let conditioningStage = segment == 1 ? "continuation-image-conditioning" : "segment-\(segment)-image-conditioning"
+                let progressStart = 0.20 + Double(segment) * segmentProgressSpan
+                let conditioningProgress = request.duration == 4 ? 0.52 : progressStart + 0.01
+                let motionStart = request.duration == 4 ? 0.55 : progressStart + 0.02
+                let motionEnd = request.duration == 4 ? 0.80 : progressStart + segmentProgressSpan * 0.8
+                let decodeEnd = request.duration == 4 ? 0.98 : progressStart + segmentProgressSpan
+                let label = "Pilot segment \(segment + 1)"
+                // The writer's RGB8 quantizer and upstream image normalization;
+                // always use the last emitted frame, with no SSD resize.
+                let input = try conditioningPixels(lastEmittedAnchor)
+                _ = try evidence.tensor(.init(scalars: input, shape: frameShape), shape: frameShape,
+                                        name: conditioningStem + "-input.f32")
+                let conditionedFirst = try await evidence.measure(conditioningStage, runner: runner) {
+                    try await runner.checkpoint()
+                    progress(.init(conditioningProgress, "Encoding the last emitted frame for continuation"))
+                    let result = try await runner.predict("image_encoder", ["image": feature(.init(scalars: input, shape: frameShape))])
+                    let moments = try tensor(result, "moments")
+                    let values = try validated(moments, shape: [1, 32, 1, 40, 64])
+                    _ = try evidence.tensor(moments, shape: [1, 32, 1, 40, 64], name: conditioningStem + "-moments.f32")
+                    var random = NeodragonRandom(seed: seed)
+                    let count = 16 * 40 * 64, noise = random.normals(count: 16 * 40 * 64)
+                    var latent = [Float32](repeating: 0, count: count)
+                    for index in 0..<count {
+                        let logVariance = min(max(values[count + index], -30), 20)
+                        let sample = values[index] + exp(0.5 * logVariance) * noise[index]
+                        latent[index] = (sample - 0.1490) * 0.5430
                     }
-                    if let global = try globalFrame(segment: 1, local: local) {
-                        try require(writer.frameCount == global, "Segment 2 writer index differs from routing")
-                        try await writer.append(frame, limit: frameCount)
-                        try evidence.frame(values, global: global, segment: 1, local: local)
-                    }
-                    local += 1
+                    let value = MLShapedArray<Float32>(scalars: latent, shape: [1, 16, 1, 40, 64])
+                    _ = try evidence.tensor(value, shape: [1, 16, 1, 40, 64], name: conditioningStem + "-latent.f32")
+                    return value
                 }
-                try require(local == 49 && writer.frameCount == frameCount, "Continuation did not produce exactly 96 exported frames")
+                let latents = try await evidence.measure("segment-\(segment)-motion", runner: runner) {
+                    // Every continuation uses the normal seven-unit noise bank.
+                    try await NeodragonDenoiser(runner: runner, maximumLatentFrames: maximum,
+                        motionComputePolicy: .cpuCompatibility).generate(firstFrame: conditionedFirst, encoding: encoding,
+                            latentFrames: 7, seed: seed &+ motionSeedOffset,
+                            progress: mapped(progress, from: 0.2...0.84, into: motionStart...motionEnd, label: label))
+                }
+                _ = try evidence.tensor(latents, shape: latentShape, name: "segment-\(segment)-latents.f32")
+                try await evidence.measure("segment-\(segment)-decode-and-encode", runner: runner) {
+                    var local = 0
+                    var omitted: [Int] = []
+                    // Each genuine inference segment starts a new causal decoder.
+                    try await NeodragonDecoder(runner: runner).frames(latents,
+                        progress: mapped(progress, from: 0.85...0.99, into: motionEnd...decodeEnd, label: label)) { frame in
+                        let values = try validated(frame, shape: frameShape)
+                        if local == 0 {
+                            _ = try evidence.tensor(frame, shape: frameShape, name: reconstructionStem + ".f32")
+                            try evidence.reconstruction(values, name: reconstructionStem + ".rgb8")
+                        }
+                        if let global = try globalFrame(segment: segment, local: local, duration: request.duration) {
+                            try require(writer.frameCount == global, "Segment \(segment + 1) writer index differs from routing")
+                            try await writer.append(frame, limit: frameCount)
+                            try evidence.frame(values, global: global, segment: segment, local: local)
+                            anchor = values
+                        } else { omitted.append(local) }
+                        local += 1
+                    }
+                    try require(local == 49 && writer.frameCount == min(frameCount, (segment + 1) * 48),
+                                "Continuation segment did not produce its routed frame count")
+                    try evidence.segment(segment, decodedFrames: local, omittedLocalIndices: omitted,
+                                         conditioningGlobalFrame: conditioningGlobalFrame, noiseBank: 7)
+                }
             }
             try await evidence.measure("finish-and-media-metadata", runner: runner) {
                 try await writer.finish(expectedFrames: frameCount)
-                try await validateMovie(output)
+                try await validateMovie(output, seconds: request.duration)
                 try Task.checkCancellation()
             }
             var metrics = GenerationMetrics(elapsedSeconds: ProcessInfo.processInfo.systemUptime - started,
@@ -159,12 +187,12 @@ enum NeodragonContinuationPilot {
                 thermalStates: runner.thermalStates.sorted(), environment: environment(forceCPU: computeOnCPUOnly),
                 modelRevision: NeodragonModel.weightsRevision, pausedSeconds: control.totalPausedSeconds - pausedAtStart,
                 decoderExecutionPolicy: NeodragonDecoder.executionPolicy, modelLoadSeconds: runner.modelLoadSeconds,
-                modelPredictionSeconds: runner.modelPredictionSeconds, diffusionEvaluations: 40,
+                modelPredictionSeconds: runner.modelPredictionSeconds, diffusionEvaluations: diffusionEvaluations,
                 profileID: evidence.policy["profileID"], precision: "Production mixed FP16/FP32; no precision override")
             try evidence.complete(metrics: &metrics, output: output, started: started)
-            benchmark?.record("continuation_pilot_completed", fields: ["exportFrames": "96", "diffusionEvaluations": "40",
+            benchmark?.record("continuation_pilot_completed", fields: ["exportFrames": String(frameCount), "diffusionEvaluations": String(diffusionEvaluations),
                 "firstSevenLatentsSHA256": firstRecord.sha256, "qualityStatus": "unvalidated"])
-            progress(.init(1, "Four-second continuation pilot encoded"))
+            progress(.init(1, request.duration == 4 ? "Four-second continuation pilot encoded" : "Nine-second continuation trial encoded"))
             return Result(metrics: metrics, videoURL: output, evidenceDirectory: evidenceDirectory,
                           firstSevenLatentsSHA256: firstRecord.sha256, rawFrameHashes: evidence.frames.map(\.rawFloat32SHA256))
         } catch {
@@ -178,10 +206,14 @@ enum NeodragonContinuationPilot {
     }
 
     /// Local indices already exclude each decoder's seven causal warmup frames.
-    static func globalFrame(segment: Int, local: Int) throws -> Int? {
-        try require((0...1).contains(segment) && (0...48).contains(local), "Invalid segment/frame index")
+    static func globalFrame(segment: Int, local: Int, duration: Int = 4) throws -> Int? {
+        try require([4, 9].contains(duration), "Invalid continuation duration")
+        let frameCount = duration * 24, segmentCount = (frameCount + 47) / 48
+        try require((0..<segmentCount).contains(segment) && (0...48).contains(local), "Invalid segment/frame index")
         if segment == 0 { return local < 48 ? local : nil }
-        return local == 0 ? nil : local + 47
+        guard local > 0 else { return nil }
+        let global = segment * 48 + local - 1
+        return global < frameCount ? global : nil
     }
 
     static func conditioningPixels(_ planarRGB: [Float32]) throws -> [Float32] {
@@ -234,7 +266,7 @@ enum NeodragonContinuationPilot {
         try require(!contains(output, evidence) && !contains(evidence, output), "Movie and evidence paths must be separate")
         try require(protected.allSatisfy { !contains($0, output) && !contains($0, evidence) }, "Cannot write inside installed models")
     }
-    private static func validateMovie(_ url: URL) async throws {
+    private static func validateMovie(_ url: URL, seconds: Int) async throws {
         let properties = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
         try require(properties.isRegularFile == true && properties.isSymbolicLink != true && (properties.fileSize ?? 0) > 0,
                     "Completed movie is missing or invalid")
@@ -244,7 +276,7 @@ enum NeodragonContinuationPilot {
         let size = try await tracks[0].load(.naturalSize), fps = try await tracks[0].load(.nominalFrameRate)
         let duration = try await asset.load(.duration).seconds
         try require(size == CGSize(width: width, height: height) && abs(fps - 24) < 0.001
-                    && duration.isFinite && abs(duration - 4) < 1.0 / 240, "Completed movie metadata does not describe the four-second pilot")
+                    && duration.isFinite && abs(duration - Double(seconds)) < 1.0 / 240, "Completed movie metadata does not describe the requested continuation duration")
     }
 
     private struct TensorFile: Codable {
@@ -270,11 +302,29 @@ enum NeodragonContinuationPilot {
         let modelPredictionSeconds: Double
         let completed: Bool
     }
+    private struct SegmentRecord: Encodable {
+        let segment: Int
+        let nativeFramesAfterWarmup: Int
+        let exportedFrames: Int
+        let firstGlobalFrame: Int
+        let lastGlobalFrame: Int
+        let conditioningGlobalFrame: Int?
+        let posteriorSeed: UInt64?
+        let motionSeed: UInt64
+        let noiseBankLatentFrames: Int
+        let omittedLocalIndices: [Int]
+        let tailTrimmedLocalIndices: [Int]
+    }
 
     @MainActor
     private final class Evidence {
         let directory: URL
         let policy: [String: String]
+        private let duration: Int
+        private let frameCount: Int
+        private let segmentCount: Int
+        private let snapshotIndices: Set<Int>
+        private let rawSnapshotIndices: Set<Int>
         var frames: [FrameRecord] = []
         var firstSevenLatentsSHA256: String?
         private var files: [String: TensorFile] = [:]
@@ -284,10 +334,20 @@ enum NeodragonContinuationPilot {
         private var metrics: GenerationMetrics?
         private var movieSHA256: String?
         private var rgbSnapshots: [[String: Any]] = []
+        private var segments: [SegmentRecord] = []
 
         init(directory: URL, request: NeodragonGenerationRequest, firstNoiseBank: Int, forceCPU: Bool) throws {
             self.directory = directory
-            policy = ["profileID": NeodragonAttentionVariant.profileID + "+continuation-2x2s-bank\(firstNoiseBank)-v1",
+            duration = request.duration
+            let count = request.duration * 24, numberOfSegments = (count + 47) / 48
+            frameCount = count
+            segmentCount = numberOfSegments
+            let boundaries = (1..<numberOfSegments).map { $0 * 48 }
+            let boundaryFrames = Set(boundaries.flatMap { Array(($0 - 3)...($0 + 3)) })
+            rawSnapshotIndices = boundaryFrames
+            snapshotIndices = request.duration == 4 ? fourSecondSnapshots :
+                Set(stride(from: 0, to: count, by: 24)).union(boundaryFrames).union([count - 1])
+            var fields = ["profileID": NeodragonAttentionVariant.profileID + "+continuation-2x2s-bank\(firstNoiseBank)-v1",
                 "scope": "Genuine segmented I2V trial; generation completion is not control, visual-quality or phone acceptance",
                 "originalPrompt": request.prompt, "effectivePrompt": request.effectivePrompt,
                 "sourceRevision": NeodragonModel.sourceRevision, "weightsRevision": NeodragonModel.weightsRevision,
@@ -305,6 +365,30 @@ enum NeodragonContinuationPilot {
                 "appCommit": ProcessInfo.processInfo.environment["CI_COMMIT"] ?? "not supplied",
                 "precision": "Production mixed FP16/FP32; no precision override", "qualityStatus": "unvalidated",
                 "timingBoundary": "Stage durations include in-stage captures; subsequent manifest checkpoint is outside that stage. Total is through final evidence validation, before final manifest commit."]
+            fields["durationSeconds"] = String(request.duration)
+            fields["segmentCount"] = String(numberOfSegments)
+            fields["diffusionEvaluations"] = String(4 + numberOfSegments * 18)
+            fields["segmentSeeds"] = (0..<numberOfSegments).map { String(42 + $0) }.joined(separator: ",")
+            fields["subsequentNoiseBankLatentFrames"] = Array(repeating: "7", count: numberOfSegments - 1).joined(separator: ",")
+            fields["exportFramesPerSegment"] = (0..<numberOfSegments).map { String(min(48, count - $0 * 48)) }.joined(separator: ",")
+            fields["anchorGlobalFrames"] = boundaries.map { String($0 - 1) }.joined(separator: ",")
+            fields["initialSegmentOmittedLocalFrame"] = "48"
+            fields["continuationOmittedConditioningLocalFrame"] = "0"
+            fields["plannedFinalTailTrimmedFrames"] = request.duration == 4 ? "0" : "24"
+            for segment in 1..<numberOfSegments {
+                fields["posteriorSeedSegment\(segment)"] = String(42 + segment)
+                fields["motionSeedSegment\(segment)"] = String(UInt64(42 + segment) &+ motionSeedOffset)
+            }
+            if request.duration == 9 {
+                fields["profileID"] = NeodragonAttentionVariant.profileID + "+continuation-5x2s-trim9s-bank\(firstNoiseBank)-v1"
+                fields["segmentLatentFrames"] = "7,7,7,7,7"
+                fields["nativeFramesAfterWarmup"] = "49,49,49,49,49"
+                fields["exportFrames"] = "216"
+                fields.removeValue(forKey: "anchorGlobalFrame")
+                fields["routing"] = "s0 local0...47 -> global0...47; s1...s3 local1...48 -> global48...191; s4 local1...24 -> global192...215; s4 local25...48 discarded"
+                fields["decoderState"] = "new causal decoder for each of five segments; normal warmup removal per segment"
+            }
+            policy = fields
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
             try flush()
         }
@@ -341,7 +425,7 @@ enum NeodragonContinuationPilot {
                 let stem = String(format: "frame-%06d", global)
                 let file = try store(rgb, shape: [height, width, 3], name: stem + ".rgb8")
                 rgbSnapshots.append(["index": global, "path": file.path, "sha256": file.sha256])
-                if (45...50).contains(global) { _ = try store(raw, shape: frameShape, name: stem + ".f32") }
+                if rawSnapshotIndices.contains(global) { _ = try store(raw, shape: frameShape, name: stem + ".f32") }
                 try json(["schemaVersion": 1, "kind": "pre-encode-rgb8", "width": width, "height": height,
                           "frames": rgbSnapshots], name: "pre-encode.json")
             }
@@ -349,14 +433,40 @@ enum NeodragonContinuationPilot {
                                 rawFloat32SHA256: hash(raw), rgb8SHA256: hash(rgb)))
             try flush()
         }
-        func reconstruction(_ values: [Float32]) throws {
-            _ = try store(rgbData(values), shape: [height, width, 3], name: "omitted-conditioning-reconstruction.rgb8")
+        func reconstruction(_ values: [Float32], name: String) throws {
+            _ = try store(rgbData(values), shape: [height, width, 3], name: name)
+        }
+        func segment(_ index: Int, decodedFrames: Int, omittedLocalIndices: [Int],
+                     conditioningGlobalFrame: Int?, noiseBank: Int) throws {
+            let exported = frames.filter { $0.segment == index }
+            let expectedOmissions = try (0..<49).filter { try globalFrame(segment: index, local: $0, duration: duration) == nil }
+            try require(index == segments.count && index < segmentCount && decodedFrames == 49
+                && exported.count == min(48, frameCount - index * 48)
+                && omittedLocalIndices == expectedOmissions
+                && (exported.map(\.localIndex) + omittedLocalIndices).sorted() == Array(0..<49)
+                && conditioningGlobalFrame == (index == 0 ? nil : index * 48 - 1), "Incomplete actual segment routing evidence")
+            segments.append(.init(segment: index, nativeFramesAfterWarmup: decodedFrames, exportedFrames: exported.count,
+                firstGlobalFrame: exported.first!.index, lastGlobalFrame: exported.last!.index,
+                conditioningGlobalFrame: conditioningGlobalFrame, posteriorSeed: index == 0 ? nil : UInt64(42 + index),
+                motionSeed: UInt64(42 + index) &+ motionSeedOffset, noiseBankLatentFrames: noiseBank,
+                omittedLocalIndices: omittedLocalIndices,
+                tailTrimmedLocalIndices: index == 0 ? [] : omittedLocalIndices.filter { $0 > 0 }))
+            try flush()
         }
         func complete(metrics: inout GenerationMetrics, output: URL, started: Double) throws {
             let validationStarted = ProcessInfo.processInfo.systemUptime
+            var requiredFiles = (0..<segmentCount).map { "segment-\($0)-latents.f32" }
+            requiredFiles += rawSnapshotIndices.map { String(format: "frame-%06d.f32", $0) }
+            for segment in 1..<segmentCount {
+                let stem = segment == 1 ? "conditioning" : "segment-\(segment)-conditioning"
+                requiredFiles += ["input", "moments", "latent"].map { stem + "-" + $0 + ".f32" }
+                let reconstruction = segment == 1 ? "omitted-conditioning-reconstruction" : "segment-\(segment)-omitted-conditioning-reconstruction"
+                requiredFiles += [reconstruction + ".f32", reconstruction + ".rgb8"]
+            }
             try require(frames.count == frameCount && Set(rgbSnapshots.compactMap { $0["index"] as? Int }) == snapshotIndices
-                && firstSevenLatentsSHA256 != nil && files["frame-000047.f32"] != nil
-                && files["conditioning-input.f32"] != nil && files["omitted-conditioning-reconstruction.f32"] != nil,
+                && firstSevenLatentsSHA256 != nil && segments.count == segmentCount
+                && Set(requiredFiles).isSubset(of: Set(files.keys))
+                && segments.reduce(0, { $0 + $1.tailTrimmedLocalIndices.count }) == (duration == 4 ? 0 : 24),
                 "Incomplete pilot evidence")
             for file in files.values {
                 let data = try Data(contentsOf: directory.appendingPathComponent(file.path))
@@ -373,7 +483,10 @@ enum NeodragonContinuationPilot {
         func fail(_ error: Error) { status = "failed"; failure = error.localizedDescription; try? flush() }
         func flush() throws {
             var value: [String: Any] = ["schemaVersion": 1, "status": status, "policy": policy,
-                "frames": try object(frames), "files": try object(files), "timings": try object(timings)]
+                "frames": try object(frames), "files": try object(files), "timings": try object(timings),
+                "segments": try object(segments), "actualExportFrames": frames.count,
+                "actualDecodedFramesAfterWarmup": segments.reduce(0, { $0 + $1.nativeFramesAfterWarmup }),
+                "actualTailTrimmedFrames": segments.reduce(0, { $0 + $1.tailTrimmedLocalIndices.count })]
             if let firstSevenLatentsSHA256 { value["firstSevenLatentsSHA256"] = firstSevenLatentsSHA256 }
             if let metrics { value["metrics"] = try object(metrics) }
             if let failure { value["error"] = failure }
@@ -424,6 +537,30 @@ final class NeodragonContinuationPilotTests: XCTestCase {
         XCTAssertNil(try NeodragonContinuationPilot.globalFrame(segment: 1, local: 0))
         XCTAssertThrowsError(try NeodragonContinuationPilot.globalFrame(segment: 2, local: 0))
         XCTAssertThrowsError(try NeodragonContinuationPilot.globalFrame(segment: 1, local: 49))
+    }
+
+    func testNineSecondRoutingUsesFiveSegmentsAndTrimsOnlyFinalTail() throws {
+        let routed = try (0..<5).map { segment in
+            try (0..<49).compactMap { try NeodragonContinuationPilot.globalFrame(segment: segment, local: $0, duration: 9) }
+        }
+        XCTAssertEqual(routed.map(\.count), [48, 48, 48, 48, 24])
+        XCTAssertEqual(routed.flatMap { $0 }, Array(0..<216))
+        XCTAssertEqual(routed.dropLast().compactMap(\.last), [47, 95, 143, 191])
+        for segment in 0..<2 {
+            let control = try (0..<49).compactMap { try NeodragonContinuationPilot.globalFrame(segment: segment, local: $0) }
+            XCTAssertEqual(routed[segment], control, "The four-second control prefix must keep its routing")
+        }
+        XCTAssertNil(try NeodragonContinuationPilot.globalFrame(segment: 0, local: 48, duration: 9))
+        for segment in 1..<5 {
+            XCTAssertNil(try NeodragonContinuationPilot.globalFrame(segment: segment, local: 0, duration: 9))
+        }
+        XCTAssertEqual(try NeodragonContinuationPilot.globalFrame(segment: 4, local: 24, duration: 9), 215)
+        for local in 25..<49 {
+            XCTAssertNil(try NeodragonContinuationPilot.globalFrame(segment: 4, local: local, duration: 9))
+        }
+        XCTAssertThrowsError(try NeodragonContinuationPilot.globalFrame(segment: 5, local: 0, duration: 9))
+        XCTAssertThrowsError(try NeodragonContinuationPilot.globalFrame(segment: 4, local: -1, duration: 9))
+        XCTAssertThrowsError(try NeodragonContinuationPilot.globalFrame(segment: 0, local: 0, duration: 3))
     }
 
     func testNoiseBankPreservesLongRunPrefixAndSubsequentRNGState() throws {

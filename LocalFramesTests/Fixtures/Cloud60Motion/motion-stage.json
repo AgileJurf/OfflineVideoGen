@@ -1,0 +1,366 @@
+{
+  "contextFile" : "motion-context.f32",
+  "contextSHA256" : "c56a1642a457a978788d7cefc78a8d7a29936d824bf07a820f6ea04fb0103b4e",
+  "contextShape" : [
+    1,
+    128,
+    1536
+  ],
+  "flowFile" : "motion-flow.f32",
+  "flowSHA256" : "4a1e7817e1585286146bc5cebb9fb9de9ab158db36e69192e0a7ad31a3a08f86",
+  "flowShape" : [
+    1,
+    16,
+    1,
+    40,
+    64
+  ],
+  "grids" : [
+    {
+      "file" : "motion-grid-00.f32",
+      "scale" : 0,
+      "sha256" : "3aa04421bfa6a508cad3f9efd11cd0c0aa8f3e220abe49018ea7161bb9561bce",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-01.f32",
+      "scale" : 0,
+      "sha256" : "4a030bfa813a7d53986b342224922c265aaa89e15aa76cd19eaa513092f6d9d9",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-02.f32",
+      "scale" : 0,
+      "sha256" : "782d36e9563af08a4fa8d6a652c841dac34a81278cdce1d353cb8073635f7e57",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-03.f32",
+      "scale" : 0,
+      "sha256" : "d9c91e92d90fc284022adab6d2b6e26f0eefbd85f7cbae59d2a66b2fa0ce2716",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-04.f32",
+      "scale" : 0,
+      "sha256" : "15feb2090e77d16b7d9d03e833e95af9f207f65bdbe165fa0db62ab9e61cd41a",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-05.f32",
+      "scale" : 0,
+      "sha256" : "4aadc8e4d042ed5afe5eb03722ef375c681c03563607be6e9432834a3a924a49",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-06.f32",
+      "scale" : 0,
+      "sha256" : "8e537f53e745e70f2a3291615de5e66ff6b90c32877c94adb3ac4847a5161fe8",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-07.f32",
+      "scale" : 0,
+      "sha256" : "e568da7d92b34e9855eaed4c422eff6121141b9bf445c25357d4c2895ce03c1d",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-08.f32",
+      "scale" : 0,
+      "sha256" : "b16522334cef3c9cf73beb78f398a79019a2da116b50dc76dbe3f52dfd3fb17b",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-09.f32",
+      "scale" : 0,
+      "sha256" : "c18867e6ba69e5e502efc705409957a02b8e8d4cdf4ff5a78a724d68b00bcd8f",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-10.f32",
+      "scale" : 0,
+      "sha256" : "d47827977e1343d3dca46344440035bb4d42f6145b7d615cc2d46163ca7dbde8",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-11.f32",
+      "scale" : 0,
+      "sha256" : "83c409df180e067ba3332fc61180fd97b354cd68be79af06a63f8fd9921a703b",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-12.f32",
+      "scale" : 0,
+      "sha256" : "3c9a0e5099ed68d1c18531c4a6fe919f4716eee6b4bc7035acb3bfbffd15b7fb",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-13.f32",
+      "scale" : 0,
+      "sha256" : "e6de24239dd5fd9af7b9ee55f72193ba76b61eb30814bd2b98203c1ffda75866",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-14.f32",
+      "scale" : 0,
+      "sha256" : "69e8f00db8051a3147ed27fe61cb1b009111437858f0db3d20cfb571d243e888",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-15.f32",
+      "scale" : 0,
+      "sha256" : "3ada1f9db5f573a9712626c5883b6cd955936c69bc275e4bc23a9250356aad43",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-16.f32",
+      "scale" : 0,
+      "sha256" : "90942afbf3c09ba2a667f34714bd722e4368739f1ccd92e9413d003b9e6c2dd2",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-17.f32",
+      "scale" : 0,
+      "sha256" : "3fd463e6e456858d92f905d5a7a57d5335494b7165ad9cbfa236532dd1f21342",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-18.f32",
+      "scale" : 0,
+      "sha256" : "c4d56525e4ae61d2ddc4b277580a2c647004e3e93a0cfae3a706d51d40bf7b4c",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-19.f32",
+      "scale" : 0,
+      "sha256" : "6e47ec4a5bbd0d56061a96dcc0fd531a6c32eaf244a70c75479a1182c904d79f",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-20.f32",
+      "scale" : 0,
+      "sha256" : "0d5b557b588b8b9f798a81f6845f2f7095b77cf522f6581ae9e9eefb580529eb",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-21.f32",
+      "scale" : 0,
+      "sha256" : "715aa7a732e20e68d1a1461d82e2ab975aee7498250e7126c7fd452bff8ccde4",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-22.f32",
+      "scale" : 0,
+      "sha256" : "ce76a5565a60e7cd09034ad411023ff4b6c6dc57eb63b11c1f0414564382177c",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-23.f32",
+      "scale" : 0,
+      "sha256" : "3712fbf692c66ff3a799c87280518be451d7ee4b6666c47a9821410b9119f0fb",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-24.f32",
+      "scale" : 0,
+      "sha256" : "0be7f6bcd26fc93f35f7f2e4f1fe6d7270f8326619670dbf74a426f768ccdec2",
+      "shape" : [
+        1,
+        16,
+        1,
+        10,
+        16
+      ]
+    },
+    {
+      "file" : "motion-grid-25.f32",
+      "scale" : 1,
+      "sha256" : "8c9a0f4253333d1c187835916fccc6f5c7f3b3c6e2f45117807e4ec6352f4832",
+      "shape" : [
+        1,
+        16,
+        1,
+        20,
+        32
+      ]
+    },
+    {
+      "file" : "motion-grid-26.f32",
+      "scale" : 2,
+      "sha256" : "2b40dbc684c5ad268b01e88c9219d311c07694aecce81a9ad782a9850a143c27",
+      "shape" : [
+        1,
+        16,
+        1,
+        40,
+        64
+      ]
+    },
+    {
+      "file" : "motion-grid-27.f32",
+      "scale" : 2,
+      "sha256" : "0b87e8a1f7f34e2c79868e8b627fb209d1aef584d7bd1f425946b219fb67a469",
+      "shape" : [
+        1,
+        16,
+        1,
+        40,
+        64
+      ]
+    }
+  ],
+  "pooledFile" : "motion-pooled.f32",
+  "pooledSHA256" : "a5e7ff73ac9c3514648ff34e907a1a73ecc1d26e83cbcf0e05245ea7deb638ae",
+  "pooledShape" : [
+    1,
+    2048
+  ],
+  "stage" : 2,
+  "timestep" : 386,
+  "tokenCount" : 15,
+  "unit" : 27
+}

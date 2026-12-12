@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "cloudBuild": 61,
+  "commit": "2632d20f259553536d20da4435cf9f83a918c9e0",
+  "environment": "iPhone 17 Pro Max iOS 27.2 simulator, CPU-only; not physical-device performance",
+  "tests": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "video": {
+    "sha256": "82597a77446784f98d83d17e727a630eb2bae2c2aa4994ed0e7277520a8661c8",
+    "width": 512,
+    "height": 320,
+    "fps": 24,
+    "seconds": 4,
+    "decodedFrames": 96,
+    "distinctDecodedFrames": 96,
+    "distinctRawFrames": 96,
+    "audio": false
+  },
+  "control": {
+    "firstSevenLatentsSHA256": "85beb9b7749d491f9fe8d98ac95d8fde98d8874eca8eb89ef38300874f3ed9b6",
+    "firstSevenLatentsMatchCloud60": true,
+    "rawFrame0And24MatchCloud60": true
+  },
+  "metrics": {
+    "decoderExecutionPolicy": "neodragon-streaming-owned-readback-v2",
+    "diffusionEvaluations": 40,
+    "elapsedSeconds": 597.9707637083334,
+    "environment": "simulator-cpu",
+    "modelLoadSeconds": 127.64881895833287,
+    "modelPredictionSeconds": 306.7822615833328,
+    "modelRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+    "pausedSeconds": 0,
+    "peakSampledMemoryBytes": 1715121216,
+    "precision": "Production mixed FP16/FP32; no precision override",
+    "profileID": "neodragon-hybrid-motion-head8-cpu-v1+continuation-2x2s-bank28-v1",
+    "thermalStates": [
+      "nominal"
+    ]
+  },
+  "boundary": {
+    "frame": 48,
+    "timeSeconds": 2,
+    "decodedMeanAbsolutePixelDifference0To255": 2.517413330078125,
+    "allAdjacentMedian": 1.3968912760416667,
+    "allAdjacentMaximum": 2.517413330078125,
+    "interpretation": "Pixel differences are descriptive, not motion or visual-quality acceptance."
+  },
+  "crashBundle": {
+    "archiveSHA256": "55fc14404def2ffacbcb9ebf19054ec55918ec2e34a5e4098f7b83888cc278e2",
+    "processCounts": {
+      "AppIntentsLiveEntityService": 1,
+      "KonaSynthesizer": 26,
+      "SettingsSearchReindexService": 1,
+      "intelligencetasksd": 17
+    },
+    "localFramesCrashEntries": 0
+  },
+  "reviewStatus": "Merits nine-second diagnostic trial; small join tonal/detail change, shoreline softness and bending reflection remain. No production promotion or physical-device acceptance.",
+  "visualReview": "Two reviews of actual sampled raw/decoded frames; no gross jump at join, comparable subject detail and less reflection smear near4s than baseline. Subjective, not a quantitative quality score."
+}
