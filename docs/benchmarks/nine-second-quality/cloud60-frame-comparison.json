@@ -1,0 +1,399 @@
+{
+  "cases": {
+    "Baseline": {
+      "adjacentRGBMAEByFrameRange": {
+        "1-48": {
+          "maximum": 1.9168599446614583,
+          "median": 1.2065643310546874,
+          "minimum": 0.3131937662760417
+        },
+        "144-191": {
+          "maximum": 4.173714192708333,
+          "median": 2.7675008138020836,
+          "minimum": 1.6220865885416667
+        },
+        "192-215": {
+          "maximum": 16.120176188151042,
+          "median": 3.471750895182292,
+          "minimum": 1.4131856282552084
+        },
+        "49-143": {
+          "maximum": 3.5363138834635417,
+          "median": 2.2168253580729167,
+          "minimum": 1.198291015625
+        }
+      },
+      "codecComparisons": {
+        "0": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 41,
+          "meanAbsoluteRGB0To255": 3.7182942708333333,
+          "psnrDB": 34.58520595069535,
+          "rootMeanSquareRGB0To255": 4.756416564511171
+        },
+        "120": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 37,
+          "meanAbsoluteRGB0To255": 3.0814717610677085,
+          "psnrDB": 35.96145061128163,
+          "rootMeanSquareRGB0To255": 4.059454236861388
+        },
+        "144": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 36,
+          "meanAbsoluteRGB0To255": 2.923201497395833,
+          "psnrDB": 36.332071891175,
+          "rootMeanSquareRGB0To255": 3.8898834216277187
+        },
+        "168": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 41,
+          "meanAbsoluteRGB0To255": 2.789752197265625,
+          "psnrDB": 36.628034388797694,
+          "rootMeanSquareRGB0To255": 3.7595724720406762
+        },
+        "192": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 32,
+          "meanAbsoluteRGB0To255": 2.682110595703125,
+          "psnrDB": 36.74545168166135,
+          "rootMeanSquareRGB0To255": 3.709091920450201
+        },
+        "215": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 47,
+          "meanAbsoluteRGB0To255": 2.5060221354166665,
+          "psnrDB": 36.92465599734823,
+          "rootMeanSquareRGB0To255": 3.6333512145369435
+        },
+        "24": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 32,
+          "meanAbsoluteRGB0To255": 3.39664306640625,
+          "psnrDB": 35.27508859964587,
+          "rootMeanSquareRGB0To255": 4.3932483080989835
+        },
+        "48": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 36,
+          "meanAbsoluteRGB0To255": 3.4575764973958334,
+          "psnrDB": 35.03950654087078,
+          "rootMeanSquareRGB0To255": 4.514034285852753
+        },
+        "72": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 44,
+          "meanAbsoluteRGB0To255": 3.440812174479167,
+          "psnrDB": 35.121282150843925,
+          "rootMeanSquareRGB0To255": 4.471735144417982
+        },
+        "96": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 45,
+          "meanAbsoluteRGB0To255": 3.3919047037760417,
+          "psnrDB": 35.25168653516323,
+          "rootMeanSquareRGB0To255": 4.405100830863934
+        }
+      },
+      "decodedFrames": 216,
+      "exact24FPSTimestamps": true,
+      "inputSHA256": "6884339e88d1075c85a1821eb4093466508fb4e631536ba33d75747d6f69bc04",
+      "referenceComparedFrames": 10,
+      "uniqueDecodedFrames": 216
+    },
+    "Candidate": {
+      "adjacentRGBMAEByFrameRange": {
+        "1-48": {
+          "maximum": 1.9168599446614583,
+          "median": 1.2065643310546874,
+          "minimum": 0.3131937662760417
+        },
+        "144-191": {
+          "maximum": 3.200758870442708,
+          "median": 2.5245697021484377,
+          "minimum": 2.135284423828125
+        },
+        "192-215": {
+          "maximum": 3.2701131184895833,
+          "median": 2.5968892415364584,
+          "minimum": 1.889801025390625
+        },
+        "49-143": {
+          "maximum": 3.289253743489583,
+          "median": 2.3199198404947916,
+          "minimum": 1.221697998046875
+        }
+      },
+      "codecComparisons": {
+        "0": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 41,
+          "meanAbsoluteRGB0To255": 3.7182942708333333,
+          "psnrDB": 34.58520595069535,
+          "rootMeanSquareRGB0To255": 4.756416564511171
+        },
+        "120": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 30,
+          "meanAbsoluteRGB0To255": 2.9659627278645835,
+          "psnrDB": 36.00636541278044,
+          "rootMeanSquareRGB0To255": 4.038516948166121
+        },
+        "144": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 45,
+          "meanAbsoluteRGB0To255": 2.772918701171875,
+          "psnrDB": 36.34128166065871,
+          "rootMeanSquareRGB0To255": 3.885761110039689
+        },
+        "168": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 25,
+          "meanAbsoluteRGB0To255": 2.2087422688802083,
+          "psnrDB": 37.87327020736015,
+          "rootMeanSquareRGB0To255": 3.2574418379264976
+        },
+        "192": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 20,
+          "meanAbsoluteRGB0To255": 1.5846516927083334,
+          "psnrDB": 40.985008840626556,
+          "rootMeanSquareRGB0To255": 2.276615762360237
+        },
+        "215": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 21,
+          "meanAbsoluteRGB0To255": 1.5720621744791667,
+          "psnrDB": 41.56127435214354,
+          "rootMeanSquareRGB0To255": 2.1304751004519704
+        },
+        "24": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 32,
+          "meanAbsoluteRGB0To255": 3.39664306640625,
+          "psnrDB": 35.27508859964587,
+          "rootMeanSquareRGB0To255": 4.3932483080989835
+        },
+        "48": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 36,
+          "meanAbsoluteRGB0To255": 3.455975341796875,
+          "psnrDB": 35.0387690089068,
+          "rootMeanSquareRGB0To255": 4.514417595572383
+        },
+        "72": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 34,
+          "meanAbsoluteRGB0To255": 3.4671895345052084,
+          "psnrDB": 35.022581824428194,
+          "rootMeanSquareRGB0To255": 4.522838591972574
+        },
+        "96": {
+          "exactMatch": false,
+          "maximumAbsoluteRGB0To255": 37,
+          "meanAbsoluteRGB0To255": 3.4442342122395835,
+          "psnrDB": 34.966007435441604,
+          "rootMeanSquareRGB0To255": 4.552393647651429
+        }
+      },
+      "decodedFrames": 216,
+      "exact24FPSTimestamps": true,
+      "inputSHA256": "03822c3df6830867208fefaefefb761ae513998c9d8a35d6b117c73e97ddb657",
+      "referenceComparedFrames": 10,
+      "uniqueDecodedFrames": 216
+    }
+  },
+  "comparisons": {
+    "baselineVsCandidate": {
+      "differingIndices": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215
+      ],
+      "frame48DecodedRGBDifference": {
+        "differingChannelBytes": 48824,
+        "maximumAbsolute0To255": 8,
+        "meanAbsolute0To255": 0.14476114908854168,
+        "totalChannelBytes": 491520
+      },
+      "matchingDecodedFrames": 43,
+      "matchingFirst49DecodedFrames": 43
+    },
+    "cloud57VsBaseline": {
+      "differingIndices": [],
+      "matchingDecodedFrames": 216,
+      "matchingFirst49DecodedFrames": 49
+    }
+  },
+  "scope": "Exact decoded-frame comparisons and pixel measures, not perceptual quality scores"
+}

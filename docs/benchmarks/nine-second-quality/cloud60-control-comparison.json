@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "status": "control-prefix-identical",
+  "scope": "Control-integrity comparison and descriptive raw Float32 differences only. No perceptual quality score or automatic quality acceptance.",
+  "provenanceScope": "Capture declarations and file hashes validated; no model files loaded or inference performed.",
+  "differenceUnits": "Raw Float32 values, candidate minus baseline. Latents are normalized diffusion latents; frames are unclipped decoder RGB.",
+  "relativeL2Definition": "L2(delta)/L2(baseline); null when baseline norm is zero and numerical delta is nonzero.",
+  "qualityAcceptance": "not assessed",
+  "baseline": {
+    "directory": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud60/Baseline/Capture",
+    "manifestSHA256": "75c7d43b49b448c4a62d0f5c32973c5f738ea802a52906f23578eb9083c09a27",
+    "historyPolicy": "full-history-v1",
+    "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+    "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+    "normalizedLatentsSHA256": "150d9d695922c6e6a75a602c20c851a68065e4f41a879d0d15a1ef029a637aaf",
+    "motionCaptured": true
+  },
+  "candidate": {
+    "directory": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud60/Candidate/Capture",
+    "manifestSHA256": "149c391dceb23852e5ebdccde26287344b12ff51a78ebbefbaca8bbc24dd400c",
+    "historyPolicy": "anchored-recent6-v1",
+    "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+    "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+    "normalizedLatentsSHA256": "c42a1504d112d3eaf57a8d40f2377c96b715b29b465d0b35deba7c8da967f3ca",
+    "motionCaptured": false
+  },
+  "controlIntegrity": {
+    "bitwiseIdentical": true,
+    "latentPrefix": {
+      "shape": [
+        1,
+        16,
+        7,
+        40,
+        64
+      ],
+      "bitwiseIdentical": true,
+      "differingFloat32BitPatterns": 0,
+      "baselineFloat32SHA256": "85beb9b7749d491f9fe8d98ac95d8fde98d8874eca8eb89ef38300874f3ed9b6",
+      "candidateFloat32SHA256": "85beb9b7749d491f9fe8d98ac95d8fde98d8874eca8eb89ef38300874f3ed9b6",
+      "meanAbsoluteError": 0.0,
+      "rmse": 0.0,
+      "maxAbsoluteError": 0.0,
+      "relativeL2ToBaseline": 0.0,
+      "latentIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selection": "[:, :, 0:7, :, :] from [1,16,28,40,64]",
+      "differingLatentIndices": []
+    },
+    "capturedFrameIndices": [
+      0,
+      24,
+      48
+    ],
+    "differingCapturedFrameIndices": [],
+    "scope": "Direct raw-frame evidence covers indices 0,24,48, not every frame in 0\u201348."
+  },
+  "selectedFrameDifferences": [
+    {
+      "index": 0,
+      "expectedIdenticalControlFrame": true,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": true,
+      "differingFloat32BitPatterns": 0,
+      "baselineFloat32SHA256": "67bec3c61ec4d3233322822fe3c8d427365ec5263d25fd1e8077cf37a36f773a",
+      "candidateFloat32SHA256": "67bec3c61ec4d3233322822fe3c8d427365ec5263d25fd1e8077cf37a36f773a",
+      "meanAbsoluteError": 0.0,
+      "rmse": 0.0,
+      "maxAbsoluteError": 0.0,
+      "relativeL2ToBaseline": 0.0
+    },
+    {
+      "index": 24,
+      "expectedIdenticalControlFrame": true,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": true,
+      "differingFloat32BitPatterns": 0,
+      "baselineFloat32SHA256": "446ccbb1fe290f0357e14d832473f078217b76e53b78dac1bf577c2139dbaaa4",
+      "candidateFloat32SHA256": "446ccbb1fe290f0357e14d832473f078217b76e53b78dac1bf577c2139dbaaa4",
+      "meanAbsoluteError": 0.0,
+      "rmse": 0.0,
+      "maxAbsoluteError": 0.0,
+      "relativeL2ToBaseline": 0.0
+    },
+    {
+      "index": 48,
+      "expectedIdenticalControlFrame": true,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": true,
+      "differingFloat32BitPatterns": 0,
+      "baselineFloat32SHA256": "b6ce0827cd7f570e7f1b5eb2dc2984ef89040c4f1247e2879215e8f09b9cf615",
+      "candidateFloat32SHA256": "b6ce0827cd7f570e7f1b5eb2dc2984ef89040c4f1247e2879215e8f09b9cf615",
+      "meanAbsoluteError": 0.0,
+      "rmse": 0.0,
+      "maxAbsoluteError": 0.0,
+      "relativeL2ToBaseline": 0.0
+    },
+    {
+      "index": 72,
+      "expectedIdenticalControlFrame": false,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": false,
+      "differingFloat32BitPatterns": 488330,
+      "baselineFloat32SHA256": "4b04bb94d83da48f71210dfb6fce2c730033693bdb884c9647ba3fef2fde1bdb",
+      "candidateFloat32SHA256": "c9cf5a367df6947983a955c2c6b38a2e3a6f89e26e76c4513c008bf31fcc9966",
+      "meanAbsoluteError": 0.03817685718337695,
+      "rmse": 0.09797629086317453,
+      "maxAbsoluteError": 2.072265625,
+      "relativeL2ToBaseline": 0.1403566966905651
+    },
+    {
+      "index": 96,
+      "expectedIdenticalControlFrame": false,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": false,
+      "differingFloat32BitPatterns": 491051,
+      "baselineFloat32SHA256": "bb6e0455687dc967071a4e4f10ed74a885b403537caeb6264417247c48628fad",
+      "candidateFloat32SHA256": "7d7c0c349174bf4c079e0abad6133f2654cde03b5ffc3b5b190c313bd538c4eb",
+      "meanAbsoluteError": 0.08701404134432475,
+      "rmse": 0.15621300236703586,
+      "maxAbsoluteError": 2.2158203125,
+      "relativeL2ToBaseline": 0.22667209938367866
+    },
+    {
+      "index": 120,
+      "expectedIdenticalControlFrame": false,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": false,
+      "differingFloat32BitPatterns": 491234,
+      "baselineFloat32SHA256": "ab3d4cde4a8da80bf1eacb166a364a25c636ecc5dc2256a76f4f9b75c040b8bf",
+      "candidateFloat32SHA256": "ab3ca701e8467063cd42b80d9a0d68e768e708d980a756788ec823363238bef2",
+      "meanAbsoluteError": 0.12794105509916942,
+      "rmse": 0.21423813136431455,
+      "maxAbsoluteError": 2.025390625,
+      "relativeL2ToBaseline": 0.31344324566042786
+    },
+    {
+      "index": 144,
+      "expectedIdenticalControlFrame": false,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": false,
+      "differingFloat32BitPatterns": 491197,
+      "baselineFloat32SHA256": "aea79be208744bdf1772a85caa93c7c636641951fc7c26c1dd3aa646c432eaad",
+      "candidateFloat32SHA256": "4c226870c8f977eb9973b36574515c08e6b0cd26be1b18ec4371ae6bee52bd42",
+      "meanAbsoluteError": 0.1950418908149004,
+      "rmse": 0.319816303833004,
+      "maxAbsoluteError": 2.166015625,
+      "relativeL2ToBaseline": 0.4677561687580338
+    },
+    {
+      "index": 168,
+      "expectedIdenticalControlFrame": false,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": false,
+      "differingFloat32BitPatterns": 490844,
+      "baselineFloat32SHA256": "c0a3d368af263c90b88c8a8c7a588c28ccfb5d04df757c1af463e4853173412a",
+      "candidateFloat32SHA256": "986d1877bbcf9cc7bec53eb16cecd5ae03dbb4afa7c886eddf035cdb9df50ab7",
+      "meanAbsoluteError": 0.28489111562569935,
+      "rmse": 0.41760367027004985,
+      "maxAbsoluteError": 2.2158203125,
+      "relativeL2ToBaseline": 0.6043788134558461
+    },
+    {
+      "index": 192,
+      "expectedIdenticalControlFrame": false,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": false,
+      "differingFloat32BitPatterns": 490240,
+      "baselineFloat32SHA256": "c798311366637a53e35eaf5b2f0945dd17f9afe145d04e353cea9a4b1bfd93f0",
+      "candidateFloat32SHA256": "34f52e0dc62adc08336f92d924a2a9e46dead517686bc59f1a981ff619589892",
+      "meanAbsoluteError": 0.3809155729909738,
+      "rmse": 0.521295271774423,
+      "maxAbsoluteError": 2.17724609375,
+      "relativeL2ToBaseline": 0.7438220861462375
+    },
+    {
+      "index": 215,
+      "expectedIdenticalControlFrame": false,
+      "shape": [
+        1,
+        3,
+        1,
+        320,
+        512
+      ],
+      "bitwiseIdentical": false,
+      "differingFloat32BitPatterns": 490018,
+      "baselineFloat32SHA256": "809cadd93a559a4b19ab95932f93497af88faab404316368b606884fd85739ed",
+      "candidateFloat32SHA256": "83aeafae754324dec1f0884e840e4eee122c9f778631728180343578ef4f7a87",
+      "meanAbsoluteError": 0.36325785256922244,
+      "rmse": 0.5059894411621416,
+      "maxAbsoluteError": 2.0732421875,
+      "relativeL2ToBaseline": 0.7920804286687115
+    }
+  ]
+}

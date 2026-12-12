@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "status": "numerical-mismatch",
+  "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+  "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+  "threads": 4,
+  "device": "cpu",
+  "dtype": "float32",
+  "relativeL2Limit": 0.01,
+  "scope": "Selected real-input numerical parity only; not visual quality or full-pipeline equivalence",
+  "captureManifestSHA256": "75c7d43b49b448c4a62d0f5c32973c5f738ea802a52906f23578eb9083c09a27",
+  "normalizedLatentsSHA256": "150d9d695922c6e6a75a602c20c851a68065e4f41a879d0d15a1ef029a637aaf",
+  "motionCaptured": true,
+  "motionCompared": true,
+  "verifiedWeights": [
+    {
+      "path": "causal_video_vae/config.json",
+      "bytes": 1026,
+      "sha256": "295b75f9de0fb4277455b62f6ffdec8caafd188686be1ba500c5c7524af82cd4"
+    },
+    {
+      "path": "causal_video_vae/diffusion_pytorch_model.safetensors",
+      "bytes": 239107038,
+      "sha256": "413f1e98fe0611bf78853acad28ca653ce2768577cfe9822420f4eafd3cb1cf1"
+    },
+    {
+      "path": "diffusion_transformer_320p/config.json",
+      "bytes": 657,
+      "sha256": "b89ba2992c2740da3c23ac93109f3a3d48635008f82419c684267079130fd88e"
+    },
+    {
+      "path": "diffusion_transformer_320p/diffusion_pytorch_model.safetensors",
+      "bytes": 3137624552,
+      "sha256": "ccc929881ee6a0474325998b2b80dcab199a39282ae773abf17a18c7fde0e31d"
+    }
+  ],
+  "torch": "2.2.2",
+  "decoder": {
+    "reference": "Pinned upstream apply_model_with_memblocks(parallel=False), Float32 CPU",
+    "nativeFrames": 217,
+    "selectedFrames": [
+      {
+        "index": 0,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.003855406480595079,
+        "rmse": 0.002493900748998335,
+        "maxAbsoluteError": 0.037892840802669525,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "db1e18c5b732864787ba7d7682aaa863ec6c80e34018f60e731cc150131a8140",
+        "referencePNG": {
+          "file": "reference-frame-000.png",
+          "sha256": "3d9b2e77a69a1d545b136f7c30e5b2634dfae912bba336fd46d30b288ee01acb"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-000.png",
+          "sha256": "78b08ba557deba175a40d32ad9191703a2d28e42bba80fe288114ce26bd8b2cf"
+        }
+      },
+      {
+        "index": 24,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.0034097752690736382,
+        "rmse": 0.0023824994927753966,
+        "maxAbsoluteError": 0.03461289405822754,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "9b12e02f3e67e3ae41404398e31c83c6abb2af0493f2e6ca01e6963b48f2d77d",
+        "referencePNG": {
+          "file": "reference-frame-024.png",
+          "sha256": "1fe0aa080afeef8a9890e9b1117fa43e09783a10ab62e33f4da1a8c537ac2b5e"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-024.png",
+          "sha256": "e22da9e729e251dc97af275ad410aa45b72cc46d51cc362de88ad1cf6a63ca6d"
+        }
+      },
+      {
+        "index": 48,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.003366135369326148,
+        "rmse": 0.0023707011014622455,
+        "maxAbsoluteError": 0.0312022864818573,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "062eb6881d84da83a6828bd2b0ede628f3f1067e4c3e882afc4b333a6d91e57c",
+        "referencePNG": {
+          "file": "reference-frame-048.png",
+          "sha256": "98ec3eb5f9481df8d1ede6d1439d525b606d2cc1124305e036c331076489a7b4"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-048.png",
+          "sha256": "30cb4836a075f1e5557dc7709ba232ef2b2a22daa88aca41565b8c017b36f1c9"
+        }
+      },
+      {
+        "index": 72,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.003541846679757417,
+        "rmse": 0.0024721682567123197,
+        "maxAbsoluteError": 0.030566349625587463,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "f5a4669357fbbb3c220e1f74f1e3ae27639ee1c453a4a5f936bec35ab901dfd1",
+        "referencePNG": {
+          "file": "reference-frame-072.png",
+          "sha256": "0a3dd36af93a22797499bb4e51821de5384a6bc9378ffb7426f6370ceda664d2"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-072.png",
+          "sha256": "e35aa1da60396e48b25369ac7bd7ab4c4abc192c9861272510e21ab0c9910d44"
+        }
+      },
+      {
+        "index": 96,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.0036432230559332586,
+        "rmse": 0.00251080635484764,
+        "maxAbsoluteError": 0.032146841287612915,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "b1c12979d0c92e3b45f8904480fb31e9a00a5b7fb3397023c9c78403fa38de44",
+        "referencePNG": {
+          "file": "reference-frame-096.png",
+          "sha256": "50077ceeb170e8b656b3b6f58ad93e622175d3e73120591cc613feec0ab343b4"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-096.png",
+          "sha256": "e412b3578702c10e57c1162d250553e751a80e9726798be832976fba052faef2"
+        }
+      },
+      {
+        "index": 120,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.0037203450506093382,
+        "rmse": 0.002542640402855856,
+        "maxAbsoluteError": 0.030551105737686157,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "c36e28856a72e3dbbaa3247a7e8a1980970fb45e7b5de043c0cbb4f4419c4587",
+        "referencePNG": {
+          "file": "reference-frame-120.png",
+          "sha256": "e4bbd421caa7763fe9a15d07edd2c1ea4cc87019c2524b0ccce50aa90ab8b022"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-120.png",
+          "sha256": "ee5195606ca8b3f61f59dbe62ee2bac1c11ac5253c2a9a60454ca049ff4a38b7"
+        }
+      },
+      {
+        "index": 144,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.003809811875450711,
+        "rmse": 0.002604501486912702,
+        "maxAbsoluteError": 0.030528699979186058,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "47ae635b32410d7a3cbc562c7baa2f0178c52f36afac4c51b823bebc0cd32658",
+        "referencePNG": {
+          "file": "reference-frame-144.png",
+          "sha256": "a2879b355cf841fffd343dd5a23f34bcc30e0565816e6827abc123a0b4f9afdb"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-144.png",
+          "sha256": "54b948089df2df0aac4e1bc0e069e31c20edfb0947a4d7e45b9683e2daa53848"
+        }
+      },
+      {
+        "index": 168,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.00376159082570124,
+        "rmse": 0.002599855690817374,
+        "maxAbsoluteError": 0.024968862533569336,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "6b2daaff096871605562da29a3d0c86704eb737163f189f24ced900ba344f174",
+        "referencePNG": {
+          "file": "reference-frame-168.png",
+          "sha256": "bdc0572b3764d455737f713157574b5e823e9271509e99b88a6a7bf4bd46a1dd"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-168.png",
+          "sha256": "bb94bf22cea264cb01bedecdf7cfd2b32597333dc536429870739c86005cb2ca"
+        }
+      },
+      {
+        "index": 192,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.0036425583979002077,
+        "rmse": 0.0025538807056385603,
+        "maxAbsoluteError": 0.024616003036499023,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "e215f5fe201bb87d7e784ce3392b89b3a642db8849992d5bec07afcb3497b6fa",
+        "referencePNG": {
+          "file": "reference-frame-192.png",
+          "sha256": "ef05b546fc8b3ef196f1c020800c4beed601cd1e5604834a0f71042858235c05"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-192.png",
+          "sha256": "f742a77f5286169c1179a4cfcd9175bcc7654db63f1604ba7a48a1e7ad903ef4"
+        }
+      },
+      {
+        "index": 215,
+        "shape": [
+          1,
+          3,
+          1,
+          320,
+          512
+        ],
+        "relativeL2": 0.003987794954756359,
+        "rmse": 0.0025489920280440527,
+        "maxAbsoluteError": 0.0238150954246521,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "8266211da27c4277a388ee46d1c623b759c134a632da2fa8b7383843e942c077",
+        "referencePNG": {
+          "file": "reference-frame-215.png",
+          "sha256": "d5034395fd7b7cc42b47229e6f3b9550214fa5bcd02d51e4c24ba85c485d5cff"
+        },
+        "capturedPNG": {
+          "file": "captured-frame-215.png",
+          "sha256": "a1419a7a4321b934ba2fa9d57c2d31e1a7f7cae07ac6e8768af10dcfbcb4eb29"
+        }
+      }
+    ],
+    "seconds": 161.38575153797865,
+    "withinThreshold": true
+  },
+  "motion": {
+    "unit": 27,
+    "stage": 2,
+    "shape": [
+      1,
+      16,
+      1,
+      40,
+      64
+    ],
+    "relativeL2": 0.01351434972088561,
+    "rmse": 0.010177130450293403,
+    "maxAbsoluteError": 0.0766289234161377,
+    "withinThreshold": false,
+    "referenceFloat32SHA256": "6c9efd4aa82a41ad0685cae8c136964b8575f7dee5e587285db8078cca2ca63b",
+    "seconds": 114.43749857298099,
+    "referenceFile": "reference-flow.f32"
+  },
+  "processLifetimeMaxRSS": 4971155456,
+  "maxRSSUnit": "bytes"
+}

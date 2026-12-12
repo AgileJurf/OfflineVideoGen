@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "cloudBuild": 60,
+  "commit": "31c73845af2624829ff069e275eb1cff4d585cb4",
+  "scope": "One paired real-model Cloud simulator experiment; not physical-iPhone validation or general quality acceptance",
+  "xcode": "27.2 (27B52)",
+  "cloudUsageBefore": "1h 57m used; 23h 3m available of 25h",
+  "cloudUsageAfter": "2h 59m used; 22h 1m available of 25h",
+  "tests": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "13B0AF01-DE90-4E17-B995-8A9AB2AA6A5A",
+          "deviceName": "iPhone 17 Pro Max",
+          "modelName": "iPhone 17 Pro Max",
+          "osBuildNumber": "24B8117",
+          "osVersion": "27.2",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 6,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Install once, baseline evidence, then anchored-context comparison"
+        }
+      }
+    ],
+    "environmentDescription": "RealModel9sAV \u00b7 Built with macOS 27.2.1",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1797056398.983,
+    "passedTests": 6,
+    "result": "Passed",
+    "skippedTests": 0,
+    "startTime": 1797052920.995,
+    "statistics": [],
+    "testFailures": [],
+    "title": "Test - LocalFrames",
+    "topInsights": [],
+    "totalTestCount": 6
+  },
+  "measurementLimits": [
+    "Sequential runs share an installed-model and OS-cache environment; run order can affect timings.",
+    "Peak sampled process footprint is not an instantaneous system-wide peak and excludes separate Core ML services.",
+    "GPU/ANE utilization, battery use and physical-device thermal behavior were not measured.",
+    "Quality-capture I/O is enabled in both cases.",
+    "Process-lifetime memory peak cannot be attributed to the second case; use its per-journal sample peak."
+  ],
+  "cases": {
+    "Baseline": {
+      "environment": {
+        "height": "320",
+        "attentionVariant": "neodragon-attention-head8-v1",
+        "stage": "one-uninterrupted-production-av-job",
+        "inferenceNetwork": "Installed Core ML components only; no inference service",
+        "prompt": "A small sailboat glides across a calm lake at sunrise.",
+        "audioModelRevision": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3",
+        "historyPolicy": "full-history-v1",
+        "workflow": "Staged installation; then one uninterrupted production video+audio job",
+        "profileID": "neodragon-hybrid-motion-head8-cpu-v1",
+        "modelRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+        "attentionModel": "neodragon-attention-head8-v1",
+        "expectedEvaluations": "85",
+        "fps": "24",
+        "scope": "Xcode Cloud simulator real-model integration; NOT physical iPhone validation",
+        "videoModel": "neodragon-coreml-9s-v1",
+        "width": "512",
+        "trialID": "796B6F51-9EF7-4DF9-80C2-F5620789A62E",
+        "seed": "42",
+        "audioModel": "scene-audio-cpu-v1",
+        "os": "Version 27.2 (Build 24B8117)",
+        "motionComputePolicy": "motion-cpu-compatibility-v1",
+        "hostPhysicalMemoryBytes": "68719476736",
+        "timeoutSecondsPerCase": "1800",
+        "cloudBuild": "60",
+        "audioPrecision": "Production FP32 text/diffusion; FP16 duration/decoder",
+        "manifestDownloadBytes": "11854618119",
+        "logicalProcessors": "12",
+        "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+        "computePlacement": "Production compute requests; actual GPU/ANE placement not measured",
+        "commit": "31c73845af2624829ff069e275eb1cff4d585cb4",
+        "durationSeconds": "9",
+        "downloadPolicy": "Only test01 installs; test02 never downloads",
+        "precision": "Production mixed FP16/FP32; no test override",
+        "requestedSceneAudio": "true"
+      },
+      "media": {
+        "qualityReview": "Human motion/prompt-adherence review still required",
+        "combinedSHA256": "03702aafc4dd3a7c5ca30ab3813bd68c999004eac74f8276b6b1949cc8e3e083",
+        "originalSHA256": "6884339e88d1075c85a1821eb4093466508fb4e631536ba33d75747d6f69bc04",
+        "audioInferenceSeconds": "22.92602399999987",
+        "durationSeconds": "9",
+        "decodedFrames": "216",
+        "peakSampledMemoryBytes": "1932063360",
+        "physicalDevice": "Not tested",
+        "videoInferenceSeconds": "1670.023911166667",
+        "distinctDecodedFrames": "216",
+        "audioRMS": "0.1163658351186091"
+      },
+      "generation": {
+        "wallSeconds": 1694.5708733750002,
+        "processCPUSeconds": 2344.10323,
+        "peakSampledFootprintBytes": 1932063360,
+        "peakElapsedSeconds": 1505.5053717500004,
+        "peakPartition": "transformer_block_05",
+        "thermalStates": [
+          "nominal"
+        ]
+      },
+      "motion": {
+        "wallSeconds": 1451.2844976666668,
+        "processCPUSeconds": 1899.3929359999997,
+        "peakSampledFootprintBytes": 1932063360,
+        "peakElapsedSeconds": 1505.5053717500004,
+        "peakPartition": "transformer_block_05",
+        "thermalStates": [
+          "nominal"
+        ]
+      },
+      "decodeAndEncode": {
+        "wallSeconds": 138.29897433333326,
+        "processCPUSeconds": 203.81908900000008,
+        "peakSampledFootprintBytes": 956296064,
+        "peakElapsedSeconds": 1640.2653853750003,
+        "peakPartition": "decoder_stage_3",
+        "thermalStates": [
+          "nominal"
+        ]
+      },
+      "summedModelPhaseSeconds": {
+        "load": 255.25087945833127,
+        "predict": 967.4771143333226
+      },
+      "uniquePartitionNames": 172,
+      "expectedVideoPartitionsExecuted": 168,
+      "matchingBeginEndOperations": 6718,
+      "modelComputeRequests": [
+        "cpuOnly"
+      ],
+      "eventCounts": {
+        "started": 1,
+        "neodragon_execution_policy": 1,
+        "sample": 6778,
+        "begin": 6718,
+        "end": 6718,
+        "diffusion_step_completed": 85,
+        "neodragon_motion_stage_started": 81,
+        "neodragon_unit_completed": 27,
+        "neodragon_decoder_started": 1,
+        "neodragon_decoder_unit_completed": 28,
+        "neodragon_generation_completed": 1,
+        "video_save_begin": 1,
+        "video_save_complete": 1,
+        "scene_audio_begin": 1,
+        "audio_configuration": 1,
+        "audio_diffusion_step": 8,
+        "audio_waveform_saved": 1,
+        "scene_audio_composition_begin": 1,
+        "scene_audio_complete": 1,
+        "finished": 1
+      },
+      "artifacts": {
+        "generation.jsonl": {
+          "bytes": 7612561,
+          "sha256": "606f4bc8404fa236d429a912e22c58b7a56da008e9373b755a500c0d5e3e3106"
+        },
+        "original.mp4": {
+          "bytes": 1784443,
+          "sha256": "6884339e88d1075c85a1821eb4093466508fb4e631536ba33d75747d6f69bc04"
+        },
+        "with-real-audio.mp4": {
+          "bytes": 2064184,
+          "sha256": "03702aafc4dd3a7c5ca30ab3813bd68c999004eac74f8276b6b1949cc8e3e083"
+        },
+        "Capture/manifest.json": {
+          "bytes": 2959,
+          "sha256": "75c7d43b49b448c4a62d0f5c32973c5f738ea802a52906f23578eb9083c09a27"
+        }
+      }
+    },
+    "Candidate": {
+      "environment": {
+        "stage": "experimental-anchored-context-comparison",
+        "cloudBuild": "60",
+        "attentionModel": "neodragon-attention-head8-v1",
+        "hostPhysicalMemoryBytes": "68719476736",
+        "scope": "Xcode Cloud simulator real-model integration; NOT physical iPhone validation",
+        "precision": "Production mixed FP16/FP32; no test override",
+        "inferenceNetwork": "Installed Core ML components only; no inference service",
+        "audioPrecision": "Production FP32 text/diffusion; FP16 duration/decoder",
+        "prompt": "A small sailboat glides across a calm lake at sunrise.",
+        "expectedEvaluations": "85",
+        "height": "320",
+        "profileID": "neodragon-hybrid-motion-head8-cpu-v1+anchored-recent6-v1",
+        "width": "512",
+        "workflow": "Staged installation; then one uninterrupted production video+audio job",
+        "audioModel": "scene-audio-cpu-v1",
+        "logicalProcessors": "12",
+        "fps": "24",
+        "seed": "42",
+        "manifestDownloadBytes": "11854618119",
+        "timeoutSecondsPerCase": "1800",
+        "motionComputePolicy": "motion-cpu-compatibility-v1",
+        "commit": "31c73845af2624829ff069e275eb1cff4d585cb4",
+        "modelRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+        "trialID": "796B6F51-9EF7-4DF9-80C2-F5620789A62E",
+        "os": "Version 27.2 (Build 24B8117)",
+        "attentionVariant": "neodragon-attention-head8-v1",
+        "videoModel": "neodragon-coreml-9s-v1",
+        "historyPolicy": "anchored-recent6-v1",
+        "qualityStatus": "unvalidated conditioning experiment; review actual output",
+        "audioModelRevision": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3",
+        "durationSeconds": "9",
+        "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+        "requestedSceneAudio": "true",
+        "computePlacement": "Production compute requests; actual GPU/ANE placement not measured",
+        "downloadPolicy": "Only test01 installs; test02 never downloads"
+      },
+      "media": {
+        "qualityReview": "Human motion/prompt-adherence review still required",
+        "combinedSHA256": "d5543b4aee953d3b79dbbd49f073630833c428e27ed2dd8468afdf0dc162cdb9",
+        "originalSHA256": "03822c3df6830867208fefaefefb761ae513998c9d8a35d6b117c73e97ddb657",
+        "audioInferenceSeconds": "17.889977958333475",
+        "durationSeconds": "9",
+        "peakSampledMemoryBytes": "1717612800",
+        "decodedFrames": "216",
+        "physicalDevice": "Not tested",
+        "videoInferenceSeconds": "1269.0667949583335",
+        "distinctDecodedFrames": "216",
+        "audioRMS": "0.11636583511860905"
+      },
+      "generation": {
+        "wallSeconds": 1288.0495552500001,
+        "processCPUSeconds": 1787.1715170000002,
+        "peakSampledFootprintBytes": 1717612800,
+        "peakElapsedSeconds": 56.06814887499968,
+        "peakPartition": "ssd_vae_decoder_up_blocks_3_resnets_0",
+        "thermalStates": [
+          "nominal"
+        ]
+      },
+      "motion": {
+        "wallSeconds": 1070.842911625,
+        "processCPUSeconds": 1353.5906060000002,
+        "peakSampledFootprintBytes": 1274899712,
+        "peakElapsedSeconds": 1077.2710959583333,
+        "peakPartition": "transformer_block_08",
+        "thermalStates": [
+          "nominal"
+        ]
+      },
+      "decodeAndEncode": {
+        "wallSeconds": 138.2296624999999,
+        "processCPUSeconds": 203.9584789999999,
+        "peakSampledFootprintBytes": 763275904,
+        "peakElapsedSeconds": 1264.0195152083334,
+        "peakPartition": "decoder_stage_3",
+        "thermalStates": [
+          "nominal"
+        ]
+      },
+      "summedModelPhaseSeconds": {
+        "load": 216.80440645832823,
+        "predict": 694.941936958347
+      },
+      "uniquePartitionNames": 172,
+      "expectedVideoPartitionsExecuted": 168,
+      "matchingBeginEndOperations": 5332,
+      "modelComputeRequests": [
+        "cpuOnly"
+      ],
+      "eventCounts": {
+        "started": 1,
+        "neodragon_execution_policy": 1,
+        "sample": 5152,
+        "begin": 5332,
+        "end": 5332,
+        "diffusion_step_completed": 85,
+        "neodragon_motion_stage_started": 81,
+        "neodragon_unit_completed": 27,
+        "neodragon_decoder_started": 1,
+        "neodragon_decoder_unit_completed": 28,
+        "neodragon_generation_completed": 1,
+        "video_save_begin": 1,
+        "video_save_complete": 1,
+        "scene_audio_begin": 1,
+        "audio_configuration": 1,
+        "audio_diffusion_step": 8,
+        "audio_waveform_saved": 1,
+        "scene_audio_composition_begin": 1,
+        "scene_audio_complete": 1,
+        "finished": 1
+      },
+      "artifacts": {
+        "generation.jsonl": {
+          "bytes": 6174410,
+          "sha256": "2900a8078ec442d187375621560b9891cb0df4e9ac513f5b926fb63b06ddf7b4"
+        },
+        "original.mp4": {
+          "bytes": 1797795,
+          "sha256": "03822c3df6830867208fefaefefb761ae513998c9d8a35d6b117c73e97ddb657"
+        },
+        "with-real-audio.mp4": {
+          "bytes": 2077536,
+          "sha256": "d5543b4aee953d3b79dbbd49f073630833c428e27ed2dd8468afdf0dc162cdb9"
+        },
+        "Capture/manifest.json": {
+          "bytes": 2871,
+          "sha256": "149c391dceb23852e5ebdccde26287344b12ff51a78ebbefbaca8bbc24dd400c"
+        }
+      }
+    }
+  }
+}
