@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUTC": "2026-12-12T10:38:41.266567+00:00",
+  "reviewer": "Independent assistant visual inspection",
+  "method": "Direct viewing of existing PNG files at their supplied resolution; no cropping, enhancement, re-encoding, model execution, playback or new image transformation.",
+  "scope": "One Cloud simulator sample: rolling recent-six conditioning compared with same-index full-history control and three representative rejected anchored-history frames.",
+  "reviewedImageCount": 26,
+  "viewedSets": [
+    {
+      "name": "cloud64_rolling_raw",
+      "actuallyViewedIndices": [
+        0,
+        24,
+        48,
+        72,
+        96,
+        120,
+        144,
+        168,
+        192,
+        215
+      ],
+      "images": [
+        {
+          "index": 0,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000000.png",
+          "sha256": "78b08ba557deba175a40d32ad9191703a2d28e42bba80fe288114ce26bd8b2cf"
+        },
+        {
+          "index": 24,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000024.png",
+          "sha256": "e22da9e729e251dc97af275ad410aa45b72cc46d51cc362de88ad1cf6a63ca6d"
+        },
+        {
+          "index": 48,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000048.png",
+          "sha256": "30cb4836a075f1e5557dc7709ba232ef2b2a22daa88aca41565b8c017b36f1c9"
+        },
+        {
+          "index": 72,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000072.png",
+          "sha256": "1da9eb3d007d68c08c6258f17e1bdbe0d33ab70c8f3b9da5e44898973a3f0f8c"
+        },
+        {
+          "index": 96,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000096.png",
+          "sha256": "47b7c1b46803cadc21c0eb30f74663df9a7713bc56c6787d4f0d3845901dad54"
+        },
+        {
+          "index": 120,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000120.png",
+          "sha256": "6b27f7d75f1b9201f9d912bf40945bf900bf5d50e5621a4dc20b64e1e1f7dfd3"
+        },
+        {
+          "index": 144,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000144.png",
+          "sha256": "00971971f37a54c5d1df6979b0e0170f381ab5090e6eeff22986b5c9f40b5726"
+        },
+        {
+          "index": 168,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000168.png",
+          "sha256": "313383455ceb6d25c6cbb1ccb12e50ee29e09b6383b08f3fa738d26407107c61"
+        },
+        {
+          "index": 192,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000192.png",
+          "sha256": "b748ec0972918dcb5950cac444d8b506d0466cbc33ac68917b759d47386ef000"
+        },
+        {
+          "index": 215,
+          "path": "Cloud64/Candidate/RawPreviews/frame-000215.png",
+          "sha256": "29e99cb2363a1b3f59b6321c34687def030dc04a18d7ed954bcc291f83a8aa53"
+        }
+      ]
+    },
+    {
+      "name": "cloud60_full_history_raw",
+      "actuallyViewedIndices": [
+        0,
+        24,
+        48,
+        72,
+        96,
+        120,
+        144,
+        168,
+        192,
+        215
+      ],
+      "images": [
+        {
+          "index": 0,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000000.png",
+          "sha256": "5f79bfbd1c80199e7c73ad5ecd4f385a704f6a5b117dbfc563fdfb2cdcc2e511"
+        },
+        {
+          "index": 24,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000024.png",
+          "sha256": "b93da154ccaaff27fba1af4bbf99b596124e562921d7cfda4590a222039294c2"
+        },
+        {
+          "index": 48,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000048.png",
+          "sha256": "d221c328b082445d0e408f36fb0dd1a06b9c63783cd92d4b69789005aa7df166"
+        },
+        {
+          "index": 72,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000072.png",
+          "sha256": "7e4818c7a40749ba6284e0828be9840cafaa7ab956a81f1fca1077577026ce5e"
+        },
+        {
+          "index": 96,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000096.png",
+          "sha256": "0ef09dd0639a182de03d59df5b5f449fca3a9930bb0b359961262f40faf7e29d"
+        },
+        {
+          "index": 120,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000120.png",
+          "sha256": "6cf5f8fac03b2c5ecf52ee0b18302e2d7e83d175a64e40d0b040c9be93e145aa"
+        },
+        {
+          "index": 144,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000144.png",
+          "sha256": "ed4d9333bf81a70ad216437748f81ffdf7426127bd2538b2e286a5e6b2b59e26"
+        },
+        {
+          "index": 168,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000168.png",
+          "sha256": "fd21dffde022508494859395280ea8457e2d315d734684ba2a486cfa3758e269"
+        },
+        {
+          "index": 192,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000192.png",
+          "sha256": "c57eeedd67f903b0c2a57c431ce9df86d9da6b47fe2a5448edcaa489d6157f72"
+        },
+        {
+          "index": 215,
+          "path": "Cloud60/Baseline/RawPreviews/raw-frame-000215.png",
+          "sha256": "8f18cec4eb1c93afe92a7e6ef9c60c5cfa088bb2819551360853f9d4d07153bf"
+        }
+      ]
+    },
+    {
+      "name": "cloud64_rolling_decoded_with_audio",
+      "actuallyViewedIndices": [
+        144,
+        192,
+        215
+      ],
+      "images": [
+        {
+          "index": 144,
+          "path": "Cloud64/Candidate/ExactReview/frame-000144.png",
+          "sha256": "ba2c5a346ec36c495a637d6c1bbdfb74cb839f7b103433e9ea4fba07dbde4a6a"
+        },
+        {
+          "index": 192,
+          "path": "Cloud64/Candidate/ExactReview/frame-000192.png",
+          "sha256": "3181f360b587bd536cd56c89211c4bbedd7c89459c0d5bdcafe52ab769724811"
+        },
+        {
+          "index": 215,
+          "path": "Cloud64/Candidate/ExactReview/frame-000215.png",
+          "sha256": "f4824c2cc5a959d9a6596b418f8d2bf4c65efcb6a00d7939226086aec6194aad"
+        }
+      ]
+    },
+    {
+      "name": "cloud60_anchored_raw",
+      "actuallyViewedIndices": [
+        96,
+        168,
+        215
+      ],
+      "images": [
+        {
+          "index": 96,
+          "path": "Cloud60/Candidate/RawPreviews/raw-frame-000096.png",
+          "sha256": "b7c6a242ce6e58db64107cb40a5c177faf78dfb4b08b5a65d22514e79be19a8d"
+        },
+        {
+          "index": 168,
+          "path": "Cloud60/Candidate/RawPreviews/raw-frame-000168.png",
+          "sha256": "d57529f79716182986ece1046d99f21b4d917e1cf5be72ddf97b65e1d5c4de4c"
+        },
+        {
+          "index": 215,
+          "path": "Cloud60/Candidate/RawPreviews/raw-frame-000215.png",
+          "sha256": "06cfc970824e062ca67a9fc26a7e79d222f1fa44dc24fec9ff72c27818190cc6"
+        }
+      ]
+    }
+  ],
+  "decision": {
+    "status": "reject-as-blur-and-reflection-fix",
+    "summary": "Cloud64 does not resolve progressive blur or reflection distortion. It retains the boat silhouette, but loses sail/shoreline detail, darkens, bends and smears the reflection, and develops conspicuous repeated sky patterns. Successful test completion or high edge contrast is not visual acceptance.",
+    "productionPromotionSupported": false
+  },
+  "sameIndexRawObservations": [
+    {
+      "index": 0,
+      "secondsAt24FPS": 0.0,
+      "cloud64": "The sailboat has visible sail panels and a near-vertical mirror reflection. Warm sky, distant mountain and tree silhouettes remain distinct.",
+      "comparisonWithCloud60FullHistory": "No obvious visual difference from the matching full-history preview."
+    },
+    {
+      "index": 24,
+      "secondsAt24FPS": 1.0,
+      "cloud64": "Boat, sail panels, reflection and warm lake remain recognizable; distant texture is already soft.",
+      "comparisonWithCloud60FullHistory": "No obvious visual difference from the matching full-history preview."
+    },
+    {
+      "index": 48,
+      "secondsAt24FPS": 2.0,
+      "cloud64": "The reflection is still mainly vertical and the boat remains legible. Fine distant detail is soft.",
+      "comparisonWithCloud60FullHistory": "No obvious visual difference from the matching full-history preview."
+    },
+    {
+      "index": 72,
+      "secondsAt24FPS": 3.0,
+      "cloud64": "The candidate boat sits slightly lower and is darker; broad horizontal structures begin replacing natural variation in the distant sky/mountain region.",
+      "comparisonWithCloud60FullHistory": "The full-history boat sits somewhat higher. Both remain recognizable; this frame alone does not establish an improvement."
+    },
+    {
+      "index": 96,
+      "secondsAt24FPS": 4.0,
+      "cloud64": "Darkening and loss of sail detail are clear. The background is becoming broad stacked horizontal regions, with smeared shoreline texture.",
+      "comparisonWithCloud60FullHistory": "Full history also softens and darkens, but its mountain/sky contour is less rectilinear at this sample."
+    },
+    {
+      "index": 120,
+      "secondsAt24FPS": 5.0,
+      "cloud64": "The hull and sails lose tonal separation. The reflected sail is soft and stretched; broad sky and horizon bands remain.",
+      "comparisonWithCloud60FullHistory": "The candidate boat sits lower and slightly left of the full-history boat. Neither retains the early fine detail."
+    },
+    {
+      "index": 144,
+      "secondsAt24FPS": 6.0,
+      "cloud64": "The sailboat remains identifiable, but the reflection bends left toward the bottom and loses distinct mirrored sail structure. The background is strongly simplified into horizontal bands.",
+      "comparisonWithCloud60FullHistory": "Both runs exhibit darkening and reflected-shape deformation. The candidate has more conspicuous stacked sky bands."
+    },
+    {
+      "index": 168,
+      "secondsAt24FPS": 7.0,
+      "cloud64": "The reflection becomes a broad curved smear. Repeated horizontal structures are conspicuous across the sky; sail and shoreline detail are reduced.",
+      "comparisonWithCloud60FullHistory": "Full history has a narrower distorted reflection and a softer, less patterned sky. Neither is a convincing quality result."
+    },
+    {
+      "index": 192,
+      "secondsAt24FPS": 8.0,
+      "cloud64": "The candidate has shifted left in the image. A red/orange region appears between dark sails; the reflected shape curves strongly left and is blurred. Repeating sky stripes are pronounced.",
+      "comparisonWithCloud60FullHistory": "Full history is also dark with a bent reflection; the candidate introduces more visible repeating pattern structure."
+    },
+    {
+      "index": 215,
+      "secondsAt24FPS": 8.958333333333334,
+      "cloud64": "A recognizable dark boat remains, but its reflection is a large curved blurred mass toward the lower left. The upper sky has a conspicuous repeated grid/stripe pattern and the shoreline is nearly featureless.",
+      "comparisonWithCloud60FullHistory": "The candidate retains more warm-colored smooth water than full history, whose lower water shows strong blue horizontal smearing. This local difference does not offset the candidate reflection distortion and patterned sky."
+    }
+  ],
+  "dimensions": {
+    "blurAndDetail": "Both runs lose fine sail, distant tree and mountain detail. Cloud64 retains some strong silhouette edges while the scene becomes flatter and patterned; crisp boundaries do not establish restored detail.",
+    "reflection": "Cloud64 starts with a mostly vertical mirrored sail and ends with a broad, strongly curved, blurred reflection extending toward the lower left. The requested reflection defect remains.",
+    "sceneDrift": "Cloud64 boat placement moves left and lower relative to the matching full-history samples, and the background changes into stacked bands. Position change alone is not classified as a defect; the accompanying background morphing and texture loss are adverse observations.",
+    "color": "Cloud64 sails and hull progressively darken. The late candidate keeps more orange/warm water than full history at 215 and is less dark/cool than anchored 215, but large dark regions erase tonal detail.",
+    "patterns": "Repeated horizontal stripes become prominent by 168 and a grid-like sky pattern is conspicuous at 215. These are visible in the raw preview set, before the separately viewed encoded frames."
+  },
+  "decodedCrossCheck": {
+    "indices": [
+      144,
+      192,
+      215
+    ],
+    "finding": "The corresponding decoded with-audio previews retain the same darkening, bent/blurred reflection, sky stripes and late grid pattern. Small color/softness differences do not remove those defects.",
+    "causalLimit": "Their presence in both supplied raw and decoded previews shows the defects survive encoding; this visual review does not determine their numerical cause or quantify codec contribution."
+  },
+  "anchoredComparison": {
+    "indices": [
+      96,
+      168,
+      215
+    ],
+    "finding": "Anchored 96 remains recognizable; anchored 168 and 215 also develop stripes, darkening and curved smeared reflections. Cloud64 215 retains warmer and brighter water than anchored 215, but shares the severe reflection and pattern failures. It is not an acceptable replacement on this evidence."
+  },
+  "limitations": [
+    "Only the listed 26 PNGs were visually inspected. No claim is made about unviewed frames, smoothness, flicker, transitions or full temporal coherence.",
+    "No soundtrack listening or sound relevance judgment was performed.",
+    "This is a subjective review of one simulator-generated scene/seed, not a phone result or a general quality benchmark.",
+    "No sharpness, contrast, decoded-frame count or test-pass metric was used as a substitute for visual quality.",
+    "Early raw previews look alike to inspection; this report does not assert bitwise identity from appearance.",
+    "No new transformations, model execution, browser, simulator or phone actions were performed."
+  ]
+}

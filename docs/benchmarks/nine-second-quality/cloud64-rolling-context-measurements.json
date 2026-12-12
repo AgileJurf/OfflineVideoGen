@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "status": "measured-audit-passed",
+  "createdAtUTC": "2026-12-12T10:40:36.733744+00:00",
+  "scope": "Read-only verification of restored Cloud64 rolling-context AV evidence against Cloud60 full-history baseline. No model execution, phone use, visual-quality rating or production approval. Only this summary was written.",
+  "testResult": {
+    "result": "Passed",
+    "totalTestCount": 10,
+    "passedTests": 10,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "configuration": {
+    "Cloud64Commit": "e79a1a7f1afa012ffdaf82ee0ec537fb6ea85707",
+    "Cloud60Commit": "31c73845af2624829ff069e275eb1cff4d585cb4",
+    "candidateHistoryPolicy": "rolling-recent6-v1",
+    "baselineHistoryPolicy": "full-history-v1",
+    "samePrompt": "A small sailboat glides across a calm lake at sunrise.",
+    "seed": 42,
+    "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+    "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+    "attentionVariant": "neodragon-attention-head8-v1",
+    "precision": "Mixed FP16/FP32; T5 Float32",
+    "singleContinuousDecoder": true,
+    "nativeDecodedFrames": 217,
+    "exportedFrames": 216,
+    "latentUnits": 28,
+    "videoEvaluations": 85,
+    "audioDiffusionSteps": 8
+  },
+  "media": {
+    "Cloud64": {
+      "movies": {
+        "original": {
+          "sha256": "4a75a61e46405b48fd6d017a0c61362e57d02a703f940808f32ce2fd34616be6",
+          "bytes": 1832574,
+          "presentationDurationSeconds": 9.0,
+          "tracks": [
+            {
+              "handler": "vide",
+              "codec": "avc1",
+              "sampleCount": 216,
+              "rawMediaDurationSeconds": 9.0,
+              "orderedSampleHashesSHA256": "a0b2849da97f78757c434d7ed85544d88a96823cf6312aecfc808a6646c39032",
+              "editList": [
+                {
+                  "presentationDurationSeconds": 9.0,
+                  "mediaStartSeconds": 0.041666666666666664
+                }
+              ]
+            }
+          ]
+        },
+        "with-real-audio": {
+          "sha256": "593f587ceab29fd9df9d3c875fce4046aee3befe4143190241445d6d5e2c5b4e",
+          "bytes": 2112315,
+          "presentationDurationSeconds": 9.0,
+          "tracks": [
+            {
+              "handler": "vide",
+              "codec": "avc1",
+              "sampleCount": 216,
+              "rawMediaDurationSeconds": 9.041666666666666,
+              "orderedSampleHashesSHA256": "a0b2849da97f78757c434d7ed85544d88a96823cf6312aecfc808a6646c39032",
+              "editList": [
+                {
+                  "presentationDurationSeconds": 9.0,
+                  "mediaStartSeconds": 0.041666666666666664
+                }
+              ]
+            },
+            {
+              "handler": "soun",
+              "codec": "mp4a",
+              "sampleCount": 390,
+              "rawMediaDurationSeconds": 9.05578231292517,
+              "orderedSampleHashesSHA256": "b87693160d05b8d728f69abc65356d53cd22946ba3cc0d538f364c4402c576dd",
+              "editList": [
+                {
+                  "presentationDurationSeconds": 9.0,
+                  "mediaStartSeconds": 0.0
+                }
+              ],
+              "channels": 2,
+              "sampleRate": 44100.0
+            }
+          ]
+        }
+      },
+      "encodedVideoSamplesPreservedThroughAudioComposition": 216,
+      "decodedFrameCount": 216,
+      "distinctDecodedFrameCount": 216,
+      "exactDecodedPTS": "index/24 for indices 0...215",
+      "exactInspectionInput": "with-real-audio.mp4",
+      "width": 512,
+      "height": 320,
+      "fps": 24,
+      "presentationDurationSeconds": 9,
+      "savedOriginalAndCombinedMetadataLinked": true
+    },
+    "Cloud60": {
+      "movies": {
+        "original": {
+          "sha256": "6884339e88d1075c85a1821eb4093466508fb4e631536ba33d75747d6f69bc04",
+          "bytes": 1784443,
+          "presentationDurationSeconds": 9.0,
+          "tracks": [
+            {
+              "handler": "vide",
+              "codec": "avc1",
+              "sampleCount": 216,
+              "rawMediaDurationSeconds": 9.0,
+              "orderedSampleHashesSHA256": "83fb5e661758ed741f049fbd6d3acf98c4f642a1f37931ef357ff7036218d7c9",
+              "editList": [
+                {
+                  "presentationDurationSeconds": 9.0,
+                  "mediaStartSeconds": 0.041666666666666664
+                }
+              ]
+            }
+          ]
+        },
+        "with-real-audio": {
+          "sha256": "03702aafc4dd3a7c5ca30ab3813bd68c999004eac74f8276b6b1949cc8e3e083",
+          "bytes": 2064184,
+          "presentationDurationSeconds": 9.0,
+          "tracks": [
+            {
+              "handler": "vide",
+              "codec": "avc1",
+              "sampleCount": 216,
+              "rawMediaDurationSeconds": 9.041666666666666,
+              "orderedSampleHashesSHA256": "83fb5e661758ed741f049fbd6d3acf98c4f642a1f37931ef357ff7036218d7c9",
+              "editList": [
+                {
+                  "presentationDurationSeconds": 9.0,
+                  "mediaStartSeconds": 0.041666666666666664
+                }
+              ]
+            },
+            {
+              "handler": "soun",
+              "codec": "mp4a",
+              "sampleCount": 390,
+              "rawMediaDurationSeconds": 9.05578231292517,
+              "orderedSampleHashesSHA256": "b87693160d05b8d728f69abc65356d53cd22946ba3cc0d538f364c4402c576dd",
+              "editList": [
+                {
+                  "presentationDurationSeconds": 9.0,
+                  "mediaStartSeconds": 0.0
+                }
+              ],
+              "channels": 2,
+              "sampleRate": 44100.0
+            }
+          ]
+        }
+      },
+      "encodedVideoSamplesPreservedThroughAudioComposition": 216,
+      "decodedFrameCount": 216,
+      "distinctDecodedFrameCount": 216,
+      "exactDecodedPTS": "index/24 for indices 0...215",
+      "exactInspectionInput": "original.mp4",
+      "width": 512,
+      "height": 320,
+      "fps": 24,
+      "presentationDurationSeconds": 9,
+      "savedOriginalAndCombinedMetadataLinked": true
+    }
+  },
+  "captureIntegrity": {
+    "perBuildSelectedIndices": [
+      0,
+      24,
+      48,
+      72,
+      96,
+      120,
+      144,
+      168,
+      192,
+      215
+    ],
+    "perBuildFloat32FilesRehashed": 10,
+    "perBuildRGB8FilesRehashed": 10,
+    "allSelectedFileSizesHashesAndFloat32FiniteValuesVerified": true,
+    "bothNormalizedLatentFilesSizeHashAndFiniteValuesVerified": true,
+    "normalizedLatentShape": [
+      1,
+      16,
+      28,
+      40,
+      64
+    ],
+    "float32FrameShape": [
+      1,
+      3,
+      1,
+      320,
+      512
+    ],
+    "rgb8FrameBytes": 491520,
+    "firstSevenLatentsSHA256": "85beb9b7749d491f9fe8d98ac95d8fde98d8874eca8eb89ef38300874f3ed9b6",
+    "prefixSelection": "Concatenate temporal units 0...6 separately within each of 16 channels in contiguous NCTHW; not a contiguous first-seven-unit byte prefix.",
+    "matchingLatentUnits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "matchingSelectedRawFrames": {
+      "float32SHA256": [
+        0,
+        24,
+        48
+      ],
+      "rgb8SHA256": [
+        0,
+        24,
+        48
+      ]
+    },
+    "limits": "Only 10 selected raw frames were captured per build. All 216 decoded frames are distinct; this does not prove all raw frames distinct or rule out visually repetitive/near-frozen motion."
+  },
+  "crossBuildDecodedComparison": {
+    "equalDecodedHashCount": 43,
+    "equalInclusiveRange": [
+      0,
+      42
+    ],
+    "firstDifferentIndex": 43,
+    "qualification": "Cloud64 inspection decodes combined AV; Cloud60 inspection decodes silent original. Each composition preserves every encoded video sample. Decoded differences before raw control frame48 are codec-inclusive and cannot establish an inference-prefix defect."
+  },
+  "audioEvidence": {
+    "cloudRMS": 0.11636583511860905,
+    "rmsSource": "Cloud AVAssetReader soundRMS check; not re-decoded locally in this audit",
+    "sampleRate": 44100,
+    "channels": 2,
+    "generatedPCMFrames": 396900,
+    "generatedPCMSeconds": 9,
+    "encodedAACPackets": 390,
+    "encodedAudioSampleHashesMatchCloud60": true,
+    "audioModelRevision": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3",
+    "durationNote": "Movie presentation and edit-list durations are 9s. Raw media timelines include composition/AAC padding (video 9.0416667s, audio 9.0557823s); these are not presentation durations."
+  },
+  "saveReopenExportEvidence": {
+    "originalAndCombinedMetadataIDsLinked": true,
+    "journalOriginalSaveAndCombinedCompletionIDsMatchMetadata": true,
+    "passedHarnessGuards": [
+      "Combined media validates width/height/fps/duration and audio presence.",
+      "All 216 ordered compressed video samples preserved after audio composition; independently rechecked from local MP4 tables.",
+      "Both library record IDs reopen successfully.",
+      "Published combined movie copy SHA256 equals saved combined movie."
+    ],
+    "evidenceScope": "Reopen/export completion is supported by successful Cloud harness guards before the attached media-evidence and finished event. The restored metadata and movies were rehashed here; no separate restored export copy or live library was reopened locally.",
+    "harnessSource": "LocalFramesTests/FullModelCloudTests.swift:498-531 (read-only)"
+  },
+  "observations": {
+    "Cloud64": {
+      "videoMetrics": {
+        "decoderExecutionPolicy": "neodragon-streaming-owned-readback-v2",
+        "pausedSeconds": 0,
+        "thermalStates": [
+          "nominal"
+        ],
+        "environment": "simulator-cpu",
+        "modelLoadSeconds": 225.26894033332928,
+        "modelPredictionSeconds": 670.1459266666668,
+        "modelRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+        "diffusionEvaluations": 85,
+        "profileID": "neodragon-hybrid-motion-head8-cpu-v1+rolling-recent6-v1",
+        "precision": "Mixed FP16/FP32; T5 Float32",
+        "peakSampledMemoryBytes": 1715088448,
+        "elapsedSeconds": 1261.6970638333332
+      },
+      "audioMetrics": {
+        "steps": 8,
+        "sampleRate": 44100,
+        "elapsedSeconds": 23.725198250000176,
+        "channels": 2,
+        "modelID": "stable-audio-open-small",
+        "precision": "FP32 text/DiT; FP16 duration/decoder",
+        "sampleFrames": 396900,
+        "sampler": "pingpong-linear-8",
+        "revision": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3"
+      },
+      "audioCompositionSeconds": 0.30954466666662483,
+      "audioPostprocessingSeconds": 24.0347429166668,
+      "cloudMeasuredAudioRMS": 0.11636583511860905,
+      "journalAVWallSeconds": 1287.059470916667,
+      "journalRecordCount": 16053,
+      "journalContiguousAndMonotonic": true,
+      "requestedComputeUnits": [
+        "cpuOnly"
+      ],
+      "allSampledThermalStates": [
+        "nominal"
+      ],
+      "processCPUSecondsDelta": 1770.1249289999998,
+      "sampleIntervalSeconds": 0.25,
+      "peakSampledProcessFootprintBytes": 1715088448,
+      "peakSampleLocation": {
+        "elapsedSeconds": 70.26132341666664,
+        "event": "sample",
+        "partition": "ssd_vae_decoder_up_blocks_3_resnets_0",
+        "phase": "predict"
+      },
+      "processLifetimePeakAtStartBytes": 2777739776,
+      "processLifetimePeakAtFinishBytes": 2777739776,
+      "eventBoundedIntervalsSeconds": {
+        "firstMotionEventToDecoderStarted": 1044.4812418333333,
+        "decoderStartedToVideoCompleted": 135.60710041666675,
+        "videoSaveBeginToComplete": 0.43563616666688176,
+        "audioBeginToCompositionBegin": 23.826548791666482,
+        "compositionBeginToAudioComplete": 0.44854795833362004
+      },
+      "executionCounts": {
+        "diffusion_step_completed": 85,
+        "neodragon_motion_stage_started": 81,
+        "neodragon_unit_completed": 27,
+        "neodragon_decoder_started": 1,
+        "neodragon_decoder_unit_completed": 28,
+        "audio_diffusion_step": 8
+      }
+    },
+    "Cloud60": {
+      "videoMetrics": {
+        "elapsedSeconds": 1670.023911166667,
+        "pausedSeconds": 0,
+        "peakSampledMemoryBytes": 1932063360,
+        "precision": "Mixed FP16/FP32; T5 Float32",
+        "decoderExecutionPolicy": "neodragon-streaming-owned-readback-v2",
+        "diffusionEvaluations": 85,
+        "environment": "simulator-cpu",
+        "modelPredictionSeconds": 949.8571681249865,
+        "modelLoadSeconds": 250.11401720833226,
+        "thermalStates": [
+          "nominal"
+        ],
+        "profileID": "neodragon-hybrid-motion-head8-cpu-v1",
+        "modelRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040"
+      },
+      "audioMetrics": {
+        "elapsedSeconds": 22.92602399999987,
+        "sampleRate": 44100,
+        "steps": 8,
+        "sampleFrames": 396900,
+        "sampler": "pingpong-linear-8",
+        "modelID": "stable-audio-open-small",
+        "channels": 2,
+        "precision": "FP32 text/DiT; FP16 duration/decoder",
+        "revision": "ea2772170fc06f80dfd02bea6e57a44d9d4bc9d3"
+      },
+      "audioCompositionSeconds": 0.28909791666683304,
+      "audioPostprocessingSeconds": 23.215121916666703,
+      "cloudMeasuredAudioRMS": 0.1163658351186091,
+      "journalAVWallSeconds": 1694.5715454583337,
+      "journalRecordCount": 20455,
+      "journalContiguousAndMonotonic": true,
+      "requestedComputeUnits": [
+        "cpuOnly"
+      ],
+      "allSampledThermalStates": [
+        "nominal"
+      ],
+      "processCPUSecondsDelta": 2344.10323,
+      "sampleIntervalSeconds": 0.25,
+      "peakSampledProcessFootprintBytes": 1932063360,
+      "peakSampleLocation": {
+        "elapsedSeconds": 1505.5053717500004,
+        "event": "sample",
+        "partition": "transformer_block_05",
+        "phase": "predict"
+      },
+      "processLifetimePeakAtStartBytes": 47962688,
+      "processLifetimePeakAtFinishBytes": 1934553728,
+      "eventBoundedIntervalsSeconds": {
+        "firstMotionEventToDecoderStarted": 1451.2844976666668,
+        "decoderStartedToVideoCompleted": 138.29897433333326,
+        "videoSaveBeginToComplete": 0.4215610416667914,
+        "audioBeginToCompositionBegin": 23.03189858333326,
+        "compositionBeginToAudioComplete": 0.43487370833327077
+      },
+      "executionCounts": {
+        "diffusion_step_completed": 85,
+        "neodragon_motion_stage_started": 81,
+        "neodragon_unit_completed": 27,
+        "neodragon_decoder_started": 1,
+        "neodragon_decoder_unit_completed": 28,
+        "audio_diffusion_step": 8
+      }
+    }
+  },
+  "singleRunCloud64MinusCloud60": {
+    "videoEngineElapsedSeconds": -408.3268473333337,
+    "videoModelLoadSeconds": -24.845076875002974,
+    "videoModelPredictionSeconds": -279.7112414583197,
+    "sampledProcessPeakBytes": -216974912,
+    "AVJournalSeconds": -407.51207454166683
+  },
+  "scopeNotes": [
+    "The media-evidence key videoInferenceSeconds is full video-engine elapsed time, not pure prediction time; modelPredictionSeconds and modelLoadSeconds are separately recorded. Video elapsed excludes save/audio; AV journal includes those plus validation/export.",
+    "Event-bounded intervals include transfers, capture and other work between named events; they are not additional disjoint model timings and should not be added to engine elapsed.",
+    "Installation (445s) and captured-motion replay (102.6s), reported separately in run.json, are excluded from the AV journal and video metrics.",
+    "phys_footprint samples cover the app process, not separate Core ML services/GPU allocations. Cloud64 lifetime peak 2,777,739,776 bytes already existed at journal start; job sampled peak is 1,715,088,448 bytes.",
+    "Cloud64 and Cloud60 requested cpuOnly in all recorded model operations on an arm64 iOS simulator host with 12 logical processors and 68,719,476,736 bytes RAM. forceAllComponentsCPUOnly=false is the generic engine flag; the simulator forces CPU requests. No physical iPhone or GPU/ANE-placement validation.",
+    "One run per variant, with different app commits and cache/diagnostic history. Smaller elapsed/peak observations do not establish a benchmark improvement, and numerical/media integrity does not establish visual improvement."
+  ],
+  "sourceEvidence": [
+    {
+      "path": "Cloud64/Candidate/media-evidence.json",
+      "sha256": "681292e5d7a35204f1d861b39834a7ae9f78321153dec4fed0157d893409a759"
+    },
+    {
+      "path": "Cloud64/Candidate/original.json",
+      "sha256": "e0a2eb17f76a457af2b1f4344cce285eaf8190f5b4df37b936958411ca1fd7fe"
+    },
+    {
+      "path": "Cloud64/Candidate/with-real-audio.json",
+      "sha256": "d5525e78cb35594e5191a2c6844975c9ef391bf3c1e1a4d3441ba36192701adb"
+    },
+    {
+      "path": "Cloud64/Candidate/generation.jsonl",
+      "sha256": "88cd016547ea6d08fae1982acf46fba4e2d9545a8d25dbab299b0ecf5bd00dfb"
+    },
+    {
+      "path": "Cloud64/Candidate/environment.json",
+      "sha256": "aec0a077a4facbfbe326812a0026185af0899dba65766944a8a06c4c2d04caad"
+    },
+    {
+      "path": "Cloud64/Candidate/Capture/manifest.json",
+      "sha256": "cf9ac77e7d1d0abd0b5fcd344bf51925b0d40927fb00bc074ee2f77c7373e41d"
+    },
+    {
+      "path": "Cloud64/Candidate/Capture/pre-encode.json",
+      "sha256": "9d06995ae0dd9f09c1153b2cc9b398a25718ccaf1078103e2e25feae1f0bd57c"
+    },
+    {
+      "path": "Cloud64/Candidate/ExactReview/inspection.json",
+      "sha256": "8ee91af925c1aa8b0d2bbc23b2c1856182693d834b07a7f25644ba16aafc2b89"
+    },
+    {
+      "path": "Cloud60/Baseline/media-evidence.json",
+      "sha256": "4a7c0d8709ffc38476be291253d920fbe2e0c734334b47a581d852f3be9e4c77"
+    },
+    {
+      "path": "Cloud60/Baseline/original.json",
+      "sha256": "f19ad231c54c38223360ba058a76211f84c7ddaa23fea6e74d50c676fc1572c2"
+    },
+    {
+      "path": "Cloud60/Baseline/with-real-audio.json",
+      "sha256": "85a83c333a1fa0e4e156f501f15de4bd9c1f5f731f1959cc3d4c5c602f4e18e4"
+    },
+    {
+      "path": "Cloud60/Baseline/generation.jsonl",
+      "sha256": "606f4bc8404fa236d429a912e22c58b7a56da008e9373b755a500c0d5e3e3106"
+    },
+    {
+      "path": "Cloud60/Baseline/environment.json",
+      "sha256": "30ad2c3b7354e62cf24ef5ded05e832bb6d762082e171f524509ec1b26ae886e"
+    },
+    {
+      "path": "Cloud60/Baseline/Capture/manifest.json",
+      "sha256": "75c7d43b49b448c4a62d0f5c32973c5f738ea802a52906f23578eb9083c09a27"
+    },
+    {
+      "path": "Cloud60/Baseline/Capture/pre-encode.json",
+      "sha256": "00d689574b662db549e3df935a6c015ea65bf9189fccc478e5817aae40c546ae"
+    },
+    {
+      "path": "Cloud60/Baseline/Exact/inspection.json",
+      "sha256": "c8da8b32f4500952b25ca0bf977715275923bafa4fa99118174dc9ba79c0e2f4"
+    },
+    {
+      "path": "Cloud64/test-summary.json",
+      "sha256": "583006b9a1530f1e711271a781f4f952e2c11771958fc1c7fcc0d171c16447ee"
+    },
+    {
+      "path": "Cloud64/Candidate/control-prefix.json",
+      "sha256": "16a19fc9705bea8ab0c6e57448bf11e7b8d2cb7fc450edc069f54123b454cd39"
+    },
+    {
+      "path": "Cloud64/run.json",
+      "sha256": "fb8e1b841beb81be0f51636d689c6c2e074cae3c769f4f85283165ff728a9773"
+    }
+  ]
+}

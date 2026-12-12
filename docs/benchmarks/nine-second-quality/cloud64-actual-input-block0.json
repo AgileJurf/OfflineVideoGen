@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "status": "completed-block0-comparison",
+  "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+  "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040",
+  "scope": "Actual-input block0 numerical localization only; not a full-chain or quality assessment",
+  "precisionInterpretation": "Upstream CLI defaults to BF16; the project 1% FP32 screen is descriptive, not an official precision/quality standard",
+  "offline": true,
+  "scriptSHA256": "2850354d64b56180c1a21e845c348095fd2db439bd801d3f617d8b6ebdb81346",
+  "invocation": {
+    "executable": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/Neodragon/convert-env/bin/python",
+    "argv": [
+      "tools/neodragon/check_captured_block0.py",
+      "--capture",
+      "build/QA-NineSecondQuality/Cloud64/Replay",
+      "--output",
+      "build/QA-NineSecondQuality/Cloud64/Block0Upstream"
+    ],
+    "workingDirectory": "/Volumes/External 1TB/Codex Projects/Offline Video Gen"
+  },
+  "phase": "completed",
+  "elapsedSeconds": 143.5612234689761,
+  "captureReportSHA256": "c731e00744e16b210587b05caffba8535ceddfcdea76e13849c8613cab8aad8d",
+  "captureDirectory": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud64/Replay",
+  "firstBlockCapture": {
+    "appCommit": "e79a1a7f1afa012ffdaf82ee0ec537fb6ea85707",
+    "attentionMetadataSHA256": "54360b96af1eca1d640d21fdd07ae6fe684d9482cc5214db748b3d837e210312",
+    "baseMetadataSHA256": "8e7e086cdd551e1ec20f3a466f8eb0d289c26560414ad168b349bbaea50f40f1",
+    "block": 0,
+    "captureManifestSHA256": "75c7d43b49b448c4a62d0f5c32973c5f738ea802a52906f23578eb9083c09a27",
+    "cloudBuild": "64",
+    "files": {
+      "head8-block00-context-input.f32": {
+        "allFinite": true,
+        "bytes": 786432,
+        "file": "head8-block00-context-input.f32",
+        "sha256": "c56a1642a457a978788d7cefc78a8d7a29936d824bf07a820f6ea04fb0103b4e",
+        "shape": [
+          1,
+          128,
+          1536
+        ]
+      },
+      "head8-block00-context-output.f32": {
+        "allFinite": true,
+        "bytes": 786432,
+        "file": "head8-block00-context-output.f32",
+        "sha256": "e080217a52bfde59af6f659e770e260787460f99c30a9c45499ca95e4cbd4557",
+        "shape": [
+          1,
+          128,
+          1536
+        ]
+      },
+      "head8-block00-hidden-input.f32": {
+        "allFinite": true,
+        "bytes": 14991360,
+        "file": "head8-block00-hidden-input.f32",
+        "sha256": "8ab0111222124e16644386a3aea4b50e7de3f09e65cf56b375f39e1e6baf1c57",
+        "shape": [
+          1,
+          2440,
+          1536
+        ]
+      },
+      "head8-block00-hidden-output.f32": {
+        "allFinite": true,
+        "bytes": 14991360,
+        "file": "head8-block00-hidden-output.f32",
+        "sha256": "364612823f34eceba8b8fbec818434b158eb34663e9d0c5a4c9f8a341e1e08e4",
+        "shape": [
+          1,
+          2440,
+          1536
+        ]
+      },
+      "head8-block00-time-embedding-input.f32": {
+        "allFinite": true,
+        "bytes": 6144,
+        "file": "head8-block00-time-embedding-input.f32",
+        "sha256": "ee0fe53a5e047c7fa94a379d93ec633f0475b009e5ea4f2eaebc906353d7cb3d",
+        "shape": [
+          1,
+          1536
+        ]
+      }
+    },
+    "fixtureManifestSHA256": "f96e148e0ebb1204d21ff5ad17de502b1c46d36df56edc7dd85e14c77197ea20",
+    "format": "little-endian-float32-contiguous",
+    "geometryReportField": "geometry",
+    "imageTokens": 2440,
+    "maximumBytes": 31561728,
+    "maximumFiles": 5,
+    "motionStageSHA256": "b89af2ba645b5171aa843e8321af8ca43f9c978ed5b2ec333bd016e31c5c6f2e",
+    "patchTokenLengths": [
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      160,
+      640,
+      640
+    ],
+    "schemaVersion": 1,
+    "scope": "Actual head8 block0 inputs and outputs for matched-input numerical replay; no quality conclusion",
+    "sourceRevision": "d2abbe99f46577c4e1db682ad3c26832ec0c23b9",
+    "stage": 2,
+    "status": "completed",
+    "tensorAxes": "NC for time embedding; NTC for hidden and context",
+    "timestep": 386,
+    "tokenCount": 15,
+    "totalBytes": 31561728,
+    "totalTokens": 2568,
+    "unit": 27,
+    "variant": "head8",
+    "weightsRevision": "5bdc87a4895a4fd148ca14c03181345d278d1040"
+  },
+  "capturedHead8ControlReproduced": true,
+  "auxiliary": {
+    "referenceReport": "/Volumes/External 1TB/Codex Projects/Offline Video Gen/build/QA-NineSecondQuality/Cloud60/MotionTrace3/report.json",
+    "referenceReportSHA256": "b140a5fc344d8ab2221e192909cb26e2f138ba1810304c309ca4e3feadbdf9e1",
+    "comparisons": {
+      "timeEmbedding": {
+        "actualFloat32SHA256": "ee0fe53a5e047c7fa94a379d93ec633f0475b009e5ea4f2eaebc906353d7cb3d",
+        "referenceFloat32SHA256": "ad0147e87ad0a5be09488ac79d568f3349a763eff8e62dabf8f219f995d4f4c1",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "combinedPatches": {
+        "actualFloat32SHA256": "8ab0111222124e16644386a3aea4b50e7de3f09e65cf56b375f39e1e6baf1c57",
+        "referenceFloat32SHA256": "33a63d407bc68c7a4ed5c810854c2fc0d6f657d65de58f4c8bfc72cb43164ba4",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-00": {
+        "actualFloat32SHA256": "60259be70d6c3e516a86a538f2d7d886db5f75adaf7d11cb8281080b9909c7ec",
+        "referenceFloat32SHA256": "fc4d49d9142f4128c718cd5269069cd375b86124007d40d7ac1fc923b41c7a30",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-01": {
+        "actualFloat32SHA256": "589c0bb3ee4535f8f0fba43782b58c7635250e5c0eefb4e01f07b555428f3266",
+        "referenceFloat32SHA256": "a2f62a50449afd1d05bf7db16a92923a10602a00874b4d7d63cf80b9b0caf9ed",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-02": {
+        "actualFloat32SHA256": "3269325a68c1d7027868f5615a62b1e8eb7c7a58c0097b68e8b47aceb4b91c22",
+        "referenceFloat32SHA256": "add9d55ea1acc9de2d2830a527a0a2306b58c023e146e4445a85ad504af6bd02",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-03": {
+        "actualFloat32SHA256": "a26db1063f110860a763c51d71e0d5e34d8b387c9bc5041f09242bf5cff65a12",
+        "referenceFloat32SHA256": "5d53bec39b1bf59ca07032383f844b5675f9271ac590bdc1e8d5b7b4ff71bea6",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-04": {
+        "actualFloat32SHA256": "a8687ef1de20552f7f8ef059df23d7fb50b41e608c873e703126c076f258efb6",
+        "referenceFloat32SHA256": "56eb36aca2d0187fdf97ad33a8ab5d6f316d8fc406f3e35a67206f5309a782e3",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-05": {
+        "actualFloat32SHA256": "aca8590565eaa25f4930f742b7ad4f6e405a795a14aa0d38431f8c240fd1949a",
+        "referenceFloat32SHA256": "cc5776660000b35065ba985a8b0ce71ddfadae12e9b550e65df0b74cea66d381",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-06": {
+        "actualFloat32SHA256": "c6463a1d642e648c08fd448538e662f0fd680ca655a3e889c2bb0613c8d1b2d4",
+        "referenceFloat32SHA256": "e827d6d4a5fa33881fd4ba7dd8d86c3f65ce91beb14dfba0e8b49da5401642a7",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-07": {
+        "actualFloat32SHA256": "b1997d759724a3fb59c5d90b0576c232047ec3f40b42abd332cedb940c2aace9",
+        "referenceFloat32SHA256": "c9b060904546bf26beea004ac5b22e20192fa55e5c259c5c819f113003581a32",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-08": {
+        "actualFloat32SHA256": "f9bda53b5e148fa71f7c13666cdb1d5104d6a3541bcaa2bd45d3d7071f6641a2",
+        "referenceFloat32SHA256": "dbfee24881e2ae617b62f63b6810c49332487b8bddecaab3757e8bc5114fd0e9",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-09": {
+        "actualFloat32SHA256": "b0fafd07f2c4fe030b1ec684d2e707ac3459621ab4fccf7be59b3b1f9f0c7690",
+        "referenceFloat32SHA256": "f3c415773ad0452ed1e572dbfefdf7727e6a42efb287fec9df45b7982b138950",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-10": {
+        "actualFloat32SHA256": "0eff65bf28fab31f2828593a7c799395b122deb4b26a38dde90a33ab5c533f33",
+        "referenceFloat32SHA256": "5eb25474a068df06ef79f5df3a363294278cadf8c39272a177065788afddfbf7",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-11": {
+        "actualFloat32SHA256": "b3e882e654919d735018e953efab979268a9b9731abcc4849ba1d7fcd0d22e93",
+        "referenceFloat32SHA256": "386a30766fb37566e52c367b1afc5d85801604c2c1da26a0c273624ee8f787fe",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-12": {
+        "actualFloat32SHA256": "ff67cc6f2d0cc3f84f263976c3f0af14e6050c5af60646ca67912d6ac1593191",
+        "referenceFloat32SHA256": "acfc63632d25fbf2adadc5a43c2e225930f74786de11e14cef9e0bb6384fc2dc",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-13": {
+        "actualFloat32SHA256": "b1d31278b5abe6a555837dd1919ffa22e70a560dda7b543eab22fd8c760fb01c",
+        "referenceFloat32SHA256": "961081c214d29ac92d10ef7913c1ab18259b257ca069e91d8e19d57fd3adcaff",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-14": {
+        "actualFloat32SHA256": "d8e0b0b1165975112dde361d883a768de3652b2fa0158b3efc4c6db11c934032",
+        "referenceFloat32SHA256": "2597ff469ad1f1a8d2e1bb1981218a1c3d8cdc035850a2b4a71b6d869674a729",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-15": {
+        "actualFloat32SHA256": "91044d1467c46df215dbc5b6fa8330a479cd41349b9d8f970226838e16a9f4e5",
+        "referenceFloat32SHA256": "5fd6864d2bdae0e12bf8cdfb4cf256f43b03331956ccbdfd423ec29133f67741",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-16": {
+        "actualFloat32SHA256": "744d2ae8ad55ab18272727dfcdd88d51ef27a69fa2490606b9e0de509b4201ed",
+        "referenceFloat32SHA256": "3dd2bb8df2765dd928d724438408494978be1fec92dbd82a94b2c4440943f5e7",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-17": {
+        "actualFloat32SHA256": "e86c528c097bc022f9cc6e74005e248fc9bdbabc980f26200b05c2b851a83164",
+        "referenceFloat32SHA256": "b5b73f71f2cd45468944fe5c6f177d40a8f1281e19560305d470396e8c582cef",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-18": {
+        "actualFloat32SHA256": "0a5c597432011ac98279537432616a204c8e3bed01f8947c66634b133fc22d78",
+        "referenceFloat32SHA256": "21bb694984797a20aedeef7d853d4c0c52d2feb88b705ef9cbb187d93d638b7d",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-19": {
+        "actualFloat32SHA256": "f5e774630a349418212aa4fcad98a6436e9d26cfc5ab25791aba921b99a18e93",
+        "referenceFloat32SHA256": "e50222a52816ea4582d2527fc4573b0ac691d63002c4300cae5d9986b85f5bee",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-20": {
+        "actualFloat32SHA256": "7316044caaac87bb005db7c485023d6c0f9a0c5868c94a5dd99b99e006ef1e29",
+        "referenceFloat32SHA256": "6c1a8edabf95039e5740c0341be228ed8cf6c15bfb288636a4238e2b024d1aee",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-21": {
+        "actualFloat32SHA256": "ff76bf382fba8a95178996ec1fc0cf564637e8dd75d477e86aea45bddbc7e526",
+        "referenceFloat32SHA256": "c1054c31611828634efa0743de31d03b6ddc88c2cdc03a3f768c07ccb3980a9d",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-22": {
+        "actualFloat32SHA256": "6bd94212aa7346735d4b429c31e1b77ecfa9eb389fb92f77663e450878ef9e56",
+        "referenceFloat32SHA256": "de796e542068fcc37c7d2a1ad08fa3db253b4c2c817ec77dec2937d23747efcc",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-23": {
+        "actualFloat32SHA256": "7acd41f018fd1dfb7d4057f92766a5ec0b3b30077f1efe34dbebe7ca2ef8feb0",
+        "referenceFloat32SHA256": "a78c1cc34ac5a569ab4779a7844db03a5dc9b116fad7c2146596bb1cd16aac83",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-24": {
+        "actualFloat32SHA256": "781b45db0def156c6916739643b371ea42d7020ac942906792db735e8d3fe8c2",
+        "referenceFloat32SHA256": "4254e570633f50dc94c03c7679b18938e85dd4a0ae95dc346141142e0961d670",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-25": {
+        "actualFloat32SHA256": "2479a5517031991f1ffffd18ce0751069c16e788d1ea5b554c2c4f09491c7145",
+        "referenceFloat32SHA256": "eeca69b83a108da1f9d712b71aa6feb3f3e28fdf16e9e0e8588a93ddbd898f67",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-26": {
+        "actualFloat32SHA256": "88b40c850e8e380eda259d7eab484fcfcc8f99fb437edaff73401655a3317c7c",
+        "referenceFloat32SHA256": "cba11a20811675a50394253a5185f0aef59c8d31fd0964d03b286c1993533e02",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      },
+      "patch-27": {
+        "actualFloat32SHA256": "eabac0a0228f6ebaa92d87c142d11a4e38b4e0e5053a419126fa09941b3002ea",
+        "referenceFloat32SHA256": "da729a307f529e720a6ef76023a941f5ddbf86b801900b159aa0a8d6f4ad2a19",
+        "bitwiseIdentical": false,
+        "numericComparisonAvailable": false
+      }
+    },
+    "status": "hash-only-reference-arrays-not-saved",
+    "limitation": "A hash mismatch gives no error magnitude; no auxiliary inference is performed."
+  },
+  "verifiedWeights": [
+    {
+      "path": "causal_video_vae/config.json",
+      "bytes": 1026,
+      "sha256": "295b75f9de0fb4277455b62f6ffdec8caafd188686be1ba500c5c7524af82cd4"
+    },
+    {
+      "path": "causal_video_vae/diffusion_pytorch_model.safetensors",
+      "bytes": 239107038,
+      "sha256": "413f1e98fe0611bf78853acad28ca653ce2768577cfe9822420f4eafd3cb1cf1"
+    },
+    {
+      "path": "diffusion_transformer_320p/config.json",
+      "bytes": 657,
+      "sha256": "b89ba2992c2740da3c23ac93109f3a3d48635008f82419c684267079130fd88e"
+    },
+    {
+      "path": "diffusion_transformer_320p/diffusion_pytorch_model.safetensors",
+      "bytes": 3137624552,
+      "sha256": "ccc929881ee6a0474325998b2b80dcab199a39282ae773abf17a18c7fde0e31d"
+    }
+  ],
+  "block0": {
+    "reference": "Original pinned upstream block0, all 24 heads, Float32 CPU, exact Cloud inputs",
+    "torch": "2.2.2",
+    "threads": 4,
+    "interopThreads": 1,
+    "forwardSeconds": 11.113280731020495,
+    "outputs": {
+      "hidden": {
+        "shape": [
+          1,
+          2440,
+          1536
+        ],
+        "relativeL2": 0.006431316370757977,
+        "rmse": 0.34689623618615906,
+        "maxAbsoluteError": 35.4207763671875,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "e196c5d9285766b5ca476d9ca86ad2d457bf81e902672f1ddb39124287cf3506",
+        "actualFloat32SHA256": "364612823f34eceba8b8fbec818434b158eb34663e9d0c5a4c9f8a341e1e08e4",
+        "bitwiseIdentical": false,
+        "referenceFile": "upstream-block00-hidden-output.f32",
+        "bytes": 14991360
+      },
+      "context": {
+        "shape": [
+          1,
+          128,
+          1536
+        ],
+        "relativeL2": 0.006019702055289555,
+        "rmse": 0.03247970583253017,
+        "maxAbsoluteError": 3.9113006591796875,
+        "withinThreshold": true,
+        "referenceFloat32SHA256": "ec109d32f5d9b5e6582d022f3a4472dd848657a30e0c88e95fcaa4fe5113e27b",
+        "actualFloat32SHA256": "e080217a52bfde59af6f659e770e260787460f99c30a9c45499ca95e4cbd4557",
+        "bitwiseIdentical": false,
+        "referenceFile": "upstream-block00-context-output.f32",
+        "bytes": 786432
+      }
+    }
+  },
+  "processLifetimeMaxRSSBytes": 1790525440
+}

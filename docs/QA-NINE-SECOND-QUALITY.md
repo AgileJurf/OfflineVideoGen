@@ -1,13 +1,31 @@
 # Nine-second quality investigation — December 11, 2026
 
-Status: Cloud Builds 60 and 62 completed real nine-second generation, but both
-quality candidates failed visual acceptance. The four-second continuation pilot
-in Build 61 did not remain acceptable over nine seconds. No rejected candidate
-has been exposed in the app. A targeted higher-precision continuation-encoder
-experiment is being prepared from measured actual-input discrepancies; it is not
-yet a quality fix. Release 59 and its working model remain the rollback baseline.
+Status: **blur and reflection distortion remain unresolved.** Cloud Builds
+60, 62, 63 and 64 completed genuine nine-second generation, but no quality
+candidate passed visual acceptance. Build 64 passed all ten selected engineering
+tests and produced nine seconds of video with real audio. The higher-precision
+continuation encoder fixed its measured numerical discrepancy in Build 63, but
+did not repair the visible artifacts. No rejected candidate has been exposed in
+the app or released as a quality fix. Release 59 and its working model remain
+the rollback baseline; the normal generation path remains fully local.
 Work is isolated on `codex/nine-second-quality`, starting at
 `1f50c159926e3e3e6e3f90acf8025de9bdfe3075`.
+
+| Cloud experiment | Engineering result | Visual decision |
+| --- | --- | --- |
+| 60: full-history baseline and anchored recent context | Both nine-second AV jobs completed | Anchored candidate rejected: dark/cyan banding |
+| 61: four-second continuation pilot | Completed | Promising short pilot only |
+| 62: nine-second continuation | Seven tests passed | Rejected: patterned sky, saturation and lost detail |
+| 63: FP32 continuation encoder | Six tests passed; numerical gates passed | Rejected: late artifacts remain |
+| 64: continuous recent context | Ten tests passed; nine-second AV completed | Rejected: bent reflection and new sky bands |
+
+The official [model card](https://huggingface.co/Qualcomm-AI-Research/Neodragon)
+describes a 49-frame, two-second target at 320 × 512 and BF16 precision, and
+explicitly lists physically accurate motion as a limitation. Nine-second quality
+is therefore an extrapolation beyond that published target. The experiments
+support investigating long-history conditioning and precision further; they do
+not prove that either is a sufficient fix or that the defect is solely a runtime
+bug. Cloud CPU simulation also cannot certify physical-iPhone thermal behavior.
 
 The saved Cloud 57 sailboat clip shows progressively softer shoreline/water and
 an elongated, distorted reflection. These are visual observations, not proof of
@@ -460,3 +478,63 @@ available from the same 25 included hours. Cloud 63 added 36 displayed minutes;
 this is rounded account usage, not a separate billing measurement. No paid
 capacity was purchased. Local syntax, project configuration and all ten test
 selectors were checked; 409 native history-policy assertions passed.
+
+## Cloud 64 result: continuous window also rejected
+
+Build 64 (`e79a1a7f1afa012ffdaf82ee0ec537fb6ea85707`) passed all ten
+selected tests, with no failures or skips, using Xcode 27.2 (27B52) and the
+iPhone 17 Pro Max iOS 27.2 simulator. Installation passed in 7m 25s,
+captured-motion replay in 1m 42.6s, and the real nine-second video/audio test
+in 21m 27.7s. These are test execution times, not physical phone measurements.
+
+The initial seven latent units and selected raw frames 0, 24 and 48 match the
+Cloud 60 baseline bitwise. The output contains 216 distinct decoded frames,
+512 × 320 at 24 FPS, with real generated audio. Audio composition preserves
+the original encoded video samples, and library reopening/export checks pass.
+Both movie hashes and every selected raw capture were verified locally. The
+crash bundle contains 45 Apple service reports and no LocalFrames process entry.
+
+Both visual reviews reject this candidate. Some boat detail remains clearer
+than full history, but the late reflection still bends into a broad blurred
+smear. Repeated sky bands/grid textures become conspicuous, sails darken and
+shoreline detail disappears. The same defects occur before H.264 compression
+and after decoding the combined movie. No sharper-looking edge metric overrides
+these regressions. The candidate is not enabled in Create or offered in a new
+TestFlight release.
+
+Video inference took 1261.697 seconds and audio 23.725 seconds; the whole AV
+journal spans 1287.059 seconds. Sampled generation process peak was
+1,715,088,448 bytes. This is one CPU simulator observation with nominal thermal
+samples and no pauses, not a reproducible phone speed, memory or battery claim.
+No remote inference calls or production model-manifest changes were added.
+The reserved phone, iPhone Mirroring and local simulators were not used.
+
+## Actual-input first motion-block comparison
+
+The new diagnostic retained five finite tensors (31,561,728 bytes total),
+verified their hashes, shapes and installation/source provenance, and reproduced
+the earlier complete motion output. A separate offline replay then supplied
+those **exact Cloud inputs** to the original upstream FP32 first block.
+Relative L2 differences were 0.6431% for hidden output and 0.6020% for context.
+This localizes part of the numerical difference inside the first block rather
+than attributing it only to different auxiliary inputs. It does not establish
+which operation dominates or prove the discrepancy causes the visual defects.
+
+The single-block reference forward took 11.113 seconds on the Intel Mac; the
+complete verification/import/replay took 143.561 seconds. Process lifetime peak
+RSS was 1,790,525,440 bytes. This was neither a complete video generation nor an
+iPhone benchmark. The upstream CLI defaults to BF16; the project's FP32 reference
+and 1% numerical screen are diagnostic tools, not official quality standards.
+
+See [measured media/timing evidence](benchmarks/nine-second-quality/cloud64-rolling-context-measurements.json),
+[actual-input evidence](benchmarks/nine-second-quality/cloud64-actual-input-block0.json),
+[motion replay](benchmarks/nine-second-quality/cloud64-motion-replay.json), and
+[visual review](benchmarks/nine-second-quality/cloud64-rolling-context-visual-review.json).
+The reproducible script is `tools/neodragon/check_captured_block0.py` and reads
+only verified local source, weights and captures. Original outputs are retained
+under `build/QA-NineSecondQuality/Cloud64`.
+
+After this run, the account showed 5h 6m used and 19h 54m available from the
+25 included hours: 35 additional displayed minutes for this check. No capacity
+upgrade or paid inference service was used. Blur/reflection quality remains an
+open acceptance failure; passing Cloud tests is not a release-quality claim.
